@@ -7,7 +7,7 @@ tags: ["go", "testing", "txtar", "embed", "golden-files", "agents"]
 categories: ["reference", "testing"]
 discussion: "https://github.com/arran4/blog/discussions/58"
 ---
-<!-- cspell:words Deprojected fixturefs nnodev nodev proc sysfs tproc tsquashfs tsysfs ttmpfs tvfat validationerrors writable -->
+<!-- cspell:words Deprojected fixturefs nnodev nodev proc sysfs tproc tsquashfs tsysfs ttmpfs tvfat validationerrors writable strconv -->
 I use `txtar` as a practical test and fixture format across multiple repositories.
 This post is my updated reference for how I expect agents (and future me) to structure
 and evolve txtar-based systems.
@@ -269,7 +269,7 @@ command parser; do not accidentally introduce shell evaluation.
 - `STDIN.txt`, `STDOUT.txt`, and `STDERR.txt` are literal text bytes.
   A missing stream means empty bytes, so omit empty sections.
 - `STATUS` is an optional plain decimal exit status. Missing means zero;
-  include it only for a nonzero result (or when an explicit status improves clarity).
+  include it only for a non-zero result (or when an explicit status improves clarity).
 - The extension determines the codec, not the stream's purpose. A suggested
   convention is `.quote` for a single Go-quoted string decoded with
   `strconv.Unquote`, when exact whitespace, missing final newline, or a
