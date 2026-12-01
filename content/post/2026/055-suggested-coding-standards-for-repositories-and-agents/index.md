@@ -184,7 +184,11 @@ A good review packet contains the changed paths, meaningful assertions, verifica
 
 For a stacked PR series, verify each diff against its actual parent. One PR can resolve multiple closely related issues; an issue can be split when a meaningful independently reviewable slice exists. Avoid stacks that force reviewers to reconstruct enormous unrelated diffs.
 
-A ready PR should be marked **Ready for review**; draft means meaningful implementation or validation is still outstanding. Do not merge without the requested authorisation. After merge, reconcile issue states, check follow-up value and decide whether the workstream should continue.
+Mark a PR **Ready for review** when its own proposed changes are complete enough to review. Draft, CI status, merge conflicts and dependency readiness are independent signals: pending CI alone is not a reason to keep a complete PR in draft, and a child branch does not inherit its parent's draft status or failures. A failure caused by a known parent defect can be recorded while a completed child remains ready for review. An unresolved defect in the PR itself may warrant draft when there is no active resolution or an owner decision is needed. A conflict prevents merging and should be resolved before asking the maintainer to perform a merge review.
+
+For related changes, prefer a forest of stacked branches that minimizes overlapping diffs; show actual dependencies, merge order, explicit PR links, independent readiness and CI states, and the next independent branch to review if a row fails. Retarget each accepted child to the main branch before merging; verify the exact head again after synchronization. Do not merge without requested authorisation. After merging, reconcile issue states and follow-up value.
+
+Keep shared CI policy and event-routing tests centralized where practical; per-project checks should establish the application's integration and trust boundaries rather than repeatedly simulate generic workflow machinery. Retain meaningful security and release gates; measure before adding more permanent CI jobs or tests.
 
 See [Jules management](/blog/post/2026/044-jules-management/) for the operational process and [canonical CI/CD](/blog/post/2026/043-canonical-github-actions-ci-cd-super-reference/) for the actual verification graph.
 
