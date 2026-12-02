@@ -21,7 +21,7 @@
   "nodeDescriptionSelector": "g[data-workflow-node] &gt; desc",
   "nodeCount": 80,
   "transitionCount": 124,
-  "managementInstructions": "Read this standalone SVG's metadata workflow-model and each checkpoint's &lt;desc&gt; instructions. No other files are required for the workflow. At intake, read the current [arran4/projects](https://github.com/arran4/projects) record and, when a conversation link is supplied, maintain a minimal handoff pointer. Never copy detailed issue/PR information into Projects or assume an old handoff is current. For bug work, specify regression and visible scenario evidence and verify the diagnosis with the human after the PR when needed. Treat each node ID as a **checkpoint, not a mandatory sequential checklist**. First inspect the target repository, PRs/issues and the latest conversation context. Report the current node, concrete evidence, unresolved decisions, and the permitted next node(s). If the work is already at review, do not restart planning without reason. If a major design conflict appears, do not force a superficial patch: return to clarification and reconcile the issues.\n\nAt each checkpoint: identify the workstream, inspect actual GitHub state, find the current actor and action, distinguish automatic routing from human approval, perform authorised work, verify tool results, then record the transition and any blocker. A Chat LLM without GitHub capabilities must say so and prepare an actionable prompt or human step instead of pretending it updated a PR. Conversely, when it *can* maintain an issue, PR description or merge-readiness state, it should not bounce routine administration to the coding worker.\n\nUse these compact status fields when resuming a conversation:\n\n| Field | Expected content |\n| --- | --- |\n| Workstream | Repository, objective, conversation context and milestone |\n| Current node | One of the IDs linked below, plus actual GitHub refs |\n| Specification | Canonical issues, PRs and accepted decisions |\n| PR tree | Parent/child/sibling relationships, blockers and mergeable leaves |\n| Verification | Tests, current head, CI classification and gaps |\n| Next action | Exact action, responsible actor, and any human approval required |\n| Exit | Completed, deferred with trigger, or abandoned |",
+  "managementInstructions": "Read this standalone SVG's metadata workflow-model and each checkpoint's &lt;desc&gt; instructions. No other files are required for the workflow. At intake, read the current [arran4/projects](https://github.com/arran4/projects) record and, when a conversation link is supplied, maintain a minimal handoff pointer. Do not duplicate detailed issue/PR information in Projects or assume an old handoff is current. Projects may own issues in its own right; inspect their ownership and link to the canonical record. For bug work, specify regression and visible scenario evidence and verify the diagnosis with the human after the PR when needed. Treat each node ID as a **checkpoint, not a mandatory sequential checklist**. First inspect the target repository, PRs/issues and the latest conversation context. Report the current node, concrete evidence, unresolved decisions, and the permitted next node(s). If the work is already at review, do not restart planning without reason. If a major design conflict appears, do not force a superficial patch: return to clarification and reconcile the issues. For UI design, iterate a semi-interactive single-page prototype with page and scenario previews in chat. Keep the current, immediate target and possible future states distinct; synchronise authorised issue updates during design, and hand the accepted prototype revision and agreed backend requirements to implementation.\n\nAt each checkpoint: identify the workstream, inspect actual GitHub state, find the current actor and action, distinguish automatic routing from human approval, perform authorised work, verify tool results, then record the transition and any blocker. A Chat LLM without GitHub capabilities must say so and prepare an actionable prompt or human step instead of pretending it updated a PR. Conversely, when it *can* maintain an issue, PR description or merge-readiness state, it should not bounce routine administration to the coding worker.\n\nUse these compact status fields when resuming a conversation:\n\n| Field | Expected content |\n| --- | --- |\n| Workstream | Repository, objective, conversation context and milestone |\n| Current node | One of the IDs linked below, plus actual GitHub refs |\n| Specification | Canonical issues, PRs and accepted decisions |\n| PR tree | Parent/child/sibling relationships, blockers and mergeable leaves |\n| Verification | Tests, current head, CI classification and gaps |\n| Next action | Exact action, responsible actor, and any human approval required |\n| Exit | Completed, deferred with trigger, or abandoned |",
   "nodes": {
     "WS01": {
       "phase": "intake",
@@ -1660,7 +1660,7 @@ Move to: WS02 Inspect current baseline when inspect repository.</desc>
     <a href="#node-ws06" xlink:href="#node-ws06" data-article-href="./#node-ws06">
       <g class="V1MwNg== chat" data-workflow-node="WS06" id="node-ws06">
         <desc id="agent-node-ws06" xml:lang="en">WS06 — Read Projects handoff
-Actor: Chat LLM. State: Check related conversations and blockers. Read current arran4/projects, matching repo handoff and overlapping updates; use it as a between-chat index not as a live issue tracker.
+Actor: Chat LLM. State: Check related conversations and blockers. Read current arran4/projects, matching repo handoff and overlapping updates. Use it primarily as a between-chat index; also inspect relevant issues explicitly owned by Projects rather than assuming all issue records live in the target repository.
 
 Enter from: WS01 Open one workstream (read handoff).
 
@@ -1834,7 +1834,7 @@ Move to: SP01 Reconcile GitHub issues when regression test planned.</desc>
     <a href="#node-pl01" xlink:href="#node-pl01" data-article-href="./#node-pl01">
       <g class="UEwwMQ== human" data-workflow-node="PL01" id="node-pl01">
         <desc id="agent-node-pl01" xml:lang="en">PL01 — State detailed intent
-Actor: Human. State: Explain the goal, constraints and examples. Describe what, why, constraints, examples and desired approach; answer and ask questions.
+Actor: Human. State: Explain the goal, constraints and examples. Describe what, why, constraints, examples and desired approach; answer and ask questions. For UI work, distinguish the current application, the immediate target design and possible future states.
 
 Enter from: WS03 Select discovery depth? (major / initial / unclear); BG05 Cause confirmed? (needs redesign); PL05 Enough specified? (not enough); RV04 What needs changing? (requirements conflict); RL09 Public exposure safe? (unsafe exposure).
 
@@ -1851,7 +1851,7 @@ Move to: PL02 Ask clarifying questions when draft intent.</desc>
     <a href="#node-pl02" xlink:href="#node-pl02" data-article-href="./#node-pl02">
       <g class="UEwwMg== chat" data-workflow-node="PL02" id="node-pl02">
         <desc id="agent-node-pl02" xml:lang="en">PL02 — Ask clarifying questions
-Actor: Chat LLM. State: Ask what is missing or unclear. Ask targeted questions; revise scope after every material change.
+Actor: Chat LLM. State: Clarify requirements and prototype when useful. Ask targeted questions; revise scope after every material change. Where useful, create a self-contained, semi-interactive single-page prototype with scenario or page previews, iterate it with the human, and record decisions as they emerge. The prototype is a design artefact, not production implementation.
 
 Enter from: PL01 State detailed intent (draft intent); PL07 Contradictions resolved? (more questions).
 
@@ -1859,8 +1859,8 @@ Move to: PL03 Contradictions found? when questions answered.</desc>
         <g class="shape">
           <rect x="15686" y="4987" width="592" height="104" stroke="#2375B0" fill="#E1F0FE" style="stroke-width:2;" />
         </g>
-        <text x="15982" y="5035.5" fill="#153B5C" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="15982" dy="0">PL02 · ASK CLARIFYING QUESTIONS</tspan><tspan x="15982" dy="29.5">ASK WHAT IS MISSING OR UNCLEAR.</tspan></text>
-        <title>Chat LLM: Ask targeted questions; revise scope after every material change</title>
+        <text x="15982" y="5035.5" fill="#153B5C" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="15982" dy="0">PL02 · ASK CLARIFYING QUESTIONS</tspan><tspan x="15982" dy="29.5">CLARIFY; PROTOTYPE AS NEEDED.</tspan></text>
+        <title>Chat LLM: Clarify requirements and iterate UI prototypes when useful</title>
       </g>
     </a>
 
@@ -1902,7 +1902,7 @@ Move to: PL07 Contradictions resolved? when answers recorded.</desc>
     <a href="#node-pl05" xlink:href="#node-pl05" data-article-href="./#node-pl05">
       <g class="UEwwNQ== joint" data-workflow-node="PL05" id="node-pl05">
         <desc id="agent-node-pl05" xml:lang="en">PL05 — Enough specified?
-Actor: Human or Chat LLM. State: Decide whether there is enough to start. Advance when sufficient, not necessarily complete; otherwise loop or park.
+Actor: Human or Chat LLM. State: Decide whether there is enough to start. Advance when sufficient, not necessarily complete; otherwise loop or park. For UI work, identify the accepted prototype revision and settle enough of the backend behaviour for the selected implementation milestone. Record future ideas separately from the immediate target.
 
 Enter from: PL03 Contradictions found? (no contradictions); PL07 Contradictions resolved? (resolved or deferred).
 
@@ -1919,7 +1919,7 @@ Move to: PL01 State detailed intent when not enough; CL05 Park Projects handoff 
     <a href="#node-sp01" xlink:href="#node-sp01" data-article-href="./#node-sp01">
       <g class="U1AwMQ== chat" data-workflow-node="SP01" id="node-sp01">
         <desc id="agent-node-sp01" xml:lang="en">SP01 — Reconcile GitHub issues
-Actor: Chat LLM. State: Match the work to existing GitHub issues. Search existing issues and PRs; align expected outcomes and acceptance cases.
+Actor: Chat LLM. State: Match the work to existing GitHub issues. Search existing issues and PRs in the target repository and relevant Projects issues; align expected outcomes and acceptance cases. During design, reconcile authorised issue updates as the prototype evolves rather than waiting until all design work ends.
 
 Enter from: WS03 Select discovery depth? (minor / clear / routine); PL05 Enough specified? (sufficient); RV04 What needs changing? (issue/spec mismatch); BG09 Specify regression coverage (regression test planned).
 
@@ -1970,7 +1970,7 @@ Move to: SP05 Issue approval received? when approval requested.</desc>
     <a href="#node-sp04" xlink:href="#node-sp04" data-article-href="./#node-sp04">
       <g class="U1AwNA== chat" data-workflow-node="SP04" id="node-sp04">
         <desc id="agent-node-sp04" xml:lang="en">SP04 — Persist accepted spec
-Actor: Chat LLM. State: Record agreed requirements in GitHub. Record decisions, open questions, criteria and dependencies in GitHub and linked conversation.
+Actor: Chat LLM. State: Record agreed requirements in GitHub. Record decisions, open questions, criteria and dependencies in GitHub and linked conversation. For UI work, link the accepted prototype revision, its scenario coverage and unresolved backend questions; preserve the prototype in an appropriate draft branch or design PR when useful.
 
 Enter from: SP02 Issue record adequate? (existing issues valid); SP05 Issue approval received? (approved).
 
@@ -2178,7 +2178,7 @@ Move to: EX05 Chat direct fix when tiny + chat capable; EX02 Prepare implementat
     <a href="#node-ex02" xlink:href="#node-ex02" data-article-href="./#node-ex02">
       <g class="RVgwMg== chat" data-workflow-node="EX02" id="node-ex02">
         <desc id="agent-node-ex02" xml:lang="en">EX02 — Prepare implementation
-Actor: Chat LLM. State: Write an actionable implementation prompt. Specify accepted issue state, exact branch, constraints, tests, dependency tree and expected PRs.
+Actor: Chat LLM. State: Write an actionable implementation prompt. Specify accepted issue state, exact branch, constraints, tests, dependency tree and expected PRs. Include the exact accepted prototype reference, scenario behaviours and agreed backend requirements for UI implementation; distinguish immediate targets from future ideas.
 
 Enter from: EX01 Who implements? (coding model); RV06 Complex correction (corrective prompt).
 

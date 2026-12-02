@@ -72,6 +72,16 @@ I commonly begin with a long voice description covering my desired outcome, pref
 
 The same process runs while debugging: my answers and the Chat LLM's questions can be interleaved. A coding model may uncover new facts that invalidate a design assumption. That is a normal backtrack, not necessarily a failed task.
 
+### Interactive prototypes during design
+
+For a substantial change involving a user interface, I increasingly use **a semi-interactive single-page application prototype in ChatGPT** as part of the early design conversation. The prototype is an attached, previewable application rather than a static picture: a page or scenario selector lets me walk through the intended experience, and representative controls demonstrate behaviour where useful. The preview can be opened in a separate pane in the desktop browser. It is a design aid, not a requirement to use the same technology for the production application.
+
+At [PL01](#node-pl01), establish whether we are examining the existing application, designing the immediate target, or exploring a later state. At [PL02](#node-pl02), generate or revise the prototype, then walk through the pages and scenarios with me. Include enough representative navigation, content, states and interactions to discuss the design; distinguish simulated behaviour from real backend functionality. Repeat the design and clarification loop as needed. Track decisions and review questions against the relevant pages, and synchronise authorised changes to the issue records as the conversation develops, rather than treating issue reconciliation as a one-time activity at the end.
+
+Depending on the stage of the project, preserve a useful prototype revision in the conversation, in a draft branch, or in a design PR. Do not assume that a prototype is approved for production or that its exploratory future features belong in the immediate implementation milestone. Relevant issues may already exist in the application repository or in Projects; identify their ownership and link to the existing record instead of duplicating it. At [PL05](#node-pl05), establish what is sufficiently settled for the next milestone, including the backend behaviour needed by the chosen UI scenarios. At [SP04](#node-sp04), record the accepted design reference and remaining decisions. At [EX02](#node-ex02), provide the coding agent with that exact target prototype, relevant issues, backend requirements and acceptance scenarios.
+
+The existing clarification loop accommodates this practice for now. A separate prototype/design approval loop, the point at which draft design artefacts are persisted, and the precise ownership of Projects-level design issues are still open for review.
+
 ## Issues, PRs, conversations and a dependency tree
 
 **GitHub issues and pull requests are the durable specification and evidence**: requirements, acceptance scenarios, dependencies, working implementation, review findings and resolving keywords. Chat conversations preserve evolving discussion and rationale, but a fresh agent should be able to reconstruct actionable expectations from GitHub. I also use [arran4/projects](https://github.com/arran4/projects) for portfolio and roadmap state and [arran4/public-relations](https://github.com/arran4/public-relations) for announcement planning, assets and communications.
@@ -92,7 +102,7 @@ A **simple merge conflict or minor fix** can be handled by me or directly by the
 
 Use real tests liberally, including focused scenarios, integration tests and local tooling. It is acceptable for an agent to use substantial local build/test resources. For public repositories I place considerable weight on GitHub CI and its test matrix. For private repositories, quota or infrastructure limits may make CI unavailable: classify that as **missing evidence**, not a pass. Use trusted local verification and disclose what remains unverified; required branch protections and checks still apply.
 
-A new commit makes evidence from an earlier head insufficient for newly affected checks. Non-actionable infra or quota failures can be recorded and set aside only when project policy allows; real failing tests must be resolved. A passing check does not replace independent review. Human approval is needed before a merge.
+A new commit makes evidence from an earlier head insufficient for newly affected checks. Non-actionable infra or quota failures can be recorded and set aside only when project policy allows; real failing tests must be resolved. A passing check does not replace independent review. Draft status describes readiness for human review, independently of CI status; mark a sufficiently complete PR ready for review even while checks are running or awaiting approval. Human approval is needed before a merge.
 
 ## Merge, issue closeout and release
 
@@ -110,7 +120,7 @@ After a completed or deferred milestone, reconcile trackers and any needed annou
 | --- | --- | --- |
 | **Human** | Goals, voice descriptions, design answers and challenges, interactive debugging, PR direction, merge, publicity and exceptional release/rewrite consent | May defer or abandon; not expected to manually maintain routine labels or metadata |
 | **Human or Chat LLM** | Shared analysis/routing decisions: discovery depth, debugging strategy, issue sufficiency, PR-tree selection, implementation route, evidence review, next branch, and release recommendation | Either may decide within accepted scope and available tools; only the human can exercise the reserved merge/publication/irreversible authority |
-| **Chat LLM** | Research, Q&A, contradictions, issue/PR specification, prompt creation, PR-tree selection, review, CI interpretation, GitHub administration, closeout and trackers | May lack repository or terminal access; state must be checked with tools. Small direct fixes are conditional on capability and verification. Never claim a tool action or a passing check without evidence |
+| **Chat LLM** | Research, Q&A, interactive prototypes, contradictions, issue/PR specification, prompt creation, PR-tree selection, review, CI interpretation, GitHub administration, closeout and trackers | May lack repository or terminal access; state must be checked with tools. Small direct fixes are conditional on capability and verification. Never claim a tool action or a passing check without evidence |
 | **Coding LLM** | Container-based implementation, debugging, tests, commits, PR tree creation, complex corrections | No independent authority over human-owned decisions; existing issue and PR specifications govern scope. A completed run is not a reviewed result |
 | **GitHub / CI** | Durable issues and PRs, current commits and branches, checks, release workflows, labels, publication and merge results | A failed, pending or absent check is not approval; branches and bot messages may be stale; repository policies must be respected |
 
@@ -118,7 +128,7 @@ Repository-specific developer instructions, [blog guidance](/blog/guidance/) and
 
 ## Instructions to a fresh management LLM
 
-Read the raw `workflow.svg` metadata and checkpoint descriptions alongside live repository state. At intake, read the current [arran4/projects](https://github.com/arran4/projects) record and, when a conversation link is supplied, maintain a minimal handoff pointer. Never copy detailed issue/PR information into Projects or assume an old handoff is current. For bug work, specify regression and visible scenario evidence and verify the diagnosis with the human after the PR when needed. Treat each node ID as a **checkpoint, not a mandatory sequential checklist**. First inspect the target repository, PRs/issues and the latest conversation context. Report the current node, concrete evidence, unresolved decisions, and the permitted next node(s). If the work is already at review, do not restart planning without reason. If a major design conflict appears, do not force a superficial patch: return to clarification and reconcile the issues.
+Read the raw `workflow.svg` metadata and checkpoint descriptions alongside live repository state. At intake, read the current [arran4/projects](https://github.com/arran4/projects) record and, when a conversation link is supplied, maintain a minimal handoff pointer. Do not duplicate detailed issue/PR information in Projects or assume an old handoff is current. Projects may own issues in its own right; inspect their ownership and link to the canonical record. For bug work, specify regression and visible scenario evidence and verify the diagnosis with the human after the PR when needed. Treat each node ID as a **checkpoint, not a mandatory sequential checklist**. First inspect the target repository, PRs/issues and the latest conversation context. Report the current node, concrete evidence, unresolved decisions, and the permitted next node(s). If the work is already at review, do not restart planning without reason. If a major design conflict appears, do not force a superficial patch: return to clarification and reconcile the issues. For UI design, iterate a semi-interactive single-page prototype with page and scenario previews in chat. Keep the current, immediate target and possible future states distinct; synchronise authorised issue updates during design, and hand the accepted prototype revision and agreed backend requirements to implementation.
 
 At each checkpoint: identify the workstream, inspect actual GitHub state, find the current actor and action, distinguish automatic routing from human approval, perform authorised work, verify tool results, then record the transition and any blocker. A Chat LLM without GitHub capabilities must say so and prepare an actionable prompt or human step instead of pretending it updated a PR. Conversely, when it *can* maintain an issue, PR description or merge-readiness state, it should not bounce routine administration to the coding worker.
 
@@ -136,7 +146,7 @@ Use these compact status fields when resuming a conversation:
 
 ## Projects handoff versus the actual work record
 
-My [Projects repository](https://github.com/arran4/projects) is a **cross-conversation parking, resumption and coordination index**. When I supply a conversation URL, the Chat LLM reads the current owning repository file, checks overlapping notes/PRs, and records a concise resumption pointer. It does **not** mirror the conversation or maintain another complete issue tracker. The current issue descriptions, pull requests, tests and GitHub state remain the source of task detail. When a conversation pauses or a blocker arises, update Projects with the link, next action and resumption trigger; when work closes, reconcile it. Routine low-risk Projects-only note PRs may be merged autonomously under that repository's special policy, unlike substantial changes or PRs in other repositories.
+My [Projects repository](https://github.com/arran4/projects) is a **cross-conversation parking, resumption and coordination index**. When I supply a conversation URL, the Chat LLM reads the current owning repository file, checks overlapping notes/PRs, and records a concise resumption pointer. It does **not** mirror the conversation or maintain a duplicate issue tracker. Projects may nevertheless own issues directly, including work not yet assigned to an application repository; establish the owning record before synchronising requirements. The current issue descriptions, pull requests, tests and GitHub state remain the source of task detail. When a conversation pauses or a blocker arises, update Projects with the link, next action and resumption trigger; when work closes, reconcile it. Routine low-risk Projects-only note PRs may be merged autonomously under that repository's special policy, unlike substantial changes or PRs in other repositories.
 
 ## Debugging, tests, and visual verification
 
@@ -215,6 +225,14 @@ These are **proposed examples for review**, not claims that a particular histori
 **Alternative ends:** A design found unsuitable at [PL05](#node-pl05) can be deferred to [EN02](#node-en02) with its open questions, or abandoned at [EN03](#node-en03), with issues and PRs reconciled. A release can also be deferred without discarding the completed development milestone.
 
 **Review question:** Should opening the repository to the public occur *before* the first release, after it, or be an independent gate based on the repository's publicity policy?
+
+### Scenario G — Interactive UI prototype to implementation
+
+**Situation:** A new application or substantial interface change needs design review. Chat builds a previewable single-page prototype showing the current or intended application, with selectable pages and representative scenarios. I discuss each page and request successive revisions, exploring immediate and future designs without committing every idea to the next release.
+
+**Trace:** [PL01](#node-pl01) → [PL02](#node-pl02) → [PL03–PL07](#node-pl03), repeating clarification and prototype revisions until [PL05](#node-pl05) is satisfied for the selected milestone. Reconcile relevant issues during design. A draft branch or design PR can preserve the prototype where useful. [SP01–SP04](#node-sp01) reconcile the accepted design with existing issues and capture its reference; [EX02](#node-ex02) supplies the accepted prototype and agreed backend requirements to the implementation agent.
+
+**Evidence:** Identifiable prototype revision, reviewed pages and scenarios, accepted and deferred design decisions, relevant issue links, and backend requirements sufficient for the next implementation milestone. The prototype demonstrates a target experience; real behaviour is verified during implementation and review.
 
 ### Review record for these examples
 
@@ -319,7 +337,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### WS06 — Read Projects handoff {#node-ws06}
 
-**Actor:** Chat LLM. **State:** Check related conversations and blockers. Read current arran4/projects, matching repo handoff and overlapping updates; use it as a between-chat index not as a live issue tracker.
+**Actor:** Chat LLM. **State:** Check related conversations and blockers. Read current arran4/projects, matching repo handoff and overlapping updates. Use it primarily as a between-chat index; also inspect relevant issues explicitly owned by Projects rather than assuming all issue records live in the target repository.
 
 **Enter from:** [WS01 Open one workstream](#node-ws01) (read handoff).
 
@@ -403,7 +421,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### PL01 — State detailed intent {#node-pl01}
 
-**Actor:** Human. **State:** Explain the goal, constraints and examples. Describe what, why, constraints, examples and desired approach; answer and ask questions.
+**Actor:** Human. **State:** Explain the goal, constraints and examples. Describe what, why, constraints, examples and desired approach; answer and ask questions. For UI work, distinguish the current application, the immediate target design and possible future states.
 
 **Enter from:** [WS03 Select discovery depth?](#node-ws03) (major / initial / unclear); [BG05 Cause confirmed?](#node-bg05) (needs redesign); [PL05 Enough specified?](#node-pl05) (not enough); [RV04 What needs changing?](#node-rv04) (requirements conflict); [RL09 Public exposure safe?](#node-rl09) (unsafe exposure).
 
@@ -411,7 +429,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### PL02 — Ask clarifying questions {#node-pl02}
 
-**Actor:** Chat LLM. **State:** Ask what is missing or unclear. Ask targeted questions; revise scope after every material change.
+**Actor:** Chat LLM. **State:** Clarify requirements and prototype when useful. Ask targeted questions; revise scope after every material change. Where useful, create a self-contained, semi-interactive single-page prototype with scenario or page previews, iterate it with the human, and record decisions as they emerge. The prototype is a design artefact, not production implementation.
 
 **Enter from:** [PL01 State detailed intent](#node-pl01) (draft intent); [PL07 Contradictions resolved?](#node-pl07) (more questions).
 
@@ -435,7 +453,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### PL05 — Enough specified? {#node-pl05}
 
-**Actor:** Human or Chat LLM. **State:** Decide whether there is enough to start. Advance when sufficient, not necessarily complete; otherwise loop or park.
+**Actor:** Human or Chat LLM. **State:** Decide whether there is enough to start. Advance when sufficient, not necessarily complete; otherwise loop or park. For UI work, identify the accepted prototype revision and settle enough of the backend behaviour for the selected implementation milestone. Record future ideas separately from the immediate target.
 
 **Enter from:** [PL03 Contradictions found?](#node-pl03) (no contradictions); [PL07 Contradictions resolved?](#node-pl07) (resolved or deferred).
 
@@ -451,7 +469,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### SP01 — Reconcile GitHub issues {#node-sp01}
 
-**Actor:** Chat LLM. **State:** Match the work to existing GitHub issues. Search existing issues and PRs; align expected outcomes and acceptance cases.
+**Actor:** Chat LLM. **State:** Match the work to existing GitHub issues. Search existing issues and PRs in the target repository and relevant Projects issues; align expected outcomes and acceptance cases. During design, reconcile authorised issue updates as the prototype evolves rather than waiting until all design work ends.
 
 **Enter from:** [WS03 Select discovery depth?](#node-ws03) (minor / clear / routine); [PL05 Enough specified?](#node-pl05) (sufficient); [RV04 What needs changing?](#node-rv04) (issue/spec mismatch); [BG09 Specify regression coverage](#node-bg09) (regression test planned).
 
@@ -475,7 +493,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### SP04 — Persist accepted spec {#node-sp04}
 
-**Actor:** Chat LLM. **State:** Record agreed requirements in GitHub. Record decisions, open questions, criteria and dependencies in GitHub and linked conversation.
+**Actor:** Chat LLM. **State:** Record agreed requirements in GitHub. Record decisions, open questions, criteria and dependencies in GitHub and linked conversation. For UI work, link the accepted prototype revision, its scenario coverage and unresolved backend questions; preserve the prototype in an appropriate draft branch or design PR when useful.
 
 **Enter from:** [SP02 Issue record adequate?](#node-sp02) (existing issues valid); [SP05 Issue approval received?](#node-sp05) (approved).
 
@@ -567,7 +585,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### EX02 — Prepare implementation {#node-ex02}
 
-**Actor:** Chat LLM. **State:** Write an actionable implementation prompt. Specify accepted issue state, exact branch, constraints, tests, dependency tree and expected PRs.
+**Actor:** Chat LLM. **State:** Write an actionable implementation prompt. Specify accepted issue state, exact branch, constraints, tests, dependency tree and expected PRs. Include the exact accepted prototype reference, scenario behaviours and agreed backend requirements for UI implementation; distinguish immediate targets from future ideas.
 
 **Enter from:** [EX01 Who implements?](#node-ex01) (coding model); [RV06 Complex correction](#node-rv06) (corrective prompt).
 
