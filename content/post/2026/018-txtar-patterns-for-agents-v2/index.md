@@ -7,7 +7,7 @@ tags: ["go", "testing", "txtar", "embed", "golden-files", "agents"]
 categories: ["reference", "testing"]
 discussion: "https://github.com/arran4/blog/discussions/58"
 ---
-<!-- cspell:words Deprojected fixturefs nnodev nodev proc sysfs tproc tsquashfs tsysfs ttmpfs tvfat validationerrors writable -->
+<!-- cspell:words Deprojected fixturefs nnodev nodev proc sysfs tproc tsquashfs tsysfs ttmpfs tvfat validationerrors writable strconv -->
 I use `txtar` as a practical test and fixture format across multiple repositories.
 This post is my updated reference for how I expect agents (and future me) to structure
 and evolve txtar-based systems.
@@ -246,6 +246,71 @@ if err != nil {
 ```
 
 This drastically reduces the footprint of "happy path" tests, keeping fixtures focused strictly on the unique behavior they are verifying.
+
+## Command-line scenarios: readable streams and implicit status
+
+CLI cases should look like the command's actual inputs and outputs, not like a
+JSON serialization of every string. Use a plain text file by default:
+
+```txt
+test: format input from stdin
+-- args.txt --
+format --file -
+-- STDIN.txt --
+/dev/sda1 / ext4 defaults 0 1
+-- STDOUT.txt --
+/dev/sda1  /  ext4  defaults  0  1
+```
+
+The example illustrates the fixture shape, not a promise about any particular
+formatter's spacing. Choose an argument representation appropriate to the
+command parser; do not accidentally introduce shell evaluation.
+
+- `STDIN.txt`, `STDOUT.txt`, and `STDERR.txt` are literal text bytes.
+  A missing stream means empty bytes, so omit empty sections.
+- `STATUS` is an optional plain decimal exit status. Missing means zero;
+  include it only for a non-zero result (or when an explicit status improves clarity).
+- The extension determines the codec, not the stream's purpose. A suggested
+  convention is `.quote` for a single Go-quoted string decoded with
+  `strconv.Unquote`, when exact whitespace, missing final newline, or a
+  txtar-looking separator makes literal text unsuitable. `.base64` is
+  available for genuinely binary data. JSON belongs in structured data or
+  an explicitly defined JSON encoding, not in ordinary text streams.
+- Reject duplicate encodings for a stream, unknown stream extensions, invalid
+  encoding and malformed status values. Compare decoded bytes exactly; never
+  silently trim output. TXTAR itself may normalize a missing terminal newline,
+  so use the quoted representation when that byte matters.
+
+A concise expected failure can be:
+
+```txt
+test: missing input
+-- args.txt --
+format --file missing
+-- STDERR.txt --
+input file not found
+-- STATUS --
+1
+```
+
+For literal bytes without a final newline, a section like
+`STDOUT.quote` containing `"ready"` denotes five bytes, not six.
+The stream abstraction also leaves room for a later scripted stdin interaction
+format (respond to a prompt, then send input); do not add a scripting engine
+until a real test needs one.
+
+### Test behaviour at the narrowest useful boundary
+
+In Go, inject readers, writers, filesystems and other dependencies and call
+command functions or the generated command dispatcher directly. With
+go-subcommand, the generator already supplies help and flag plumbing. Test
+project-specific command registration, wiring, output and errors; avoid
+repeating every generated help variant or launching the compiled executable for
+every fixture. Keep a small number of genuine executable smoke tests for
+process exit status, entrypoint wiring and OS-specific behaviour, plus
+end-to-end tests wherever those boundaries are actually part of the contract.
+Simplification must retain distinct behaviour and regression coverage, not
+reduce it.
 
 ## Deprojected snippets: txtar to `fs.FS` and deterministic walking
 
