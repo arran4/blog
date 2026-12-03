@@ -90,6 +90,10 @@ At [SP01](#node-sp01), search the current issue register before adding anything.
 
 For large work, [TR02](#node-tr02) produces a **PR tree**: a dependency and conflict graph, not necessarily a linear stack. Two siblings may be independently mergeable, while a child PR waits on a parent. Agents can develop as much of the tree as feasible within a selected **dogfood, testable or completion milestone**. [TR03](#node-tr03) chooses a branch whose prerequisites are satisfied; when one branch is blocked by a conflict or review, an independent sibling can progress. After each merge, reassess descendants against updated bases and tests. Never assume a graphically nearby PR is safe to merge.
 
+### Repository mutation scope
+
+Explicit human authorisation is required for mutations outside the repository or repositories authorised for the current task. Read-only search, inspection and preparation of proposals may proceed without that extra approval. Outside-scope comments, issue or PR creation, edits, closure, reopening and other writes require permission even if the operator owns the other repository, regardless of its popularity or star count. An authorised multi-repository task permits only its specified scope and operations; it is not blanket permission. Respect third-party human conversations and separate approval requirements for new issues, merges, releases and irreversible actions. The established Projects handoff policy permits its defined routine coordination updates; it does not authorise unrelated changes in Projects or other repositories.
+
 ## Implementation and continuous review
 
 At [EX01](#node-ex01), ask whether the Chat LLM can safely implement a **small, well-understood change directly**, given its tools and test access. Otherwise the Chat LLM creates a concrete [coding prompt](#node-ex02) for Codex, Agy or another capable worker. The coding agent may run in a container with broad permission to build, test and generate a complete PR tree. This is distinct from authorising merges, releases, history rewrites or unrelated scope changes.
