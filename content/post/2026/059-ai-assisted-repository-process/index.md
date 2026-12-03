@@ -152,13 +152,13 @@ My [Projects repository](https://github.com/arran4/projects) is a **cross-conver
 
 For a defect, Chat first gathers reproduction evidence at [BG01](#node-bg01). At [BG02](#node-bg02), the owner chooses **Chat diagnosis**, **a coding agent** (Chat prepares a focused prompt for the human to hand off), or **human investigation** (Chat supplies steps, rationale, flow, expected outcomes and specific questions). [BG05](#node-bg05) is a decision: a plausible cause proceeds to [BG09](#node-bg09) to specify a regression test, while contradictory results return to reproduction or design. If Chat can safely make a small fix, [EX05](#node-ex05) explicitly takes the **Chat direct fix** route.
 
-Tests are not limited to unit tests. A good PR should update the original bug's regression test where practical, add or refine unit/integration checks, and include broad behavior-proving **TXTAR/txtar-style** or equivalent scenario tests and example output visible in the PR. [QA01](#node-qa01) evaluates that evidence before the review decision. No automated test suite is assumed to prove a UI is correct just because it passes.
+Tests are not limited to unit tests. A good PR should update the original bug's regression test where practical, add or refine unit/integration checks, and include broad behavior-proving **TXTAR/txtar-style** or equivalent scenario tests and example output visible in the PR. [QA01](#node-qa01) evaluates that evidence before the review decision. Where feasible, demonstrate that the regression test fails on the unfixed baseline for the reported reason and passes after the fix; record why a baseline reproduction is impractical if necessary. No automated test suite is assumed to prove a UI is correct just because it passes.
 
 After the PR exists, [RV12](#node-rv12) decides if the diagnosis or UI needs an additional human check. [RV15](#node-rv15) chooses a Playwright/other reliable visual harness where it exists, or gives the human a build, run, steps and evidence request. Screenshots, videos or scenario captures should be attached to the PR or made available in chat. [RV14](#node-rv14) routes wrong diagnoses **back to bug investigation**, faulty implementations back to correction, and only confirmed outcomes toward human merge approval.
 
 ## Layout and exceptional outcomes
 
-A **circle** at the top represents a starting request; the bottom completion node represents successful finish. Exceptional outcomes such as a blocked check, pending approval or abandoned work do not need to be at the absolute bottom. [TR04](#node-tr04) is now reachable via [RV10](#node-rv10) → [TR07](#node-tr07), so intermediate dogfood verification is a real checkpoint rather than an orphaned node. [RL04](#node-rl04) is an audit process followed by [RL09](#node-rl09), the safety decision; [RL08](#node-rl08) is a release-verification decision.
+A **circle** at the top represents a starting request; the bottom completion node represents successful finish. Exceptional outcomes such as a blocked check, pending approval or abandoned work do not need to be at the absolute bottom. [TR04](#node-tr04) is now reachable via [RV10](#node-rv10) → [TR07](#node-tr07), so intermediate dogfood verification is a real checkpoint rather than an orphaned node. Distinguish required pre-merge verification of the current PR (including a dogfood run where appropriate) from the intermediate integrated milestone check at TR07 → TR04. The latter must not defer evidence required to accept the current PR. [RL04](#node-rl04) is an audit process followed by [RL09](#node-rl09), the safety decision; [RL08](#node-rl08) is a release-verification decision.
 
 ## Example scenario runs to validate the process
 
@@ -204,7 +204,7 @@ These are **proposed examples for review**, not claims that a particular histori
 
 **Evidence:** Durable issue tree and cross-links, explicit parent dependencies, stack bases, reviews and milestones. After the chosen milestone, complete the issue/PR audit and consider a major or minor release based on the actual compatibility changes.
 
-**Review question:** Is [RV10](#node-rv10) → [TR07](#node-tr07) → [TR04](#node-tr04) the right place for the dogfood checkpoint, or should it precede more PR merges?
+**Review question:** Is the selected integrated dogfood milestone at [RV10](#node-rv10) → [TR07](#node-tr07) → [TR04](#node-tr04) useful, and which dogfood evidence is necessary before each individual PR can merge?
 
 ### Scenario E — Automated update plus CI quota limitation
 
