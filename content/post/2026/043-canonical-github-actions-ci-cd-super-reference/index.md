@@ -485,6 +485,8 @@ Canonical baseline:
 
 Use `gofmt`/`golangci-lint` where the repository already uses them or where adding them is justified. Test minimum supported Go versions when the project makes such a compatibility claim.
 
+<!-- cspell:words errortype mktemp -->
+
 #### Optional: error type correctness with errortype
 
 [errortype](https://github.com/fillmore-labs/errortype) detects inconsistent pointer/value error usage, ineffective error comparisons and related error-handling mistakes. It is particularly useful for libraries and generated CLI error handling. Add it to the existing Linux lint job after Go setup rather than creating another matrix or duplicating the check on every operating system.
