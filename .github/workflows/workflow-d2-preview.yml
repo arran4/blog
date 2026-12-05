@@ -1,0 +1,63 @@
+name: D2 workflow preview
+
+on:
+  pull_request:
+    paths:
+      - 'content/post/2026/059-ai-assisted-repository-process/workflow.d2'
+      - '.github/workflows/workflow-d2-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: d2lang/setup-d2@v1
+        with:
+          version: v0.10.1
+      - name: Render monochrome workflow
+        run: |
+          d2 --version
+          mkdir -p preview
+          d2 --layout=elk content/post/2026/059-ai-assisted-repository-process/workflow.d2 preview/workflow-d2.svg
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert --keep-aspect-ratio --width 8000 --height 8000 preview/workflow-d2.svg > preview/workflow-d2.png
+          file preview/workflow-d2.png
+      - uses: actions/upload-artifact@v6
+        with:
+          name: workflow-d2-preview
+          path: preview/
+          if-no-files-found: error
+
+  publish-review-preview:
+    # Temporary, narrowly scoped write-back for the maintainer's review branch.
+    # No writes to forks, other PRs, base branches or main.
+    if: github.event_name == 'pull_request' && github.repository == 'arran4/blog' && github.event.pull_request.number == 299 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'docs/workflow-d2-redraw'
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v7
+        with:
+          name: workflow-d2-preview
+          path: preview
+      - name: Commit review images to PR branch
+        run: |
+          set -eu
+          dir=content/post/2026/059-ai-assisted-repository-process
+          cp preview/workflow-d2.svg preview/workflow-d2.png "$dir/"
+          git add "$dir/workflow-d2.svg" "$dir/workflow-d2.png"
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Add rendered D2 workflow SVG and PNG for review'
+          # Normal non-force push rejects a concurrent change to the PR branch.
+          git push origin HEAD:refs/heads/docs/workflow-d2-redraw
