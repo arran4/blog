@@ -1,457 +1,511 @@
-# AI-assisted repository workflow — D2 redraw candidate
-# Source: arran4/blog PR #297 at b0ca83e7a02efbadaa4f44c30f15fc01a9c2011f
-# Original: 80 checkpoints, 124 transitions; six entry points, three outcomes.
-# Redraw: 86 checkpoints, 135 transitions; version selection is the only topology extension.
-# Render with D2 v0.10.1 (target, not tested locally): d2 --layout=elk workflow.d2 workflow.svg
-# Original source includes detailed management instructions and per-checkpoint descriptions:
-# https://github.com/arran4/blog/blob/b0ca83e7a02efbadaa4f44c30f15fc01a9c2011f/content/post/2026/059-ai-assisted-repository-process/workflow.svg
-# This candidate is a diagram, not a replacement for that full instruction set.
-# Only authorised repository mutations are allowed; read-only inspection and proposal preparation may proceed.
-# Do not duplicate chat in public comments or treat a completion report as published evidence.
-
-direction: down
+# AI-assisted repository workflow — landscape D2 redraw, revision 2
+# Derived from native workflow.svg and the previous D2 version extension.
+# 86 canonical checkpoints, 135 semantic transitions, 6 starts, 3 outcomes.
+# The local continuation copies are NOT new checkpoints or terminal outcomes.
+# Read "CONTINUE AT ID" by locating the full checkpoint with the matching ID.
+# The full checkpoint lists its remote predecessors ("From: ...").
+# Render: d2 --layout=elk workflow.d2 workflow-d2.svg
+# The original native SVG remains the authoritative detailed workflow.
+# Edges are monochrome; fill colours identify actors only.
+# Grid isolates local layout: never connect arrows between panels.
+grid-columns: 6
+grid-rows: 2
+grid-gap: 48
 style.fill: "#FFFFFF"
 
 classes: {
   action: {
     shape: rectangle
-    style: {fill: "#FFFFFF"; stroke: "#222222"; font-color: "#111111"; stroke-width: 2; border-radius: 0; font-size: 15}
+    style: {fill: "#FFFFFF"; stroke: "#222222"; font-color: "#111111"; stroke-width: 2; border-radius: 0; font-size: 14}
   }
   decision: {
     shape: diamond
-    style: {fill: "#FFFFFF"; stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 15}
+    style: {fill: "#FFFFFF"; stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 14}
   }
   entry: {
     shape: circle
-    width: 132
-    height: 132
-    style: {fill: "#FFFFFF"; stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 15}
+    width: 135
+    height: 135
+    style: {fill: "#FFF1C8"; stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 14}
   }
   terminal: {
-    # D2 double-border supports ovals; equal dimensions create a double circle.
     shape: oval
-    width: 150
-    height: 150
-    style: {fill: "#FFFFFF"; stroke: "#222222"; font-color: "#111111"; stroke-width: 2; double-border: true; font-size: 15}
+    width: 160
+    height: 160
+    style: {fill: "#FFFFFF"; stroke: "#222222"; font-color: "#111111"; stroke-width: 2; double-border: true; font-size: 14}
+  }
+  continuation: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; font-color: "#111111"; stroke-width: 1; stroke-dash: 4; font-size: 12}
   }
 }
 
-start: "START HERE" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  ST01: "ST01\nInitial release" {class: entry}
-  ST02: "ST02\nPlanned change" {class: entry}
-  ST03: "ST03\nBug or defect" {class: entry}
-  ST04: "ST04\nMaintenance" {class: entry}
-  ST05: "ST05\nExisting work" {class: entry}
-  ST06: "ST06\nRelease request" {class: entry}
+intake: "01 · Start and workstream intake" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  ST01: "ST01\nInitial release" {class: entry; style.fill: "#FFF1C8"}
+  ST02: "ST02\nPlanned change" {class: entry; style.fill: "#FFF1C8"}
+  ST03: "ST03\nBug or defect" {class: entry; style.fill: "#FFF1C8"}
+  ST04: "ST04\nMaintenance" {class: entry; style.fill: "#FFF1C8"}
+  ST05: "ST05\nExisting work" {class: entry; style.fill: "#FFF1C8"}
+  ST06: "ST06\nRelease request" {class: entry; style.fill: "#FFF1C8"}
+  WS01: "WS01\nOpen one workstream\nKeep related work in a single chat\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  WS06: "WS06\nRead Projects handoff\nCheck related conversations and\nblockers\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  WS05: "WS05\nSave conversation link\nRecord a resumption pointer in\nProjects\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  WS02: "WS02\nInspect current baseline\nCheck the code and outstanding work\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  WS04: "WS04\nChoose the starting route?\nRoute this request to the right\nprocess\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  WS03: "WS03\nSelect discovery depth?\nChoose how much planning is needed\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  goto_BG01: "CONTINUE AT BG01\nCapture reproduction" {class: continuation; style.fill: "#FFF1C8"}
+  goto_PL01: "CONTINUE AT PL01\nState detailed intent" {class: continuation; style.fill: "#FFF1C8"}
+  goto_SP01: "CONTINUE AT SP01\nReconcile GitHub issues" {class: continuation; style.fill: "#E1F0FE"}
+  goto_RL01: "CONTINUE AT RL01\nInspect tags and recommend\nrelease intent" {class: continuation; style.fill: "#DDF6F5"}
+  goto_RV01: "CONTINUE AT RV01\nInspect actual PR state" {class: continuation; style.fill: "#E1F0FE"}
+  # st01-ws01: repo/initial
+  ST01 -> WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # st02-ws01: planned change
+  ST02 -> WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # st03-ws01: enter workstream
+  ST03 -> WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # st04-ws01: maintenance / audit
+  ST04 -> WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # st05-ws01: enter workstream
+  ST05 -> WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # st06-ws01: enter workstream
+  ST06 -> WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws01-ws06: read handoff
+  WS01 -> WS06 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws02-ws04: classify entry
+  WS02 -> WS04 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws03-bg01: bug discovered
+  WS03 -> goto_BG01: "bug discovered" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws03-pl01: major / initial / unclear
+  WS03 -> goto_PL01: "major / initial / unclear" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws03-sp01: minor / clear / routine
+  WS03 -> goto_SP01: "minor / clear / routine" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws04-bg01: reported bug
+  WS04 -> goto_BG01: "reported bug" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws04-rl01: release-only
+  WS04 -> goto_RL01: "release-only" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws04-rv01: resume PR
+  WS04 -> goto_RV01: "resume PR" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws04-ws03: planned change
+  WS04 -> WS03: "planned change" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws05-ws02: inspect repository
+  WS05 -> WS02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ws06-ws05: register supplied conversation link
+  WS06 -> WS05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-intake: "01 · Workstream intake" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  WS01: "WS01\nOpen one workstream\n[Chat LLM]" {class: action}
-  # Inspect current repository, actual head and latest tags/releases; use current state rather than stale handoffs.
-  WS02: "WS02\nInspect current baseline\n[Chat LLM]" {class: action}
-  WS03: "WS03\nSelect discovery depth?\n[Human or Chat LLM]" {class: decision}
-  WS04: "WS04\nChoose the starting route?\n[Human or Chat LLM]" {class: decision}
-  WS05: "WS05\nSave conversation link\n[Chat LLM]" {class: action}
-  WS06: "WS06\nRead Projects handoff\n[Chat LLM]" {class: action}
+debug: "02 · Bug reproduction and diagnosis" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  BG01: "BG01\nCapture reproduction\nShow how the bug happens\n[Human]\nFrom: BG05, RV14, WS03, WS04" {class: action; style.fill: "#FFF1C8"}
+  BG02: "BG02\nHow to debug?\nChoose who should investigate it\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  BG06: "BG06\nPrepare human diagnosis\nExplain steps and request specific\nevidence\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  BG03: "BG03\nInteractive diagnosis\nReproduce and inspect the issue\ntogether\n[Human]\nFrom: EX01" {class: action; style.fill: "#FFF1C8"}
+  BG04: "BG04\nChat diagnoses bug\nInspect code and explain the evidence\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  BG07: "BG07\nPrepare coding-agent\ndiagnosis\nWrite a focused investigation prompt\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  BG08: "BG08\nCoding-agent investigation\nInvestigate with repository tools and\ntests\n[Coding LLM]" {class: action; style.fill: "#EDE4FC"}
+  BG05: "BG05\nCause confirmed?\nDecide whether the diagnosis fits\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  BG09: "BG09\nSpecify regression\ncoverage\nPlan a test for the original failure\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  goto_BG01: "CONTINUE AT BG01\nCapture reproduction" {class: continuation; style.fill: "#FFF1C8"}
+  goto_PL01: "CONTINUE AT PL01\nState detailed intent" {class: continuation; style.fill: "#FFF1C8"}
+  goto_SP01: "CONTINUE AT SP01\nReconcile GitHub issues" {class: continuation; style.fill: "#E1F0FE"}
+  # bg01-bg02: evidence
+  BG01 -> BG02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg02-bg04: Chat diagnosis
+  BG02 -> BG04: "Chat diagnosis" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg02-bg06: human diagnosis
+  BG02 -> BG06: "human diagnosis" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg02-bg07: coding-agent diagnosis
+  BG02 -> BG07: "coding-agent diagnosis" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg03-bg05: copy findings
+  BG03 -> BG05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg04-bg05: analysis
+  BG04 -> BG05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg05-bg01: not reproduced
+  BG05 -> goto_BG01: "not reproduced" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg05-bg09: confirmed
+  BG05 -> BG09: "confirmed" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg05-pl01: needs redesign
+  BG05 -> goto_PL01: "needs redesign" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg06-bg03: instructions provided
+  BG06 -> BG03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg07-bg08: diagnostic prompt
+  BG07 -> BG08 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg08-bg05: agent evidence
+  BG08 -> BG05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # bg09-sp01: regression test planned
+  BG09 -> goto_SP01: "regression test planned" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-debug: "02 · Bug diagnosis" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  BG01: "BG01\nCapture reproduction\n[Human]" {class: action}
-  BG02: "BG02\nHow to debug?\n[Human or Chat LLM]" {class: decision}
-  BG03: "BG03\nInteractive diagnosis\n[Human]" {class: action}
-  BG04: "BG04\nChat diagnoses bug\n[Chat LLM]" {class: action}
-  BG05: "BG05\nCause confirmed?\n[Human or Chat LLM]" {class: decision}
-  BG06: "BG06\nPrepare human diagnosis\n[Chat LLM]" {class: action}
-  BG07: "BG07\nPrepare coding-agent diagnosis\n[Chat LLM]" {class: action}
-  BG08: "BG08\nCoding-agent investigation\n[Coding LLM]" {class: action}
-  # Where feasible show the regression fails on the unfixed baseline for the reported reason and passes after the fix; document exceptions.
-  BG09: "BG09\nSpecify regression coverage\n[Chat LLM]" {class: action}
+planning: "03 · Planning and design" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  PL01: "PL01\nState detailed intent\nExplain the goal, constraints and\nexamples\n[Human]\nFrom: BG05, PL05, RL09, RV04, WS03" {class: action; style.fill: "#FFF1C8"}
+  PL02: "PL02\nClarify; prototype as\nneeded\nClarify requirements and prototype\nwhen useful\n[Chat LLM]\nFrom: PL07" {class: action; style.fill: "#E1F0FE"}
+  PL03: "PL03\nContradictions found?\nCheck for incompatible requirements\n[Chat LLM]" {class: decision; style.fill: "#E1F0FE"}
+  PL04: "PL04\nResolve ambiguities\nAgree on answers or defer open\nquestions\n[Human]" {class: action; style.fill: "#FFF1C8"}
+  PL07: "PL07\nContradictions resolved?\nDecide whether more questions are\nneeded\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  PL05: "PL05\nEnough specified?\nDecide whether there is enough to\nstart\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  goto_CL05: "CONTINUE AT CL05\nPark Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_CL06: "CONTINUE AT CL06\nRetire Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_PL01: "CONTINUE AT PL01\nState detailed intent" {class: continuation; style.fill: "#FFF1C8"}
+  goto_SP01: "CONTINUE AT SP01\nReconcile GitHub issues" {class: continuation; style.fill: "#E1F0FE"}
+  goto_PL02: "CONTINUE AT PL02\nClarify; prototype as\nneeded" {class: continuation; style.fill: "#E1F0FE"}
+  # pl01-pl02: draft intent
+  PL01 -> PL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl02-pl03: questions answered
+  PL02 -> PL03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl03-pl04: contradictions found
+  PL03 -> PL04: "contradictions found" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl03-pl05: no contradictions
+  PL03 -> PL05: "no contradictions" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl04-pl07: answers recorded
+  PL04 -> PL07 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl05-cl05: defer
+  PL05 -> goto_CL05: "defer" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl05-cl06: abandon
+  PL05 -> goto_CL06: "abandon" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl05-pl01: not enough
+  PL05 -> goto_PL01: "not enough" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl05-sp01: sufficient
+  PL05 -> goto_SP01: "sufficient" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl07-pl02: more questions
+  PL07 -> goto_PL02: "more questions" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # pl07-pl05: resolved or deferred
+  PL07 -> PL05: "resolved or deferred" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-spec: "03 · Specification and design" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  PL01: "PL01\nState detailed intent\n[Human]" {class: action}
-  # Iterate a self-contained semi-interactive prototype in chat; distinguish current, target and future states; synchronise authorised issues.
-  PL02: "PL02\nClarify; prototype as needed\n[Chat LLM]" {class: action}
-  PL03: "PL03\nContradictions found?\n[Chat LLM]" {class: decision}
-  PL04: "PL04\nResolve ambiguities\n[Human]" {class: action}
-  PL05: "PL05\nEnough specified?\n[Human or Chat LLM]" {class: decision}
-  SP01: "SP01\nReconcile GitHub issues\n[Chat LLM]" {class: action}
-  SP02: "SP02\nIssue record adequate?\n[Human or Chat LLM]" {class: decision}
-  SP03: "SP03\nRequest issue approval\n[Human]" {class: action}
-  # Retain accepted prototype revision and agreed backend requirements; keep canonical issues and Projects ownership distinct.
-  SP04: "SP04\nPersist accepted spec\n[Chat LLM]" {class: action}
-  PL07: "PL07\nContradictions resolved?\n[Human or Chat LLM]" {class: decision}
-  SP05: "SP05\nIssue approval received?\n[Human]" {class: decision}
-  SP06: "SP06\nRepository already exists?\n[Human or Chat LLM]" {class: decision}
+issues: "04 · Specification and issue approval" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  SP01: "SP01\nReconcile GitHub issues\nMatch the work to existing GitHub\nissues\n[Chat LLM]\nFrom: BG09, PL05, RV04, WS03" {class: action; style.fill: "#E1F0FE"}
+  SP02: "SP02\nIssue record adequate?\nCheck whether an issue covers the work\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  SP03: "SP03\nRequest issue approval\nGet approval for new or rewritten\nissues\n[Human]" {class: action; style.fill: "#FFF1C8"}
+  SP05: "SP05\nIssue approval received?\nCheck whether the changed scope is\napproved\n[Human]" {class: decision; style.fill: "#FFF1C8"}
+  SP04: "SP04\nPersist accepted spec\nRecord agreed requirements in GitHub\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  SP06: "SP06\nRepository already exists?\nChoose existing source or bootstrap\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  goto_CL05: "CONTINUE AT CL05\nPark Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_TR01: "CONTINUE AT TR01\nWork size and dependency?" {class: continuation; style.fill: "#DDF6F5"}
+  goto_TR05: "CONTINUE AT TR05\nBootstrap repository" {class: continuation; style.fill: "#E1F0FE"}
+  # sp01-sp02: reconcile
+  SP01 -> SP02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # sp02-sp03: new issue / major reframe
+  SP02 -> SP03: "new issue / major reframe" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # sp02-sp04: existing issues valid
+  SP02 -> SP04: "existing issues valid" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # sp03-sp05: approval requested
+  SP03 -> SP05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # sp04-sp06: spec saved
+  SP04 -> SP06 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # sp05-cl05: not approved
+  SP05 -> goto_CL05: "not approved" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # sp05-sp04: approved
+  SP05 -> SP04: "approved" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # sp06-tr01: existing repository
+  SP06 -> goto_TR01: "existing repository" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # sp06-tr05: new approved repo
+  SP06 -> goto_TR05: "new approved repo" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-tree: "04 · PR dependency tree" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  TR01: "TR01\nWork size and dependency?\n[Human or Chat LLM]" {class: decision}
-  TR02: "TR02\nPlan PR dependency tree\n[Chat LLM]" {class: action}
-  TR03: "TR03\nSelect runnable node\n[Human or Chat LLM]" {class: action}
-  TR05: "TR05\nBootstrap repository\n[Chat LLM]" {class: action}
-  # Integrated milestone dogfood; does not substitute for evidence required before accepting the current PR.
-  TR04: "TR04\nDogfood checkpoint\n[Human]" {class: action}
-  TR06: "TR06\nRunnable branch available?\n[Human or Chat LLM]" {class: decision}
-  TR07: "TR07\nDogfood milestone needed?\n[Human or Chat LLM]" {class: decision}
+tree: "05 · PR dependency tree and milestones" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  TR05: "TR05\nBootstrap repository\nSet up the repo, tests and\ndocumentation\n[Chat LLM]\nFrom: SP06" {class: action; style.fill: "#E1F0FE"}
+  TR01: "TR01\nWork size and dependency?\nDecide whether one PR is enough\n[Human or Chat LLM]\nFrom: SP06" {class: decision; style.fill: "#DDF6F5"}
+  TR02: "TR02\nPlan PR dependency tree\nMap PR dependencies and merge order\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  TR03: "TR03\nSelect runnable node\nPick work that is ready and unblocked\n[Human or Chat LLM]\nFrom: RV10" {class: action; style.fill: "#DDF6F5"}
+  TR06: "TR06\nRunnable branch available?\nChoose ready work, defer or cancel\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  TR07: "TR07\nDogfood milestone needed?\nDecide whether to test the milestone\n[Human or Chat LLM]\nFrom: RV10" {class: decision; style.fill: "#DDF6F5"}
+  TR04: "TR04\nDogfood checkpoint\nTest a useful intermediate milestone\n[Human]" {class: action; style.fill: "#FFF1C8"}
+  goto_EX01: "CONTINUE AT EX01\nWho implements?" {class: continuation; style.fill: "#DDF6F5"}
+  goto_RV01: "CONTINUE AT RV01\nInspect actual PR state" {class: continuation; style.fill: "#E1F0FE"}
+  goto_CL05: "CONTINUE AT CL05\nPark Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_CL06: "CONTINUE AT CL06\nRetire Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_CL01: "CONTINUE AT CL01\nAudit issues and PRs" {class: continuation; style.fill: "#E1F0FE"}
+  # tr01-ex01: single PR
+  TR01 -> goto_EX01: "single PR" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr01-tr02: complex / dependent
+  TR01 -> TR02: "complex / dependent" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr02-tr03: tree dependencies
+  TR02 -> TR03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr03-tr06: check dependency status
+  TR03 -> TR06 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr04-rv01: test milestone
+  TR04 -> goto_RV01: "test milestone" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr05-tr01: repository ready
+  TR05 -> TR01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr06-cl05: all blocked
+  TR06 -> goto_CL05: "all blocked" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr06-cl06: cancel
+  TR06 -> goto_CL06: "cancel" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr06-ex01: unblocked node
+  TR06 -> goto_EX01: "unblocked node" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr07-cl01: no more testing
+  TR07 -> goto_CL01: "no more testing" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr07-tr03: more work first
+  TR07 -> TR03: "more work first" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # tr07-tr04: dogfood required
+  TR07 -> TR04: "dogfood required" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-execution: "05 · Implementation" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  EX01: "EX01\nWho implements?\n[Human or Chat LLM]" {class: decision}
-  # Carry accepted prototype and backend requirements into the prompt. Distinguish an agent question from a completion handoff.
-  EX02: "EX02\nPrepare implementation\n[Chat LLM]" {class: action}
-  EX03: "EX03\nCode and test locally\n[Coding LLM]" {class: action}
-  # Publish actual branch/PR evidence; a completion report alone is not sufficient.
-  EX04: "EX04\nPublish PR tree\n[Coding LLM]" {class: action}
-  EX05: "EX05\nChat direct fix\n[Chat LLM]" {class: action}
+execution: "06 · Implementation and agent handoff" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  EX01: "EX01\nWho implements?\nChoose between a direct fix and an\nagent\n[Human or Chat LLM]\nFrom: TR01, TR06" {class: decision; style.fill: "#DDF6F5"}
+  EX02: "EX02\nPrepare implementation\nWrite an actionable implementation\nprompt\n[Chat LLM]\nFrom: RV06" {class: action; style.fill: "#E1F0FE"}
+  EX03: "EX03\nCode and test locally\nBuild the change and run real tests\n[Coding LLM]" {class: action; style.fill: "#EDE4FC"}
+  EX04: "EX04\nPublish PR tree\nPush code and open linked pull\nrequests\n[Coding LLM]" {class: action; style.fill: "#EDE4FC"}
+  EX05: "EX05\nChat direct fix\nMake and test a small change in chat\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  goto_BG03: "CONTINUE AT BG03\nInteractive diagnosis" {class: continuation; style.fill: "#FFF1C8"}
+  goto_RV01: "CONTINUE AT RV01\nInspect actual PR state" {class: continuation; style.fill: "#E1F0FE"}
+  # ex01-bg03: human UI debugging
+  EX01 -> goto_BG03: "human UI debugging" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ex01-ex02: coding model
+  EX01 -> EX02: "coding model" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ex01-ex05: tiny + chat capable
+  EX01 -> EX05: "tiny + chat capable" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ex02-ex03: prompt approved
+  EX02 -> EX03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ex03-ex04: tests and code
+  EX03 -> EX04 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ex04-rv01: published
+  EX04 -> goto_RV01: "published" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ex05-rv01: published
+  EX05 -> goto_RV01: "published" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-review: "06 · Review, CI and verification" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  # Inspect actual head, cumulative diff, dependencies and issue requirements; verify published evidence independently.
-  RV01: "RV01\nInspect actual PR state\n[Chat LLM]" {class: action}
-  RV02: "RV02\nInspect CI evidence\n[Chat LLM]" {class: action}
-  RV03: "RV03\nReview correctness\n[Human or Chat LLM]" {class: action}
-  RV04: "RV04\nWhat needs changing?\n[Human or Chat LLM]" {class: decision}
-  RV05: "RV05\nSmall repair\n[Human]" {class: action}
-  RV06: "RV06\nComplex correction\n[Chat LLM]" {class: action}
-  RV07: "RV07\nHuman PR review\n[Human]" {class: action}
-  RV08: "RV08\nMerge approved?\n[Human]" {class: decision}
-  RV09: "RV09\nMerge eligible node\n[GitHub / CI]" {class: action}
-  RV10: "RV10\nMore work in PR tree?\n[Human or Chat LLM]" {class: decision}
-  RV12: "RV12\nExtra verification needed?\n[Human or Chat LLM]" {class: decision}
-  RV13: "RV13\nHuman verifies behavior\n[Human]" {class: action}
-  RV14: "RV14\nObserved behavior correct?\n[Human or Chat LLM]" {class: decision}
-  RV15: "RV15\nWho verifies the UI?\n[Human or Chat LLM]" {class: decision}
-  RV16: "RV16\nAutomate visual proof\n[Coding LLM]" {class: action}
-  RV17: "RV17\nRequired CI available?\n[Chat LLM]" {class: decision}
-  # Check current-head regression, test quality and necessary pre-merge dogfood proof; do not defer required evidence to a later milestone.
-  QA01: "QA01\nCheck test evidence\n[Chat LLM]" {class: action}
+review: "07 · PR and CI review" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  RV01: "RV01\nInspect actual PR state\nInspect what the PR actually contains\n[Chat LLM]\nFrom: EX04, EX05, RV05, TR04, WS04" {class: action; style.fill: "#E1F0FE"}
+  RV02: "RV02\nInspect CI evidence\nRead check results and missing\nevidence\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  RV17: "RV17\nRequired CI available?\nCheck whether required checks are\nsatisfied\n[Chat LLM]" {class: decision; style.fill: "#E1F0FE"}
+  QA01: "QA01\nCheck test evidence\nReview unit, regression and broad\nscenarios\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  RV03: "RV03\nReview correctness\nCompare the PR with requirements and\ntests\n[Human or Chat LLM]" {class: action; style.fill: "#DDF6F5"}
+  RV04: "RV04\nWhat needs changing?\nChoose the right correction or review\npath\n[Human or Chat LLM]\nFrom: RV08, RV12" {class: decision; style.fill: "#DDF6F5"}
+  RV05: "RV05\nSmall repair\nFix a straightforward issue or\nconflict\n[Human]" {class: action; style.fill: "#FFF1C8"}
+  RV06: "RV06\nComplex correction\nSend a focused request to a coding\nagent\n[Chat LLM]\nFrom: RV14" {class: action; style.fill: "#E1F0FE"}
+  goto_CL06: "CONTINUE AT CL06\nRetire Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_PL01: "CONTINUE AT PL01\nState detailed intent" {class: continuation; style.fill: "#FFF1C8"}
+  goto_RV07: "CONTINUE AT RV07\nHuman PR review" {class: continuation; style.fill: "#FFF1C8"}
+  goto_SP01: "CONTINUE AT SP01\nReconcile GitHub issues" {class: continuation; style.fill: "#E1F0FE"}
+  goto_RV01: "CONTINUE AT RV01\nInspect actual PR state" {class: continuation; style.fill: "#E1F0FE"}
+  goto_EX02: "CONTINUE AT EX02\nPrepare implementation" {class: continuation; style.fill: "#E1F0FE"}
+  goto_CL05: "CONTINUE AT CL05\nPark Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  # qa01-rv03: tests assessed
+  QA01 -> RV03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv01-rv02: current head
+  RV01 -> RV02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv02-rv17: check required CI
+  RV02 -> RV17 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv03-rv04: findings
+  RV03 -> RV04 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv04-cl06: work no longer wanted
+  RV04 -> goto_CL06: "work no longer wanted" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv04-pl01: requirements conflict
+  RV04 -> goto_PL01: "requirements conflict" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv04-rv05: simple conflict/fix
+  RV04 -> RV05: "simple conflict/fix" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv04-rv06: complex repair
+  RV04 -> RV06: "complex repair" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv04-rv07: ready
+  RV04 -> goto_RV07: "ready" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv04-sp01: issue/spec mismatch
+  RV04 -> goto_SP01: "issue/spec mismatch" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv05-rv01: republished
+  RV05 -> goto_RV01: "republished" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv06-ex02: corrective prompt
+  RV06 -> goto_EX02: "corrective prompt" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv17-cl05: required checks blocked
+  RV17 -> goto_CL05: "required checks blocked" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv17-qa01: checks acceptable
+  RV17 -> QA01: "checks acceptable" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-close: "07 · Close or park work" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  CL01: "CL01\nAudit issues and PRs\n[Chat LLM]" {class: action}
-  CL02: "CL02\nNotify dependencies\n[Chat LLM]" {class: action}
-  CL03: "CL03\nRefresh Projects handoff\n[Chat LLM]" {class: action}
-  # Update arran4/public-relations when authorised.
-  CL04: "CL04\nUpdate PR repository\n[Chat LLM]" {class: action}
-  CL05: "CL05\nPark Projects handoff\n[Chat LLM]" {class: action}
-  CL06: "CL06\nRetire Projects handoff\n[Chat LLM]" {class: action}
+verification: "08 · Human review and verification" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  RV07: "RV07\nHuman PR review\nRead and test the proposed changes\n[Human]\nFrom: RV04" {class: action; style.fill: "#FFF1C8"}
+  RV12: "RV12\nExtra verification needed?\nChoose normal review or more evidence\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  RV15: "RV15\nWho verifies the UI?\nChoose automated proof or human\ntesting\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  RV13: "RV13\nHuman verifies behavior\nProvide build and practical test steps\n[Human]" {class: action; style.fill: "#FFF1C8"}
+  RV16: "RV16\nAutomate visual proof\nAttach UI captures or scenario results\n[Coding LLM]" {class: action; style.fill: "#EDE4FC"}
+  RV14: "RV14\nObserved behavior correct?\nAccept evidence or reinvestigate\nfailures\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  RV08: "RV08\nMerge approved?\nDecide whether this PR may be merged\n[Human]" {class: decision; style.fill: "#FFF1C8"}
+  RV09: "RV09\nMerge eligible node\nMerge a reviewed, eligible pull\nrequest\n[GitHub / CI]" {class: action; style.fill: "#E2F2E5"}
+  RV10: "RV10\nMore work in PR tree?\nContinue another PR or close the\nmilestone\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  goto_CL05: "CONTINUE AT CL05\nPark Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_CL06: "CONTINUE AT CL06\nRetire Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_RV04: "CONTINUE AT RV04\nWhat needs changing?" {class: continuation; style.fill: "#DDF6F5"}
+  goto_TR03: "CONTINUE AT TR03\nSelect runnable node" {class: continuation; style.fill: "#DDF6F5"}
+  goto_TR07: "CONTINUE AT TR07\nDogfood milestone needed?" {class: continuation; style.fill: "#DDF6F5"}
+  goto_BG01: "CONTINUE AT BG01\nCapture reproduction" {class: continuation; style.fill: "#FFF1C8"}
+  goto_RV06: "CONTINUE AT RV06\nComplex correction" {class: continuation; style.fill: "#E1F0FE"}
+  # rv07-rv12: review feedback
+  RV07 -> RV12 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv08-cl05: hold
+  RV08 -> goto_CL05: "hold" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv08-cl06: cancel work
+  RV08 -> goto_CL06: "cancel work" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv08-rv04: changes requested
+  RV08 -> goto_RV04: "changes requested" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv08-rv09: approved
+  RV08 -> RV09: "approved" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv09-rv10: merged
+  RV09 -> RV10 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv10-cl05: remaining work blocked
+  RV10 -> goto_CL05: "remaining work blocked" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv10-tr03: next sibling / child
+  RV10 -> goto_TR03: "next sibling / child" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv10-tr07: milestone reached
+  RV10 -> goto_TR07: "milestone reached" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv12-rv04: human objections
+  RV12 -> goto_RV04: "human objections" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv12-rv08: normal PR accepted
+  RV12 -> RV08: "normal PR accepted" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv12-rv15: bug or UI proof
+  RV12 -> RV15: "bug or UI proof" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv13-rv14: human findings
+  RV13 -> RV14 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv14-bg01: diagnosis wrong
+  RV14 -> goto_BG01: "diagnosis wrong" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv14-rv06: patch faulty
+  RV14 -> goto_RV06: "patch faulty" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv14-rv08: verified
+  RV14 -> RV08: "verified" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv15-rv13: human interactive
+  RV15 -> RV13: "human interactive" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv15-rv16: Playwright or UI harness
+  RV15 -> RV16: "Playwright or UI harness" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rv16-rv14: automated captures
+  RV16 -> RV14 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-release: "08 · Version and release" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  # Check current tags/releases, accepted scope, roadmap, merged changes and project-specific version policy; patch may be routine when authorised.
-  RL01: "RL01\nInspect tags and recommend\nrelease intent\n[Human or Chat LLM]" {class: action}
-  # Approve the exact proposed version and timing, choose no release, or defer; preserve existing authorisation boundaries.
-  RL02: "RL02\nPublish now?\n[Human]" {class: decision}
-  RL03: "RL03\nFirst public opening?\n[Human]" {class: decision}
-  RL04: "RL04\nAudit public exposure\n[Chat LLM]" {class: action}
-  RL05: "RL05\nHistory rewrite needed?\n[Human]" {class: decision}
-  RL06: "RL06\nApprove visibility change\n[Human]" {class: action}
-  # Use the documented release-safe tagging/publishing workflow; no duplicate publisher.
-  RL07: "RL07\nRun release workflow\n[GitHub / CI]" {class: action}
-  # Verify the exact approved tag, commit, release and applicable outputs; retry the approved release, not a new version.
-  RL08: "RL08\nRelease verified?\n[Chat LLM]" {class: decision}
-  RL09: "RL09\nPublic exposure safe?\n[Human or Chat LLM]" {class: decision}
-  # Choose according to repository policy; use SemVer only where applicable. Do not assume an initial release is v1.0.0.
-  VE01: "VE01\nWhich version increment?\n[Human or Chat LLM]" {class: decision}
-  # Select the initial version using repository policy and stability expectations.
-  VE02: "VE02\nPropose initial version\n[Chat LLM]" {class: action}
-  # Determine the next compatible fix version, respecting zero-major and project-specific policy.
-  VE03: "VE03\nPropose patch version\n[Chat LLM]" {class: action}
-  # Determine the next compatible feature version, respecting zero-major and project-specific policy.
-  VE04: "VE04\nPropose minor version\n[Chat LLM]" {class: action}
-  # Determine the next breaking-change version according to compatibility and project policy.
-  VE05: "VE05\nPropose major version\n[Chat LLM]" {class: action}
-  # Choose an exact prerelease or non-SemVer tag using the project policy.
-  VE06: "VE06\nPropose prerelease or project-\nspecific version\n[Chat LLM]" {class: action}
+close: "09 · Closeout and exceptional exits" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  CL01: "CL01\nAudit issues and PRs\nConfirm that the right issues are\nresolved\n[Chat LLM]\nFrom: TR07" {class: action; style.fill: "#E1F0FE"}
+  CL02: "CL02\nNotify dependencies\nUpdate anything that depends on this\nwork\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  CL03: "CL03\nRefresh Projects handoff\nKeep only current links and next steps\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  CL04: "CL04\nUpdate PR repository\nRecord announcement tasks and\nreadiness\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  CL05: "CL05\nPark Projects handoff\nSave the blocker and resumption link\n[Chat LLM]\nFrom: PL05, RL02, RL05, RL08, RV08,\nRV10, RV17, SP05, TR06" {class: action; style.fill: "#E1F0FE"}
+  CL06: "CL06\nRetire Projects handoff\nKeep useful links, mark work stopped\n[Chat LLM]\nFrom: PL05, RV04, RV08, TR06" {class: action; style.fill: "#E1F0FE"}
+  goto_RL01: "CONTINUE AT RL01\nInspect tags and recommend\nrelease intent" {class: continuation; style.fill: "#DDF6F5"}
+  goto_EN02: "FINISH AT EN02\nDeferred / blocked" {class: terminal; style.fill: "#E2F2E5"}
+  goto_EN03: "FINISH AT EN03\nAbandoned" {class: terminal; style.fill: "#FFF1C8"}
+  # cl01-cl02: issues correct
+  CL01 -> CL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # cl02-cl03: notify
+  CL02 -> CL03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # cl03-cl04: tracker current
+  CL03 -> CL04 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # cl04-rl01: evaluate version
+  CL04 -> goto_RL01: "evaluate version" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # cl05-en02: handoff parked
+  CL05 -> goto_EN02: "handoff parked" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # cl06-en03: closure recorded
+  CL06 -> goto_EN03: "closure recorded" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-end: "OUTCOMES" {
-  style: {fill: "#FFFFFF"; stroke: "#777777"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
-  EN01: "EN01\nCompleted" {class: terminal}
-  EN02: "EN02\nDeferred /\nblocked" {class: terminal}
-  EN03: "EN03\nAbandoned" {class: terminal}
+version: "10 · Version selection" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  RL01: "RL01\nInspect tags and recommend\nrelease intent\nInspect current tags and merged\nchanges.\n[Human or Chat LLM]\nFrom: CL04, WS04" {class: action; style.fill: "#DDF6F5"}
+  VE01: "VE01\nWhich version increment?\nUse repository policy; SemVer only\nwhere applicable.\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  VE02: "VE02\nPropose initial version\nChoose initial tag from stability and\npolicy.\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  VE03: "VE03\nPropose patch version\nChoose next compatible fix version.\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  VE04: "VE04\nPropose minor version\nChoose next compatible feature\nversion.\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  VE05: "VE05\nPropose major version\nChoose breaking-change version.\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  VE06: "VE06\nPropose prerelease or\nproject-specific version\nChoose prerelease or project-specific\ntag.\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  RL02: "RL02\nPublish now?\nApprove the exact version and\npublication timing.\n[Human]" {class: decision; style.fill: "#FFF1C8"}
+  goto_CL05: "CONTINUE AT CL05\nPark Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_EN01: "FINISH AT EN01\nCompleted" {class: terminal; style.fill: "#E2F2E5"}
+  goto_RL03: "CONTINUE AT RL03\nFirst public opening?" {class: continuation; style.fill: "#FFF1C8"}
+  # rl01-ve01: release recommendation
+  RL01 -> VE01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl02-cl05: defer release
+  RL02 -> goto_CL05: "defer release" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl02-en01: no release / done
+  RL02 -> goto_EN01: "no release / done" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl02-rl03: release approved
+  RL02 -> goto_RL03: "release approved" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve01-rl02: no release / defer
+  VE01 -> RL02: "no release / defer" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve01-ve02: first tag
+  VE01 -> VE02: "first tag" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve01-ve03: patch / compatible fix
+  VE01 -> VE03: "patch / compatible fix" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve01-ve04: minor / compatible feature
+  VE01 -> VE04: "minor / compatible feature" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve01-ve05: major / breaking change
+  VE01 -> VE05: "major / breaking change" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve01-ve06: prerelease / other policy
+  VE01 -> VE06: "prerelease / other policy" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve02-rl02: exact candidate tag
+  VE02 -> RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve03-rl02: exact candidate tag
+  VE03 -> RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve04-rl02: exact candidate tag
+  VE04 -> RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve05-rl02: exact candidate tag
+  VE05 -> RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # ve06-rl02: exact candidate tag
+  VE06 -> RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
 }
 
-# Original route conditions retained as comments where a single successor makes a visible label redundant.
-# Cross-phase branches include both checkpoint IDs, so long routes can be traced in either direction.
+release: "11 · Publication and release" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  RL03: "RL03\nFirst public opening?\nCheck whether the repo must become\npublic\n[Human]\nFrom: RL02" {class: decision; style.fill: "#FFF1C8"}
+  RL04: "RL04\nAudit public exposure\nInspect secrets, licences and history\n[Chat LLM]" {class: action; style.fill: "#E1F0FE"}
+  RL09: "RL09\nPublic exposure safe?\nDecide if audit findings block\npublication\n[Human or Chat LLM]" {class: decision; style.fill: "#DDF6F5"}
+  RL05: "RL05\nHistory rewrite needed?\nAsk before rewriting published Git\nhistory\n[Human]" {class: decision; style.fill: "#FFF1C8"}
+  RL06: "RL06\nApprove visibility change\nApprove making the repository public\n[Human]" {class: action; style.fill: "#FFF1C8"}
+  RL07: "RL07\nRun release workflow\nRun the approved tagging and release\naction\n[GitHub / CI]\nFrom: RL08" {class: action; style.fill: "#E2F2E5"}
+  RL08: "RL08\nRelease verified?\nCheck tags, assets and distribution\n[Chat LLM]" {class: decision; style.fill: "#E1F0FE"}
+  goto_CL05: "CONTINUE AT CL05\nPark Projects handoff" {class: continuation; style.fill: "#E1F0FE"}
+  goto_EN01: "FINISH AT EN01\nCompleted" {class: terminal; style.fill: "#E2F2E5"}
+  goto_RL07: "CONTINUE AT RL07\nRun release workflow" {class: continuation; style.fill: "#E2F2E5"}
+  goto_PL01: "CONTINUE AT PL01\nState detailed intent" {class: continuation; style.fill: "#FFF1C8"}
+  # rl03-rl04: first public opening
+  RL03 -> RL04: "first public opening" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl03-rl07: already public / private release
+  RL03 -> RL07: "already public / private\nrelease" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl04-rl09: audit completed
+  RL04 -> RL09 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl05-cl05: rewrite consent pending
+  RL05 -> goto_CL05: "rewrite consent pending" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl05-rl06: no rewrite / approved rewrite
+  RL05 -> RL06: "no rewrite / approved\nrewrite" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl06-rl07: public approved
+  RL06 -> RL07 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl07-rl08: workflow complete
+  RL07 -> RL08 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl08-cl05: publishing failed
+  RL08 -> goto_CL05: "publishing failed" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl08-en01: confirmed
+  RL08 -> goto_EN01: "confirmed" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl08-rl07: retry release
+  RL08 -> goto_RL07: "retry release" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl09-pl01: unsafe exposure
+  RL09 -> goto_PL01: "unsafe exposure" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+  # rl09-rl05: safe to proceed
+  RL09 -> RL05: "safe to proceed" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+}
 
-# st01-ws01: repo/initial
-start.ST01 -> intake.WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# st02-ws01: planned change
-start.ST02 -> intake.WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# st03-ws01: enter workstream
-start.ST03 -> intake.WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# st04-ws01: maintenance / audit
-start.ST04 -> intake.WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# st05-ws01: enter workstream
-start.ST05 -> intake.WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# st06-ws01: enter workstream
-start.ST06 -> intake.WS01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws01-ws06: read handoff
-intake.WS01 -> intake.WS06 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws02-ws04: classify entry
-intake.WS02 -> intake.WS04 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws03-bg01: bug discovered
-intake.WS03 -> debug.BG01: "WS03 → BG01: bug discovered" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws03-pl01: major / initial / unclear
-intake.WS03 -> spec.PL01: "WS03 → PL01: major / initial / unclear" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws03-sp01: minor / clear / routine
-intake.WS03 -> spec.SP01: "WS03 → SP01: minor / clear / routine" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws04-bg01: reported bug
-intake.WS04 -> debug.BG01: "WS04 → BG01: reported bug" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws04-rl01: release-only
-intake.WS04 -> release.RL01: "WS04 → RL01: release-only" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws04-rv01: resume PR
-intake.WS04 -> review.RV01: "WS04 → RV01: resume PR" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws04-ws03: planned change
-intake.WS04 -> intake.WS03: "planned change" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws05-ws02: inspect repository
-intake.WS05 -> intake.WS02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ws06-ws05: register supplied conversation link
-intake.WS06 -> intake.WS05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg01-bg02: evidence
-debug.BG01 -> debug.BG02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg02-bg04: Chat diagnosis
-debug.BG02 -> debug.BG04: "Chat diagnosis" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg02-bg06: human diagnosis
-debug.BG02 -> debug.BG06: "human diagnosis" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg02-bg07: coding-agent diagnosis
-debug.BG02 -> debug.BG07: "coding-agent diagnosis" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg03-bg05: copy findings
-debug.BG03 -> debug.BG05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg04-bg05: analysis
-debug.BG04 -> debug.BG05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg05-bg01: not reproduced
-debug.BG05 -> debug.BG01: "not reproduced" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg05-bg09: confirmed
-debug.BG05 -> debug.BG09: "confirmed" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg05-pl01: needs redesign
-debug.BG05 -> spec.PL01: "BG05 → PL01: needs redesign" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg06-bg03: instructions provided
-debug.BG06 -> debug.BG03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg07-bg08: diagnostic prompt
-debug.BG07 -> debug.BG08 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg08-bg05: agent evidence
-debug.BG08 -> debug.BG05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# bg09-sp01: regression test planned
-debug.BG09 -> spec.SP01: "BG09 → SP01: regression test planned" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl01-pl02: draft intent
-spec.PL01 -> spec.PL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl02-pl03: questions answered
-spec.PL02 -> spec.PL03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl03-pl04: contradictions found
-spec.PL03 -> spec.PL04: "contradictions found" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl03-pl05: no contradictions
-spec.PL03 -> spec.PL05: "no contradictions" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl04-pl07: answers recorded
-spec.PL04 -> spec.PL07 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl05-cl05: defer
-spec.PL05 -> close.CL05: "PL05 → CL05: defer" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl05-cl06: abandon
-spec.PL05 -> close.CL06: "PL05 → CL06: abandon" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl05-pl01: not enough
-spec.PL05 -> spec.PL01: "not enough" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl05-sp01: sufficient
-spec.PL05 -> spec.SP01: "sufficient" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl07-pl02: more questions
-spec.PL07 -> spec.PL02: "more questions" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# pl07-pl05: resolved or deferred
-spec.PL07 -> spec.PL05: "resolved or deferred" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp01-sp02: reconcile
-spec.SP01 -> spec.SP02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp02-sp03: new issue / major reframe
-spec.SP02 -> spec.SP03: "new issue / major reframe" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp02-sp04: existing issues valid
-spec.SP02 -> spec.SP04: "existing issues valid" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp03-sp05: approval requested
-spec.SP03 -> spec.SP05 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp04-sp06: spec saved
-spec.SP04 -> spec.SP06 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp05-cl05: not approved
-spec.SP05 -> close.CL05: "SP05 → CL05: not approved" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp05-sp04: approved
-spec.SP05 -> spec.SP04: "approved" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp06-tr01: existing repository
-spec.SP06 -> tree.TR01: "SP06 → TR01: existing repository" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# sp06-tr05: new approved repo
-spec.SP06 -> tree.TR05: "SP06 → TR05: new approved repo" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr01-ex01: single PR
-tree.TR01 -> execution.EX01: "TR01 → EX01: single PR" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr01-tr02: complex / dependent
-tree.TR01 -> tree.TR02: "complex / dependent" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr02-tr03: tree dependencies
-tree.TR02 -> tree.TR03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr03-tr06: check dependency status
-tree.TR03 -> tree.TR06 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr04-rv01: test milestone
-tree.TR04 -> review.RV01: "TR04 → RV01: test milestone" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr05-tr01: repository ready
-tree.TR05 -> tree.TR01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr06-cl05: all blocked
-tree.TR06 -> close.CL05: "TR06 → CL05: all blocked" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr06-cl06: cancel
-tree.TR06 -> close.CL06: "TR06 → CL06: cancel" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr06-ex01: unblocked node
-tree.TR06 -> execution.EX01: "TR06 → EX01: unblocked node" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr07-cl01: no more testing
-tree.TR07 -> close.CL01: "TR07 → CL01: no more testing" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr07-tr03: more work first
-tree.TR07 -> tree.TR03: "more work first" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# tr07-tr04: dogfood required
-tree.TR07 -> tree.TR04: "dogfood required" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ex01-bg03: human UI debugging
-execution.EX01 -> debug.BG03: "EX01 → BG03: human UI debugging" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ex01-ex02: coding model
-execution.EX01 -> execution.EX02: "coding model" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ex01-ex05: tiny + chat capable
-execution.EX01 -> execution.EX05: "tiny + chat capable" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ex02-ex03: prompt approved
-execution.EX02 -> execution.EX03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ex03-ex04: tests and code
-execution.EX03 -> execution.EX04 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ex04-rv01: published
-execution.EX04 -> review.RV01: "EX04 → RV01: published" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ex05-rv01: published
-execution.EX05 -> review.RV01: "EX05 → RV01: published" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# qa01-rv03: tests assessed
-review.QA01 -> review.RV03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv01-rv02: current head
-review.RV01 -> review.RV02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv02-rv17: check required CI
-review.RV02 -> review.RV17 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv03-rv04: findings
-review.RV03 -> review.RV04 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv04-cl06: work no longer wanted
-review.RV04 -> close.CL06: "RV04 → CL06: work no longer wanted" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv04-pl01: requirements conflict
-review.RV04 -> spec.PL01: "RV04 → PL01: requirements conflict" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv04-rv05: simple conflict/fix
-review.RV04 -> review.RV05: "simple conflict/fix" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv04-rv06: complex repair
-review.RV04 -> review.RV06: "complex repair" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv04-rv07: ready
-review.RV04 -> review.RV07: "ready" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv04-sp01: issue/spec mismatch
-review.RV04 -> spec.SP01: "RV04 → SP01: issue/spec mismatch" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv05-rv01: republished
-review.RV05 -> review.RV01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv06-ex02: corrective prompt
-review.RV06 -> execution.EX02: "RV06 → EX02: corrective prompt" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv07-rv12: review feedback
-review.RV07 -> review.RV12 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv08-cl05: hold
-review.RV08 -> close.CL05: "RV08 → CL05: hold" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv08-cl06: cancel work
-review.RV08 -> close.CL06: "RV08 → CL06: cancel work" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv08-rv04: changes requested
-review.RV08 -> review.RV04: "changes requested" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv08-rv09: approved
-review.RV08 -> review.RV09: "approved" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv09-rv10: merged
-review.RV09 -> review.RV10 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv10-cl05: remaining work blocked
-review.RV10 -> close.CL05: "RV10 → CL05: remaining work blocked" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv10-tr03: next sibling / child
-review.RV10 -> tree.TR03: "RV10 → TR03: next sibling / child" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv10-tr07: milestone reached
-review.RV10 -> tree.TR07: "RV10 → TR07: milestone reached" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv12-rv04: human objections
-review.RV12 -> review.RV04: "human objections" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv12-rv08: normal PR accepted
-review.RV12 -> review.RV08: "normal PR accepted" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv12-rv15: bug or UI proof
-review.RV12 -> review.RV15: "bug or UI proof" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv13-rv14: human findings
-review.RV13 -> review.RV14 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv14-bg01: diagnosis wrong
-review.RV14 -> debug.BG01: "RV14 → BG01: diagnosis wrong" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv14-rv06: patch faulty
-review.RV14 -> review.RV06: "patch faulty" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv14-rv08: verified
-review.RV14 -> review.RV08: "verified" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv15-rv13: human interactive
-review.RV15 -> review.RV13: "human interactive" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv15-rv16: Playwright or UI harness
-review.RV15 -> review.RV16: "Playwright or UI harness" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv16-rv14: automated captures
-review.RV16 -> review.RV14 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv17-cl05: required checks blocked
-review.RV17 -> close.CL05: "RV17 → CL05: required checks blocked" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rv17-qa01: checks acceptable
-review.RV17 -> review.QA01: "checks acceptable" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# cl01-cl02: issues correct
-close.CL01 -> close.CL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# cl02-cl03: notify
-close.CL02 -> close.CL03 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# cl03-cl04: tracker current
-close.CL03 -> close.CL04 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# cl04-rl01: evaluate version
-close.CL04 -> release.RL01: "CL04 → RL01: evaluate version" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# cl05-en02: handoff parked
-close.CL05 -> end.EN02: "CL05 → EN02: handoff parked" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# cl06-en03: closure recorded
-close.CL06 -> end.EN03: "CL06 → EN03: closure recorded" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl01-ve01: release recommendation
-release.RL01 -> release.VE01 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl02-cl05: defer release
-release.RL02 -> close.CL05: "RL02 → CL05: defer release" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl02-en01: no release / done
-release.RL02 -> end.EN01: "RL02 → EN01: no release / done" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl02-rl03: release approved
-release.RL02 -> release.RL03: "release approved" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl03-rl04: first public opening
-release.RL03 -> release.RL04: "first public opening" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl03-rl07: already public / private release
-release.RL03 -> release.RL07: "already public / private release" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl04-rl09: audit completed
-release.RL04 -> release.RL09 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl05-cl05: rewrite consent pending
-release.RL05 -> close.CL05: "RL05 → CL05: rewrite consent pending" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl05-rl06: no rewrite / approved rewrite
-release.RL05 -> release.RL06: "no rewrite / approved rewrite" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl06-rl07: public approved
-release.RL06 -> release.RL07 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl07-rl08: workflow complete
-release.RL07 -> release.RL08 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl08-cl05: publishing failed
-release.RL08 -> close.CL05: "RL08 → CL05: publishing failed" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl08-en01: confirmed
-release.RL08 -> end.EN01: "RL08 → EN01: confirmed" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl08-rl07: retry release
-release.RL08 -> release.RL07: "retry release" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl09-pl01: unsafe exposure
-release.RL09 -> spec.PL01: "RL09 → PL01: unsafe exposure" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# rl09-rl05: safe to proceed
-release.RL09 -> release.RL05: "safe to proceed" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve01-rl02: no release / defer
-release.VE01 -> release.RL02: "no release / defer" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve01-ve02: first tag
-release.VE01 -> release.VE02: "first tag" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve01-ve03: patch / compatible fix
-release.VE01 -> release.VE03: "patch / compatible fix" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve01-ve04: minor / compatible feature
-release.VE01 -> release.VE04: "minor / compatible feature" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve01-ve05: major / breaking change
-release.VE01 -> release.VE05: "major / breaking change" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve01-ve06: prerelease / other policy
-release.VE01 -> release.VE06: "prerelease / other policy" {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve02-rl02: exact candidate tag
-release.VE02 -> release.RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve03-rl02: exact candidate tag
-release.VE03 -> release.RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve04-rl02: exact candidate tag
-release.VE04 -> release.RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve05-rl02: exact candidate tag
-release.VE05 -> release.RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
-# ve06-rl02: exact candidate tag
-release.VE06 -> release.RL02 {style: {stroke: "#222222"; font-color: "#111111"; stroke-width: 2; font-size: 12}}
+outcomes: "12 · Finish here" {
+  direction: down
+  style: {fill: "#FFFFFF"; stroke: "#999999"; font-color: "#111111"; stroke-width: 1; border-radius: 0; bold: true}
+  legend: "HOW TO READ\nCircle: entry · rectangle: action\nDiamond: decision · double circle: finish\nDashed copy: continue at matching ID\nFrom: remote predecessor checkpoint(s)\nArrow labels: branch conditions" {shape: text; style.font-size: 14}
+  human: "Human" {class: action; style.fill: "#FFF1C8"}
+  chat: "Chat LLM" {class: action; style.fill: "#E1F0FE"}
+  coding: "Coding LLM" {class: action; style.fill: "#EDE4FC"}
+  joint: "Human or Chat LLM" {class: action; style.fill: "#DDF6F5"}
+  ci: "GitHub / CI" {class: action; style.fill: "#E2F2E5"}
+  EN01: "EN01\nCompleted\nFrom: RL02, RL08" {class: terminal; style.fill: "#E2F2E5"}
+  EN02: "EN02\nDeferred / blocked\nFrom: CL05" {class: terminal; style.fill: "#E2F2E5"}
+  EN03: "EN03\nAbandoned\nFrom: CL06" {class: terminal; style.fill: "#FFF1C8"}
+}
+
