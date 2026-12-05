@@ -1,0 +1,30 @@
+name: D2 workflow preview
+
+on:
+  pull_request:
+    paths:
+      - 'content/post/2026/059-ai-assisted-repository-process/workflow.d2'
+      - '.github/workflows/workflow-d2-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: d2lang/setup-d2@v1
+        with:
+          version: v0.10.1
+      - name: Render monochrome workflow
+        run: |
+          d2 --version
+          mkdir -p preview
+          d2 --layout=elk content/post/2026/059-ai-assisted-repository-process/workflow.d2 preview/workflow-d2.svg
+      - uses: actions/upload-artifact@v6
+        with:
+          name: workflow-d2-preview
+          path: preview/workflow-d2.svg
+          if-no-files-found: error
