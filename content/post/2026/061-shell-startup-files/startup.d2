@@ -1,0 +1,139 @@
+# Shell startup and shutdown files: default native Bash, dash/Bash-as-sh, native zsh.
+# Render: d2 --layout=elk startup.d2 startup.svg
+# Optional files are sourced only when present/readable and enabled.
+# Rectangles = actions; diamonds = decisions; circles = entry; double circles = exit.
+grid-columns: 3
+grid-gap: 40
+style.fill: "#FFFFFF"
+classes: {
+  entry: {
+    shape: circle
+    width: 108
+    height: 108
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
+  }
+  action: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
+  }
+  terminal: {
+    shape: oval
+    width: 112
+    height: 112
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
+  }
+}
+sh: "sh — dash 0.5.12 / Bash as sh" {
+  direction: down
+  start: "sh" {class: entry}
+  login: "Login shell?" {class: decision}
+  sysprofile: "/etc/profile" {class: action}
+  profile: "~/.profile" {class: action}
+  interactive: "Interactive?" {class: decision}
+  envset: "ENV set and\npermitted?" {class: decision}
+  env: "Source file named\nby $ENV" {class: action}
+  run: "Run shell commands" {class: action}
+  finish: "Exited" {class: terminal}
+  start -> login
+  login -> sysprofile: "Yes"
+  sysprofile -> profile
+  profile -> interactive
+  login -> interactive: "No"
+  interactive -> envset: "Yes"
+  interactive -> run: "No"
+  envset -> env: "Yes"
+  envset -> run: "No"
+  env -> run
+  run -> finish
+}
+bash: "Bash — 5.2 / 5.3 (native mode)" {
+  direction: down
+  start: "bash" {class: entry}
+  login: "Login shell?" {class: decision}
+  sysprofile: "/etc/profile" {class: action}
+  first: "Which is the first\nreadable login file?" {class: decision}
+  bp: "~/.bash_profile" {class: action}
+  bl: "~/.bash_login" {class: action}
+  profile: "~/.profile" {class: action}
+  logininteractive: "Interactive?" {class: decision}
+  nonlogininteractive: "Interactive?" {class: decision}
+  remote: "Remote-command startup\nexception applies?" {class: decision}
+  sysrc: "System bashrc\nif compiled/configured" {class: action}
+  rc: "~/.bashrc\n(or --rcfile)" {class: action}
+  envset: "BASH_ENV set and\npermitted?" {class: decision}
+  env: "Source file named\nby $BASH_ENV" {class: action}
+  run: "Run shell commands" {class: action}
+  logout: "Interactive login exit\nor login shell calls exit?" {class: decision}
+  logoutfile: "~/.bash_logout\n(system logout if configured)" {class: action}
+  finish: "Exited" {class: terminal}
+  start -> login
+  login -> sysprofile: "Yes"
+  sysprofile -> first
+  first -> bp: "1. .bash_profile"
+  first -> bl: "2. .bash_login"
+  first -> profile: "3. .profile"
+  first -> logininteractive: "None"
+  bp -> logininteractive
+  bl -> logininteractive
+  profile -> logininteractive
+  logininteractive -> run: "Yes"
+  logininteractive -> envset: "No"
+  login -> nonlogininteractive: "No"
+  nonlogininteractive -> sysrc: "Yes"
+  nonlogininteractive -> remote: "No"
+  remote -> sysrc: "Yes"
+  remote -> envset: "No"
+  sysrc -> rc
+  rc -> run
+  envset -> env: "Yes"
+  envset -> run: "No"
+  env -> run
+  run -> logout
+  logout -> logoutfile: "Yes"
+  logout -> finish: "No"
+  logoutfile -> finish
+}
+zsh: "Zsh — 5.9 / 5.9.2 (native mode)" {
+  direction: down
+  start: "zsh" {class: entry}
+  sysenv: "/etc/zshenv" {class: action}
+  userenv: "$ZDOTDIR/.zshenv" {class: action}
+  login: "Login shell?" {class: decision}
+  sysprofile: "/etc/zprofile" {class: action}
+  profile: "$ZDOTDIR/.zprofile" {class: action}
+  interactive: "Interactive?" {class: decision}
+  sysrc: "/etc/zshrc" {class: action}
+  rc: "$ZDOTDIR/.zshrc" {class: action}
+  login2: "Login shell?" {class: decision}
+  syslogin: "/etc/zlogin" {class: action}
+  userlogin: "$ZDOTDIR/.zlogin" {class: action}
+  run: "Run shell commands" {class: action}
+  logout: "Normal login\nshell exit?" {class: decision}
+  userlogout: "$ZDOTDIR/.zlogout" {class: action}
+  syslogout: "/etc/zlogout" {class: action}
+  finish: "Exited" {class: terminal}
+  start -> sysenv
+  sysenv -> userenv
+  userenv -> login
+  login -> sysprofile: "Yes"
+  sysprofile -> profile
+  profile -> interactive
+  login -> interactive: "No"
+  interactive -> sysrc: "Yes"
+  sysrc -> rc
+  rc -> login2
+  interactive -> login2: "No"
+  login2 -> syslogin: "Yes"
+  syslogin -> userlogin
+  userlogin -> run
+  login2 -> run: "No"
+  run -> logout
+  logout -> userlogout: "Yes"
+  userlogout -> syslogout
+  syslogout -> finish
+  logout -> finish: "No"
+}

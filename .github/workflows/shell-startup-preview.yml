@@ -1,0 +1,39 @@
+name: Shell startup diagram preview
+
+on:
+  pull_request:
+    paths:
+      - 'content/post/2026/061-shell-startup-files/startup.d2'
+      - '.github/workflows/shell-startup-preview.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    if: github.repository == 'arran4/blog' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'docs/061-shell-startup-files'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: d2lang/setup-d2@v1
+        with:
+          version: v0.10.1
+      - name: Render and commit review images
+        run: |
+          set -eu
+          dir='content/post/2026/061-shell-startup-files'
+          d2 --layout=elk "$dir/startup.d2" "$dir/startup.svg"
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert --keep-aspect-ratio --width 6000 --height 6000 "$dir/startup.svg" > "$dir/startup.png"
+          file "$dir/startup.png"
+          git add "$dir/startup.svg" "$dir/startup.png"
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Render shell startup SVG and PNG'
+          git push origin HEAD:refs/heads/docs/061-shell-startup-files
