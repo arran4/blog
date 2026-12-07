@@ -23,7 +23,7 @@ xmanual: "X11 — startx" {
  sysserver: "Use system xserverrc\nor server default" {class: action}
  givenserver: "Use requested server" {class: action}
  init: "xinit starts X server,\nthen first client" {class: action}
- wm: "Session script starts WM/DE\n(optionally Xsession)" {class: action}
+ wm: "Session script starts WM/DE\nOptional: see X11 hooks" {class: subprocess}
  finish: "Client exits;\nxinit stops X" {class: terminal}
  start -> launch -> clientarg
  clientarg -> givenclient: "Yes"
@@ -47,21 +47,12 @@ xdisplay: "X11 — display manager" {
  start: "Graphical login" {class: entry}
  pam: "DM opens user session\n(PAM where used)" {class: action}
  select: "Select X11 session\n(e.g. xsessions/*.desktop)" {class: action}
- wrapper: "DM session wrapper\n(OS: DM wrappers)" {class: action}
- profile: "Wrapper imports profiles?" {class: decision}
- source: "Source files or launch\na shell with selected flags" {class: action}
- xsession: "Uses Xsession?" {class: decision}
- hooks: "Xsession and its\ndistro-specific hooks (OS: Xsession hooks)" {class: action}
- execute: "Launch selected desktop / WM\nwith access to X server" {class: action}
+ wrapper: "Launch chosen DM session path\nSee Display managers compared" {class: subprocess}
+ execute: "Selected desktop / WM running\nwith access to X server" {class: action}
  auto: "Session services and\nautostart (OS: session services)" {class: action}
  finish: "Session exits" {class: terminal}
- start -> pam -> select -> wrapper -> profile
- profile -> source: "Yes"
- profile -> xsession: "No"
- source -> xsession
- xsession -> hooks: "Yes"
- xsession -> execute: "No"
- hooks -> execute
+ start -> pam -> select -> wrapper
+ wrapper -> execute
  execute -> auto -> finish
 }
 wayland: "Wayland — native session" {
@@ -70,18 +61,14 @@ wayland: "Wayland — native session" {
  tty: "Existing TTY\nlogin" {class: entry}
  pam: "DM opens user session\n(PAM where used)" {class: action}
  select: "Select Wayland session\n(e.g. wayland-sessions/*.desktop)" {class: action}
- wrapper: "DM session wrapper (OS: DM wrappers)" {class: action}
- profile: "Wrapper imports profiles?" {class: decision}
- source: "Source files or launch\na shell with selected flags" {class: action}
+ wrapper: "Launch chosen DM session path\nSee Display managers compared" {class: subprocess}
  manual: "Launch compositor or\ndesktop command from shell" {class: action}
- comp: "Start Wayland compositor\n(and desktop session)" {class: action}
+ comp: "Wayland compositor / desktop running" {class: action}
  env: "Set session environment;\nupdate service activation\nwhere supported (OS: session services)" {class: action}
  auto: "Desktop autostart /\nsession services (OS: session services)" {class: action}
  finish: "Session exits" {class: terminal}
- dm -> pam -> select -> wrapper -> profile
- profile -> source: "Yes"
- profile -> comp: "No"
- source -> comp
+ dm -> pam -> select -> wrapper
+ wrapper -> comp
  tty -> manual -> comp
  comp -> env -> auto -> finish
 }

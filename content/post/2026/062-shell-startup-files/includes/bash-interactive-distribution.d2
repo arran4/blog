@@ -1,0 +1,17 @@
+# Shared interactive native Bash flow for the distribution comparison.
+# The caller supplies the profile and non-login rc paths and logout tail.
+# https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+start: "Interactive Bash" {class: entry}
+login: "Login shell?" {class: decision}
+profile: "/etc/profile" {class: action}
+user_login: "Select and source user login file\nSee Current shell startup" {class: subprocess}
+user_rc: "~/.bashrc" {class: action}
+login_run: "Run shell commands" {class: action}
+nonlogin_run: "Run shell commands" {class: action}
+logout: "~/.bash_logout" {class: action}
+login_end: "Exited" {class: terminal}
+nonlogin_end: "Exited" {class: terminal}
+start -> login
+login -> profile: "Yes"
+login_run -> logout
+nonlogin_run -> nonlogin_end

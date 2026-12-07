@@ -1,56 +1,63 @@
-# References for this diagram (see article for scope and evidence limitations):
-# SDDM scripts: https://github.com/sddm/sddm/tree/develop/data/scripts
-# LightDM configuration: https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/
-# Debian LightDM: https://wiki.debian.org/LightDM
-# GNOME historical Wayland session notes: https://wiki.gnome.org/Initiatives/Wayland/SessionStart
+# SDDM Xsession: https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/Xsession
+# SDDM Wayland wrapper: https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/wayland-session
+# GDM launcher selection: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-session.c
+# GDM X launcher: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-x-session.c
+# GDM Wayland launcher: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-wayland-session.c
+# GDM Xsession: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/data/Xsession.in
+# LightDM wrapper setting: https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/
+# Debian packaged default: https://sources.debian.org/src/lightdm/1.26.0-4/debian/01_debian.conf
 style.fill: "#FFFFFF"
 ...@includes/styles
+grid-gap: 40
 grid-columns: 3
-sddm: "SDDM — upstream wrapper" {
+sddm: "SDDM — upstream" {
  direction: down
  start: "Selected session" {class: entry}
  proto: "Session protocol?" {class: decision}
- x: "Xsession wrapper" {class: action}
- w: "Wayland wrapper" {class: action}
- xsh: "Shell-specific profile handling;\nX profile and xinitrc hooks" {class: action}
- wsh: "Shell-specific profile handling;\nno universal X hooks" {class: action}
- xe: "Launch selected X11 session" {class: terminal}
- we: "Launch Wayland session" {class: terminal}
+ x: "Exec Xsession wrapper\nSee DM profiles: SDDM" {class: subprocess}
+ w: "Exec wayland-session\nSee DM profiles: SDDM" {class: subprocess}
+ hooks: "Continue Xsession\nSee X11 hooks: SDDM" {class: subprocess}
+ xe: "Exec desktop command" {class: action}
+ we: "Exec desktop command" {class: action}
+ endx: "Session exits" {class: terminal}
+ endw: "Session exits" {class: terminal}
  start -> proto
  proto -> x: "X11"
  proto -> w: "Wayland"
- x -> xsh -> xe
- w -> wsh -> we
+ x -> hooks -> xe -> endx
+ w -> we -> endw
 
 }
 lightdm: "LightDM — configured wrapper" {
  direction: down
  start: "Selected session" {class: entry}
- wrapper: "Configured session-wrapper" {class: action}
- policy: "Wrapper imports profiles?" {class: decision}
- yes: "Execute profile imports\n(e.g. /etc/profile, ~/.profile)" {class: action}
- no: "No additional profile import" {class: action}
- end1: "Launch selected session" {class: terminal}
- end2: "Launch selected session" {class: terminal}
- start -> wrapper -> policy
- policy -> yes: "Yes"
- policy -> no: "No"
- yes -> end1
- no -> end2
+ wrap: "Resolve configured session-wrapper" {class: action}
+ debian: "Debian Xsession wrapper?" {class: decision}
+ debx: "Run /etc/X11/Xsession\nSee X11 hooks: Debian" {class: subprocess}
+ custom: "Configured wrapper\nSee installed wrapper source" {class: subprocess}
+ exec1: "Wrapper execs session" {class: action}
+ exec2: "Wrapper launches session" {class: action}
+ end1: "Session exits" {class: terminal}
+ end2: "Session exits" {class: terminal}
+ start -> wrap -> debian
+ debian -> debx: "Yes"
+ debian -> custom: "No"
+ debx -> exec1 -> end1
+ custom -> exec2 -> end2
 
 }
-gdm: "GDM — GNOME" {
+gdm: "GDM — source snapshot" {
  direction: down
  start: "Selected session" {class: entry}
  proto: "Session protocol?" {class: decision}
- x: "Xsession path\n(packaged script)" {class: action}
- w: "Native Wayland session launcher" {class: action}
- xe: "Start selected X11 session" {class: terminal}
- we: "Start selected Wayland session" {class: terminal}
+ x: "Launch gdm-x-session\nSee GDM launchers: X11" {class: subprocess}
+ w: "Launch gdm-wayland-session\nSee GDM launchers: Wayland" {class: subprocess}
+ end1: "Launcher exits" {class: terminal}
+ end2: "Launcher exits" {class: terminal}
  start -> proto
- proto -> x: "X11"
+ proto -> x: "X11 (if supported)"
  proto -> w: "Wayland"
- x -> xe
- w -> we
+ x -> end1
+ w -> end2
 
 }

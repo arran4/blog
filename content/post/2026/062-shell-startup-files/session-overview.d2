@@ -12,8 +12,8 @@ console: "Console / VT" {
  start: "New text login\non a VT" {class: entry}
  getty: "getty: prepare terminal,\nread login name" {class: action}
  login: "login (or replacement):\nauthentication + session policy" {class: action}
- shell: "Account shell; login argv\nor option (see Shell type)" {class: action}
- run: "Shell startup files\n(see Current shell startup)" {class: action}
+ shell: "Launch account shell; login argv or option" {class: action}
+ run: "Shell startup files\n(see Current shell startup)" {class: subprocess}
  end: "Session ends" {class: terminal}
  start -> getty -> login -> shell -> run -> end
 
@@ -26,8 +26,8 @@ ssh: "SSH" {
  shell: "Account shell: login convention" {class: action}
  command: "Account shell -c" {class: action}
  sub: "Subsystem: may bypass shell" {class: action}
- run1: "Shell startup\n(see Current shell startup)" {class: action}
- run2: "Shell startup\n(see Current shell startup)" {class: action}
+ run1: "Shell startup\n(see Current shell startup)" {class: subprocess}
+ run2: "Shell startup\n(see Current shell startup)" {class: subprocess}
  end1: "Session ends" {class: terminal}
  end2: "Command ends" {class: terminal}
  end3: "Subsystem ends" {class: terminal}
@@ -46,7 +46,7 @@ graphical: "Graphical login" {
  manager: "Display manager / login manager\nSDDM, GDM, LightDM, GoCDM etc." {class: action}
  pam: "Authenticate; account policy;\nopen user session" {class: action}
  select: "Select session, prepare environment,\nlaunch as target user" {class: action}
- wrapper: "Session wrapper / desktop entry\n(see Graphical session startup)" {class: action}
+ wrapper: "Session wrapper / desktop entry\nSee Graphical session startup" {class: subprocess}
  desktop: "X11 WM/DE or Wayland compositor:\nstarts desktop and applications" {class: action}
  cleanup: "Manager supervises session;\ncloses session and returns to greeter" {class: action}
  end: "Session ends" {class: terminal}
@@ -57,7 +57,7 @@ existing: "Existing process" {
  direction: down
  start: "Already running" {class: entry}
  what: "Launching a shell?" {class: decision}
- shell: "Shell startup rules\n(see Shell type)" {class: action}
+ shell: "Shell startup rules\nSee Current shell startup" {class: subprocess}
  exec: "Execute program directly;\ninherit parent environment" {class: action}
  e1: "Shell exits" {class: terminal}
  e2: "Program exits" {class: terminal}
