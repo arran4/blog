@@ -1,0 +1,42 @@
+name: Shell startup diagram preview
+on:
+  pull_request:
+    paths:
+      - 'content/post/2026/062-shell-startup-files/**/*.d2'
+      - 'content/post/2026/062-shell-startup-files/index.md'
+      - '.github/workflows/shell-startup-preview.yml'
+concurrency:
+  group: shell-startup-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.repository == 'arran4/blog' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'docs/061-shell-startup-files'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: d2lang/setup-d2@v1
+        with:
+          version: v0.10.1
+      - name: Render and commit review images
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          for source in content/post/2026/062-shell-startup-files/*.d2; do
+            stem="${source%.d2}"
+            d2 --layout=elk "$source" "$stem.svg"
+            rsvg-convert --keep-aspect-ratio --width 10000 --height 10000 "$stem.svg" > "$stem.png"
+            file "$stem.png"
+            git add "$stem.svg" "$stem.png"
+          done
+          (cd 'content/post/2026/062-shell-startup-files/' && sha256sum *.d2 includes/*.d2 *.svg *.png > render.sha256 && sha256sum -c render.sha256)
+          git add 'content/post/2026/062-shell-startup-files/render.sha256'
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Render revised shell comparisons'
+          git push origin HEAD:refs/heads/docs/061-shell-startup-files

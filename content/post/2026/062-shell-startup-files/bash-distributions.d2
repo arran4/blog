@@ -1,0 +1,156 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Upstream Bash: https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+# Gentoo ebuild: https://github.com/gentoo/gentoo/blob/master/app-shells/bash/bash-5.3_p20-r1.ebuild
+# Gentoo profile: https://github.com/gentoo/baselayout/blob/master/etc/profile
+# Gentoo bashrc: https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bashrc-r2
+# Debian build patch: https://sources.debian.org/patches/bash/5.3-4/deb-bash-config.diff/
+# Debian shell environment: https://www.debian.org/doc/manuals/debian-handbook/sect.shell-environment.html
+# Fedora configuration example (not release-specific proof): https://fedoramagazine.org/customizing-bash/
+# Arch package file list: https://archlinux.org/packages/core/x86_64/bash/files/
+# Arch Bash configuration: https://wiki.archlinux.org/title/Bash
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-columns: 2
+upstream: "Upstream Bash 5.2–5.3\n(no compiled system rc)" {
+ direction: down
+ lstart: "Interactive login" {class: entry}
+ l0: "/etc/profile" {class: action}
+ lstart -> l0
+ l1: "First readable user login file\n(see Current shell startup)" {class: action}
+ l0 -> l1
+ lend: "Ready" {class: terminal}
+ l1 -> lend
+ nstart: "Interactive non-login" {class: entry}
+ n0: "~/.bashrc" {class: action}
+ nstart -> n0
+ nend: "Ready" {class: terminal}
+ n0 -> nend
+ estart: "Login logout" {class: entry}
+ e0: "~/.bash_logout" {class: action}
+ estart -> e0
+ eend: "Exited" {class: terminal}
+ e0 -> eend
+
+}
+gentoo: "Gentoo Bash 5.3_p20-r1\nPurple = package change" {
+ direction: down
+ lstart: "Interactive login" {class: entry}
+ l0: "/etc/profile" {class: action}
+ lstart -> l0
+ l1: "/etc/profile.env if present" {class: [action; gentoo_change]}
+ l0 -> l1
+ l2: "Readable /etc/profile.d/*.sh" {class: [action; gentoo_change]}
+ l1 -> l2
+ l3: "/etc/bash/bashrc if present" {class: [action; gentoo_change]}
+ l2 -> l3
+ l4: "Readable /etc/bash/bashrc.d/*\nwith .sh or .bash suffix" {class: [action; gentoo_change]}
+ l3 -> l4
+ l5: "First readable user login file\n(see Current shell startup)" {class: action}
+ l4 -> l5
+ lend: "Ready" {class: terminal}
+ l5 -> lend
+ nstart: "Interactive non-login" {class: entry}
+ n0: "/etc/bash/bashrc (compiled)" {class: [action; gentoo_change]}
+ nstart -> n0
+ n1: "Readable bashrc.d snippets" {class: [action; gentoo_change]}
+ n0 -> n1
+ n2: "~/.bashrc" {class: action}
+ n1 -> n2
+ nend: "Ready" {class: terminal}
+ n2 -> nend
+ estart: "Login logout" {class: entry}
+ e0: "~/.bash_logout" {class: action}
+ estart -> e0
+ e1: "/etc/bash/bash_logout (compiled)" {class: [action; gentoo_change]}
+ e0 -> e1
+ eend: "Exited" {class: terminal}
+ e1 -> eend
+
+}
+debian: "Debian Bash 5.2/5.3\nRed = package change" {
+ direction: down
+ lstart: "Interactive login" {class: entry}
+ l0: "/etc/profile" {class: action}
+ lstart -> l0
+ l1: "/etc/bash.bashrc for interactive Bash\nwhen profile sources it" {class: [action; debian_change]}
+ l0 -> l1
+ l2: "Readable /etc/profile.d/*.sh" {class: [action; debian_change]}
+ l1 -> l2
+ l3: "First readable user login file\n(see Current shell startup)" {class: action}
+ l2 -> l3
+ l4: "Default ~/.profile may source ~/.bashrc\nif selected" {class: [action; debian_change]}
+ l3 -> l4
+ lend: "Ready" {class: terminal}
+ l4 -> lend
+ nstart: "Interactive non-login" {class: entry}
+ n0: "/etc/bash.bashrc (compiled)" {class: [action; debian_change]}
+ nstart -> n0
+ n1: "~/.bashrc" {class: action}
+ n0 -> n1
+ nend: "Ready" {class: terminal}
+ n1 -> nend
+ estart: "Login logout" {class: entry}
+ e0: "~/.bash_logout" {class: action}
+ estart -> e0
+ eend: "Exited" {class: terminal}
+ e0 -> eend
+
+}
+fedora: "Fedora documented defaults\nBlue = package/skeleton change" {
+ direction: down
+ lstart: "Interactive login" {class: entry}
+ l0: "/etc/profile" {class: action}
+ lstart -> l0
+ l1: "Global /etc/bashrc and profile.d\nas selected by packaged scripts" {class: [action; fedora_change]}
+ l0 -> l1
+ l2: "First readable user login file\n(see Current shell startup)" {class: action}
+ l1 -> l2
+ l3: "Default .bash_profile sources .bashrc" {class: [action; fedora_change]}
+ l2 -> l3
+ l4: "Default .bashrc sources /etc/bashrc\n(global file guards repeat work)" {class: [action; fedora_change]}
+ l3 -> l4
+ lend: "Ready" {class: terminal}
+ l4 -> lend
+ nstart: "Interactive non-login" {class: entry}
+ n0: "~/.bashrc" {class: action}
+ nstart -> n0
+ n1: "Default .bashrc sources /etc/bashrc" {class: [action; fedora_change]}
+ n0 -> n1
+ nend: "Ready" {class: terminal}
+ n1 -> nend
+ estart: "Login logout" {class: entry}
+ e0: "~/.bash_logout" {class: action}
+ estart -> e0
+ eend: "Exited" {class: terminal}
+ e0 -> eend
+
+}
+arch: "Arch Bash 5.3 package\nCyan = package/skeleton change" {
+ direction: down
+ lstart: "Interactive login" {class: entry}
+ l0: "/etc/profile" {class: action}
+ lstart -> l0
+ l1: "Profile imports system bashrc\nand profile.d as configured" {class: [action; arch_change]}
+ l0 -> l1
+ l2: "First readable user login file\n(see Current shell startup)" {class: action}
+ l1 -> l2
+ l3: "Default .bash_profile sources .bashrc" {class: [action; arch_change]}
+ l2 -> l3
+ lend: "Ready" {class: terminal}
+ l3 -> lend
+ nstart: "Interactive non-login" {class: entry}
+ n0: "/etc/bash.bashrc (compiled)" {class: [action; arch_change]}
+ nstart -> n0
+ n1: "~/.bashrc" {class: action}
+ n0 -> n1
+ nend: "Ready" {class: terminal}
+ n1 -> nend
+ estart: "Login logout" {class: entry}
+ e0: "~/.bash_logout" {class: action}
+ estart -> e0
+ e1: "/etc/bash.bash_logout (compiled)" {class: [action; arch_change]}
+ e0 -> e1
+ eend: "Exited" {class: terminal}
+ e1 -> eend
+
+}

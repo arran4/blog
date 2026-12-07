@@ -1,0 +1,49 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Upstream build options: https://github.com/zsh-users/zsh/blob/master/configure.ac
+# Debian Zsh: https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html
+# Fedora 44 package file list: https://packages.fedoraproject.org/pkgs/zsh/zsh/fedora-44.html
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-columns: 3
+upstream: "Upstream Zsh\n5.9 reference" {
+ direction: down
+ start: "All invocations" {class: entry}
+ env: "/etc/zshenv" {class: action}
+ user: "$ZDOTDIR/.zshenv" {class: action}
+ login: "Login shell?" {class: decision}
+ profile: "/etc/zprofile" {class: action}
+ userp: "$ZDOTDIR/.zprofile" {class: action}
+ next: "Remaining standard Zsh flow\nSee Current shell startup" {class: terminal}
+ start -> env -> user -> login
+ login -> profile: "Yes"
+ profile -> userp -> next
+ login -> next: "No"
+}
+debian: "Debian Zsh 5.9\nRed = path changes" {
+ direction: down
+ start: "All invocations" {class: entry}
+ env: "/etc/zsh/zshenv" {class: [action; debian_change]}
+ user: "$ZDOTDIR/.zshenv" {class: action}
+ login: "Login shell?" {class: decision}
+ profile: "/etc/zsh/zprofile" {class: [action; debian_change]}
+ userp: "$ZDOTDIR/.zprofile" {class: action}
+ next: "Remaining Zsh flow\nGlobal files under /etc/zsh" {class: terminal}
+ start -> env -> user -> login
+ login -> profile: "Yes"
+ profile -> userp -> next
+ login -> next: "No"
+}
+fedora: "Fedora 44 Zsh 5.9\nSame installed global paths" {
+ direction: down
+ start: "All invocations" {class: entry}
+ env: "/etc/zshenv" {class: action}
+ user: "$ZDOTDIR/.zshenv" {class: action}
+ login: "Login shell?" {class: decision}
+ profile: "/etc/zprofile" {class: action}
+ userp: "$ZDOTDIR/.zprofile" {class: action}
+ next: "Remaining standard Zsh flow\nScript contents not compared" {class: terminal}
+ start -> env -> user -> login
+ login -> profile: "Yes"
+ profile -> userp -> next
+ login -> next: "No"
+}

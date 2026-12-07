@@ -1,0 +1,56 @@
+# References for this diagram (see article for scope and evidence limitations):
+# SDDM scripts: https://github.com/sddm/sddm/tree/develop/data/scripts
+# LightDM configuration: https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/
+# Debian LightDM: https://wiki.debian.org/LightDM
+# GNOME historical Wayland session notes: https://wiki.gnome.org/Initiatives/Wayland/SessionStart
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-columns: 3
+sddm: "SDDM — upstream wrapper" {
+ direction: down
+ start: "Selected session" {class: entry}
+ proto: "Session protocol?" {class: decision}
+ x: "Xsession wrapper" {class: action}
+ w: "Wayland wrapper" {class: action}
+ xsh: "Shell-specific profile handling;\nX profile and xinitrc hooks" {class: action}
+ wsh: "Shell-specific profile handling;\nno universal X hooks" {class: action}
+ xe: "Launch selected X11 session" {class: terminal}
+ we: "Launch Wayland session" {class: terminal}
+ start -> proto
+ proto -> x: "X11"
+ proto -> w: "Wayland"
+ x -> xsh -> xe
+ w -> wsh -> we
+
+}
+lightdm: "LightDM — configured wrapper" {
+ direction: down
+ start: "Selected session" {class: entry}
+ wrapper: "Configured session-wrapper" {class: action}
+ policy: "Wrapper imports profiles?" {class: decision}
+ yes: "Execute profile imports\n(e.g. /etc/profile, ~/.profile)" {class: action}
+ no: "No additional profile import" {class: action}
+ end1: "Launch selected session" {class: terminal}
+ end2: "Launch selected session" {class: terminal}
+ start -> wrapper -> policy
+ policy -> yes: "Yes"
+ policy -> no: "No"
+ yes -> end1
+ no -> end2
+
+}
+gdm: "GDM — GNOME" {
+ direction: down
+ start: "Selected session" {class: entry}
+ proto: "Session protocol?" {class: decision}
+ x: "Xsession path\n(packaged script)" {class: action}
+ w: "Native Wayland session launcher" {class: action}
+ xe: "Start selected X11 session" {class: terminal}
+ we: "Start selected Wayland session" {class: terminal}
+ start -> proto
+ proto -> x: "X11"
+ proto -> w: "Wayland"
+ x -> xe
+ w -> we
+
+}

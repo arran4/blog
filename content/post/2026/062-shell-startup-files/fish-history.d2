@@ -1,0 +1,55 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Fish 2.0: https://fishshell.com/docs/2.0/index.html
+# Fish 2.1: https://fishshell.com/docs/2.1/index.html
+# Fish 2.3: https://fishshell.com/docs/2.3/index.html
+# Fish 2.7: https://fishshell.com/docs/2.7/index.html
+# Fish 3.0: https://fishshell.com/docs/3.0/index.html
+# Fish 3.1: https://fishshell.com/docs/3.1/index.html
+# Fish release notes: https://fishshell.com/docs/4.0/relnotes.html
+# Fish 4.9.3 reference: https://fishshell.com/docs/current/language.html
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-columns: 4
+fish_early: "Fish 2.0–2.1\nEarliest verified manuals" {
+ direction: down
+ start: "Start" {class: entry}
+ sys: "System config.fish" {class: action}
+ user: "User config.fish" {class: action}
+ end: "Ready" {class: terminal}
+ start -> sys -> user -> end
+}
+fish_old: "Fish 2.3–3.0\nVerified manuals" {
+ direction: down
+ start: "Start" {class: entry}
+ sys: "System config.fish" {class: action}
+ snip: "Configuration snippets\n(introduced in 2.3)" {class: [action; historical_change]}
+ user: "User config.fish" {class: action}
+ end: "Ready" {class: terminal}
+ start -> sys -> snip -> user -> end
+
+}
+fish_mid: "Fish 3.1–3.2\nNew ordering" {
+ direction: down
+ start: "Start" {class: entry}
+ snip: "Configuration snippets\n(now before system config)" {class: [action; historical_change]}
+ sys: "System config.fish" {class: action}
+ user: "User config.fish" {class: action}
+ end: "Ready" {class: terminal}
+ start -> snip -> sys -> user -> end
+
+}
+fish_new: "Fish 3.3–4.9.3\nmodern reference" {
+ direction: down
+ start: "Start" {class: entry}
+ skip: "--no-config?\\nAdded in 3.3" {class: [decision; historical_change]}
+ snip: "Configuration snippets" {class: action}
+ sys: "System config.fish" {class: action}
+ user: "User config.fish" {class: action}
+ end1: "Ready" {class: terminal}
+ end2: "Ready" {class: terminal}
+ start -> skip
+ skip -> end1: "Yes"
+ skip -> snip: "No"
+ snip -> sys -> user -> end2
+
+}
