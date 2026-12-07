@@ -1,0 +1,4 @@
+<figure{{ with .Get "class" }} class="{{ . }}"{{ end }}{{ with .Get "width" }} style="max-width:{{ . }}"{{ end }}>
+{{ $src := .Get "src" | default (.Get "link") }}{{ with .Get "link" }}<a href="{{ . }}">{{ end }}<img src="{{ $src }}" alt="{{ .Get "alt" | default (.Get "caption") | default (.Get "title") }}"{{ with .Get "title" }} title="{{ . }}"{{ end }}>{{ if .Get "link" }}</a>{{ end }}
+{{ if or (.Get "title") (.Get "caption") (.Get "attr") }}<figcaption>{{ with .Get "title" }}<strong>{{ . }}</strong> {{ end }}{{ .Get "caption" }} {{ with .Get "attrlink" }}<a href="{{ . }}">{{ $.Get "attr" }}</a>{{ else }}{{ .Get "attr" }}{{ end }}</figcaption>{{ end }}
+</figure>

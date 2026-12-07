@@ -1,0 +1,10 @@
+{{ define "content" }}
+<h1>{{ if eq .Section "post" }}{{ if eq .RelPermalink ("post/" | relURL) }}Archive{{ else }}{{ .Title }}{{ end }}{{ else }}{{ .Title }}{{ end }}</h1>
+{{ $paginator := .Paginate (where .RegularPagesRecursive.ByDate.Reverse "Type" "post") (index .Site.Params "archive-paginate" | default 10) }}
+{{ if not $paginator.HasPrev }}<p class="muted">{{ len .RegularPagesRecursive }} articles</p>{{ end }}
+{{ range $paginator.Pages.GroupByDate "2006" }}
+<h2>{{ .Key }}</h2>
+{{ range .Pages }}{{ partial "archive-row.html" . }}{{ end }}
+{{ end }}
+{{ partial "pagination.html" . }}
+{{ end }}
