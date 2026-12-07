@@ -5,11 +5,19 @@ const load=(key,fallback)=>{try{return localStorage.getItem(key)||fallback}catch
 const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
 const article=q("[data-article]"), prose=q("[data-prose]");
 if(article){
-  const width=q("#reading-width"),align=q("#reading-align");
-  function reading(){article.dataset.width=width.value;article.dataset.align=align.value;save("a4-blog-width",width.value);save("a4-blog-align",align.value)}
-  width.value=load("a4-blog-width","adaptive");if(!width.value)width.value="adaptive";
-  align.value=load("a4-blog-align","left");if(!align.value)align.value="left";reading();
-  width.addEventListener("change",reading);align.addEventListener("change",reading);q(".reading-controls").hidden=false;
+  const widths=["adaptive","narrow","wide","full"],alignments=["left","center"];
+  const widthButtons=all("[data-reading-width]"),alignButtons=all("[data-reading-align]");
+  function reading(width,align,persist=false){
+    width=widths.includes(width)?width:"adaptive";align=alignments.includes(align)?align:"left";
+    article.dataset.width=width;article.dataset.align=align;
+    widthButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.readingWidth===width)));
+    alignButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.readingAlign===align)));
+    if(persist){save("a4-blog-width",width);save("a4-blog-align",align)}
+  }
+  reading(load("a4-blog-width","adaptive"),load("a4-blog-align","left"));
+  widthButtons.forEach(b=>b.addEventListener("click",()=>reading(b.dataset.readingWidth,article.dataset.align,true)));
+  alignButtons.forEach(b=>b.addEventListener("click",()=>reading(article.dataset.width,b.dataset.readingAlign,true)));
+  all("[data-reading-controls]").forEach(group=>group.hidden=false);
   const toc=q("[data-toc]");
   if(toc&&prose){const update=()=>{toc.hidden=prose.scrollHeight<=innerHeight*1.15||all("h2,h3,h4,h5,h6",prose).length<3};update();window.addEventListener("resize",update);window.addEventListener("load",update);if("ResizeObserver" in window)new ResizeObserver(update).observe(prose)}
 }

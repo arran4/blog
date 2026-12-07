@@ -66,7 +66,12 @@ window.addEventListener("load", async () => {
     assert(content.open&&q(".content-stage pre"),"Expanded code failed");
     assert(!q("[data-content-copy]").hidden,"Expanded code copy control missing");
     q("[data-content-close]").click();await pause();
-    const width=q("#reading-width");width.value="full";width.dispatchEvent(new Event("change"));
+    assert(q("[data-reading-width=full]").closest(".site-header"),"Reading controls must be in header");
+    q("[data-reading-width=full]").click();
+    q("[data-reading-align=center]").click();
+    assert(q("[data-article]").dataset.align==="center","Reading alignment failed");
+    assert(q("[data-reading-align=center]").getAttribute("aria-pressed")==="true","Alignment selection missing");
+    assert(!q("[data-index-controls]"),"Index control leaked to article");
     assert(q("[data-article]").dataset.width==="full","Reading width failed");
     assert(document.documentElement.scrollWidth<=innerWidth+1,"Page overflow");
     result.textContent="PASS";
@@ -86,7 +91,7 @@ window.addEventListener("load", async () => {
     thread.start()
     try:
         url = f"http://127.0.0.1:{server.server_port}/blog/" + quote(str(target.relative_to(public)))
-        for width in (1600, 390):
+        for width in (3840, 1600, 390):
             run = subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
                                   f"--window-size={width},950", "--virtual-time-budget=12000", "--dump-dom", url],
                                  capture_output=True, text=True, timeout=60)

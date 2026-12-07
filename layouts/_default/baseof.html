@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{{ "css/blog.css" | relURL }}">
   <link rel="stylesheet" href="{{ "css/syntax.css" | relURL }}">
   <script defer src="{{ "js/blog.js" | relURL }}"></script>
+  {{ if .IsHome }}<script defer src="{{ "js/index-layout.js" | relURL }}"></script>{{ end }}
 </head>
 <body>
   <a class="skip" href="#main-content">Skip to content</a>
@@ -25,11 +26,19 @@
       <a href="{{ "guidance/" | relURL }}">Guidance</a>
       <a href="{{ "index.xml" | relURL }}">RSS</a>
     </nav>
+    <div class="header-preferences">
     <div class="theme" role="group" aria-label="Colour theme" hidden>
       <button data-theme-mode="system" type="button">System</button><button data-theme-mode="dark" type="button">Dark</button><button data-theme-mode="light" type="button">Light</button>
     </div>
+    {{ if .IsHome }}
+    <div class="preference-group" role="group" aria-label="Index position" hidden data-index-controls><span class="preference-label" aria-hidden="true">position</span><button type="button" data-index-position="adaptive" aria-pressed="true">Adaptive</button><button type="button" data-index-position="left" aria-pressed="false">Left</button><button type="button" data-index-position="center" aria-pressed="false">Centred</button></div>
+    {{ else if .IsPage }}
+    <div class="preference-group" role="group" aria-label="Article width" hidden data-reading-controls><span class="preference-label" aria-hidden="true">width</span><button type="button" data-reading-width="adaptive" aria-pressed="true">Adaptive</button><button type="button" data-reading-width="narrow" aria-pressed="false">Narrow</button><button type="button" data-reading-width="wide" aria-pressed="false">Wide</button><button type="button" data-reading-width="full" aria-pressed="false">Full</button></div>
+    <div class="preference-group" role="group" aria-label="Article position" hidden data-reading-controls><span class="preference-label" aria-hidden="true">position</span><button type="button" data-reading-align="left" aria-pressed="true">Left</button><button type="button" data-reading-align="center" aria-pressed="false">Centred</button></div>
+    {{ end }}
+    </div>
   </header>
-  <main id="main-content" class="site-main">{{ block "content" . }}{{ end }}</main>
+  <main id="main-content" class="site-main{{ if .IsHome }} blog-index{{ end }}">{{ block "content" . }}{{ end }}</main>
   <footer class="site-footer"><a href="https://arran4.github.io/">Main site</a> · <a href="{{ "index.xml" | relURL }}">RSS</a> · <a href="https://github.com/arran4/blog">Source on GitHub</a><p>{{ .Site.Copyright | safeHTML }}</p></footer>
   {{ partial "viewer.html" . }}
 </body>

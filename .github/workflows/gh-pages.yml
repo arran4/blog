@@ -38,7 +38,9 @@ jobs:
         run: |
           node --check static/js/blog.js
           node --check static/js/theme.js
+          node --check static/js/index-layout.js
           python3 .github/scripts/test_blog_viewers.py public
+          python3 .github/scripts/test_blog_index.py public
       - name: Upload review preview
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7

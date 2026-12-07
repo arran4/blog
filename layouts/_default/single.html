@@ -4,12 +4,6 @@
     <p class="back"><a href="{{ .Site.Home.RelPermalink }}">← All articles</a></p>
     <h1>{{ .Title }}</h1>
     {{ partial "post/meta.html" . }}
-    <div class="reading-controls" hidden>
-      <label for="reading-width">Reading width</label>
-      <select id="reading-width"><option value="adaptive">Adaptive</option><option value="narrow">Narrow</option><option value="wide">Wide</option><option value="full">Full viewport</option></select>
-      <label for="reading-align">Alignment</label>
-      <select id="reading-align"><option value="left">Left</option><option value="center">Centred</option></select>
-    </div>
   </header>
   <div class="reading-layout">
     {{ $toc := .TableOfContents }}
