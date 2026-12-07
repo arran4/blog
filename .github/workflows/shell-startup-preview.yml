@@ -2,8 +2,8 @@ name: Shell startup diagram preview
 on:
   pull_request:
     paths:
-      - 'content/post/2026/061-shell-startup-files/*.d2'
-      - 'content/post/2026/061-shell-startup-files/index.md'
+      - 'content/post/2026/062-shell-startup-files/*.d2'
+      - 'content/post/2026/062-shell-startup-files/index.md'
       - '.github/workflows/shell-startup-preview.yml'
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
           set -eu
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
-          for source in content/post/2026/061-shell-startup-files/*.d2; do
+          for source in content/post/2026/062-shell-startup-files/*.d2; do
             stem="${source%.d2}"
             d2 --layout=elk "$source" "$stem.svg"
             rsvg-convert --keep-aspect-ratio --width 10000 --height 10000 "$stem.svg" > "$stem.png"
