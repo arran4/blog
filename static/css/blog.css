@@ -21,3 +21,15 @@ dialog{background:var(--bg);color:var(--text);border:1px solid var(--line);borde
 .blog-index[data-index-mode="adaptive"][data-index-fit="false"]{width:auto;margin-inline:var(--index-gutter)}
 @media(max-width:650px){.blog-index{--index-gutter:1rem}.blog-index:not([data-index-mode="left"]){width:auto;margin-inline:var(--index-gutter)}}
 @media print{.blog-index:not([data-index-mode="left"]){width:auto;margin-inline:0}}
+
+/* Inline images are previews: fit the available width and leave a little
+   viewport height for surrounding text. The separate viewer is unrestricted. */
+@media screen {
+  .article-body img, .preview-prose img {
+    max-width: min(100%, 100vw);
+    max-height: 90vh;
+    max-height: 90dvh;
+    height: auto;
+    object-fit: contain;
+  }
+}

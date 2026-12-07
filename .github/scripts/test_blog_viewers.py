@@ -35,9 +35,30 @@ window.addEventListener("load", async () => {
     assert(diagram,"Diagram missing");
     assert(diagram.src.endsWith(".svg"),"Inline diagram is not SVG");
     assert(diagram.dataset.rasterSrc?.endsWith(".png"),"Inline PNG alternative missing");
+    const prose=q("[data-prose]");
+    const availableWidth=Math.min(prose.clientWidth,document.documentElement.clientWidth);
+    for(const inline of prose.querySelectorAll("img")){
+      const rect=inline.getBoundingClientRect();
+      assert(rect.height<=innerHeight*.9+2,"Inline image exceeds viewport height: "+inline.src);
+      assert(rect.width<=availableWidth+2,"Inline image exceeds available width: "+inline.src);
+    }
+    // Deliberately oversized portrait and landscape images, plus a small image.
+    // Exercise the CSS with known intrinsic dimensions, not just current assets.
+    for(const [w,h] of [[600,4800],[4800,600],[40,60]]){
+      const sample=document.createElement("img");
+      sample.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><rect width="'+w+'" height="'+h+'"/></svg>');
+      prose.append(sample);await sample.decode();
+      const rect=sample.getBoundingClientRect();
+      assert(rect.width>0&&rect.height>0,"Inline sample not rendered");
+      assert(rect.width<=availableWidth+2&&rect.height<=innerHeight*.9+2,"Inline sample exceeds viewport");
+      assert(Math.abs(rect.width/rect.height-w/h)<.03,"Inline sample aspect ratio changed");
+      assert(rect.width<=w+1&&rect.height<=h+1,"Inline sample unnecessarily upscaled");
+      sample.remove();
+    }
     (diagram.closest("a")||diagram).click();
     const d=q("#media-viewer"), stage=q(".viewer-stage"), img=q(".viewer-stage img");
     assert(d.open,"Image viewer did not open");
+    assert(getComputedStyle(img).maxHeight==="none","Inline height cap leaked into image viewer");
     await pause();
     assert(img.src.endsWith(".svg"),"SVG was not selected");
     assert(!q("[data-svg]").hidden&&q("[data-svg]").href.endsWith(".svg"),"SVG source link missing");
