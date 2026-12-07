@@ -1,8 +1,5 @@
-# Shell startup and shutdown files: default native Bash, dash/Bash-as-sh, native zsh, fish 4.0.
-# Render: d2 --layout=elk startup.d2 startup.svg
-# Optional files are sourced only when present/readable and enabled.
-# Rectangles = actions; diamonds = decisions; circles = entry; double circles = exit.
 grid-columns: 4
+# All panels are independent; no cross-panel edges. See article sections Shell type, Distribution comparisons, History.
 grid-gap: 40
 style.fill: "#FFFFFF"
 classes: {
@@ -27,13 +24,13 @@ classes: {
     style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
   }
 }
-sh: "sh" {
+sh: "sh-family\ndash 0.5.12 · ash 1.37\nBash 5.2–5.3 as sh" {
   direction: down
-  start: "sh" {class: entry}
-  login: "Login shell?" {class: decision}
-  sysprofile: "/etc/profile [D1]" {class: action}
-  profile: "~/.profile [D3]" {class: action}
-  interactive: "Interactive?" {class: decision}
+  start: "sh / ash" {class: entry}
+  login: "Login shell?\nSee shell type chart" {class: decision}
+  sysprofile: "/etc/profile (OS: profiles)" {class: action}
+  profile: "~/.profile (OS: skeletons)" {class: action}
+  interactive: "Interactive?\nSee shell type chart" {class: decision}
   envset: "ENV set and\npermitted?" {class: decision}
   env: "Source file named\nby $ENV" {class: action}
   run: "Run shell commands" {class: action}
@@ -50,27 +47,27 @@ sh: "sh" {
   env -> run
   run -> finish
 }
-bash: "Bash" {
+bash: "Bash 5.2–5.3" {
   direction: down
   start: "bash" {class: entry}
-  login: "Login shell?" {class: decision}
-  sysprofile: "/etc/profile [D1]" {class: action}
+  login: "Login shell?\nSee shell type chart" {class: decision}
+  sysprofile: "/etc/profile (OS: profiles)" {class: action}
   has_bp: "~/.bash_profile\nreadable?" {class: decision}
   has_bl: "~/.bash_login\nreadable?" {class: decision}
   has_profile: "~/.profile\nreadable?" {class: decision}
-  bp: "~/.bash_profile [D3]" {class: action}
+  bp: "~/.bash_profile (OS: skeletons)" {class: action}
   bl: "~/.bash_login" {class: action}
   profile: "~/.profile" {class: action}
-  logininteractive: "Interactive?" {class: decision}
-  nonlogininteractive: "Interactive?" {class: decision}
+  logininteractive: "Interactive?\nSee shell type chart" {class: decision}
+  nonlogininteractive: "Interactive?\nSee shell type chart" {class: decision}
   remote: "Remote-command startup\nexception applies?" {class: decision}
-  sysrc: "System bashrc [D2]\nif compiled/configured" {class: action}
-  rc: "~/.bashrc [D3]\n(or --rcfile)" {class: action}
+  sysrc: "System bashrc (OS: Bash paths)\nif compiled/configured" {class: action}
+  rc: "~/.bashrc (OS: skeletons)\n(or --rcfile)" {class: action}
   envset: "BASH_ENV set and\npermitted?" {class: decision}
   env: "Source file named\nby $BASH_ENV" {class: action}
   run: "Run shell commands" {class: action}
   logout: "Interactive login exit\nor login shell calls exit?" {class: decision}
-  logoutfile: "~/.bash_logout [D2]\n(system logout if configured)" {class: action}
+  logoutfile: "~/.bash_logout (OS: Bash paths)\n(system logout if configured)" {class: action}
   finish: "Exited" {class: terminal}
   start -> login
   login -> sysprofile: "Yes"
@@ -101,24 +98,24 @@ bash: "Bash" {
   logout -> finish: "No"
   logoutfile -> finish
 }
-zsh: "Zsh" {
+zsh: "Zsh 5.9–5.9.2" {
   direction: down
   start: "zsh" {class: entry}
-  sysenv: "/etc/zshenv [D4]" {class: action}
+  sysenv: "/etc/zshenv (OS: Zsh paths)" {class: action}
   userenv: "$ZDOTDIR/.zshenv" {class: action}
-  login: "Login shell?" {class: decision}
-  sysprofile: "/etc/zprofile [D4]" {class: action}
+  login: "Login shell?\nSee shell type chart" {class: decision}
+  sysprofile: "/etc/zprofile (OS: Zsh paths)" {class: action}
   profile: "$ZDOTDIR/.zprofile" {class: action}
-  interactive: "Interactive?" {class: decision}
-  sysrc: "/etc/zshrc [D4]" {class: action}
+  interactive: "Interactive?\nSee shell type chart" {class: decision}
+  sysrc: "/etc/zshrc (OS: Zsh paths)" {class: action}
   rc: "$ZDOTDIR/.zshrc" {class: action}
-  login2: "Login shell?" {class: decision}
-  syslogin: "/etc/zlogin [D4]" {class: action}
+  login2: "Login shell?\nSee shell type chart" {class: decision}
+  syslogin: "/etc/zlogin (OS: Zsh paths)" {class: action}
   userlogin: "$ZDOTDIR/.zlogin" {class: action}
   run: "Run shell commands" {class: action}
   logout: "Normal login\nshell exit?" {class: decision}
   userlogout: "$ZDOTDIR/.zlogout" {class: action}
-  syslogout: "/etc/zlogout [D4]" {class: action}
+  syslogout: "/etc/zlogout (OS: Zsh paths)" {class: action}
   finish: "Exited" {class: terminal}
   start -> sysenv
   sysenv -> userenv
@@ -141,13 +138,13 @@ zsh: "Zsh" {
   syslogout -> finish
   logout -> finish: "No"
 }
-fish: "Fish" {
+fish: "Fish 3.3–4.9\n(reference 4.9.3)" {
   direction: down
   start: "fish" {class: entry}
   no_config: "-N / --no-config?" {class: decision}
-  snippets: "Select *.fish snippets [D5]\nUser > system > vendor\nFirst matching basename wins" {class: action}
+  snippets: "Select *.fish snippets (OS: Fish paths)\nUser > system > vendor\nFirst matching basename wins" {class: action}
   ordered: "Source selected snippets\nin natural filename order" {class: action}
-  system: "$__fish_sysconf_dir/\nconfig.fish [D5]" {class: action}
+  system: "$__fish_sysconf_dir/\nconfig.fish (OS: Fish paths)" {class: action}
   user: "$__fish_config_dir/\nconfig.fish" {class: action}
   run: "Run shell commands" {class: action}
   handlers: "Loaded fish_exit handlers\nif applicable" {class: action}
@@ -161,4 +158,117 @@ fish: "Fish" {
   user -> run
   run -> handlers
   handlers -> finish
+}
+mksh: "mksh R59 / ksh93u+m\n(common profile pattern)" {
+ direction: down
+ start: "mksh / ksh93" {class: entry}
+ login: "Login shell?\nSee shell type chart" {class: decision}
+ sys: "/etc/profile" {class: action}
+ user: "~/.profile" {class: action}
+ interactive: "Interactive?\nSee shell type chart" {class: decision}
+ envset: "ENV non-empty?" {class: decision}
+ env: "Source expanded ENV" {class: action}
+ rc: "Default rc file:\n.mkshrc / .kshrc\n(build/version dependent)" {class: action}
+ run: "Run shell commands" {class: action}
+ finish: "Exited" {class: terminal}
+ start -> login
+ login -> sys: "Yes"
+ sys -> user -> interactive
+ login -> interactive: "No"
+ interactive -> envset: "Yes"
+ interactive -> run: "No"
+ envset -> env: "Yes"
+ envset -> rc: "No"
+ env -> run
+ rc -> run
+ run -> finish
+}
+tcsh: "tcsh 6.24\n(usual build order)" {
+ direction: down
+ start: "tcsh" {class: entry}
+ fast: "-f (fast)?" {class: decision}
+ sys: "/etc/csh.cshrc" {class: action}
+ login: "Login shell?\nSee shell type chart" {class: decision}
+ syslogin: "/etc/csh.login" {class: action}
+ hasrc: "~/.tcshrc present?" {class: decision}
+ rc: "~/.tcshrc" {class: action}
+ fallback: "~/.cshrc" {class: action}
+ login2: "Login shell?\nSee shell type chart" {class: decision}
+ history: "Load history" {class: action}
+ userlogin: "~/.login" {class: action}
+ dirs: "Load directory stack" {class: action}
+ run: "Run shell commands" {class: action}
+ logout: "Normal login exit?" {class: decision}
+ sysout: "/etc/csh.logout" {class: action}
+ userout: "~/.logout" {class: action}
+ finish: "Exited" {class: terminal}
+ start -> fast
+ fast -> run: "Yes"
+ fast -> sys: "No"
+ sys -> login
+ login -> syslogin: "Yes"
+ login -> hasrc: "No"
+ syslogin -> hasrc
+ hasrc -> rc: "Yes"
+ hasrc -> fallback: "No"
+ rc -> login2
+ fallback -> login2
+ login2 -> history: "Yes"
+ history -> userlogin -> dirs -> run
+ login2 -> run: "No"
+ run -> logout
+ logout -> sysout: "Yes (if enabled)"
+ sysout -> userout -> finish
+ logout -> finish: "No"
+}
+csh: "Traditional csh\n(Debian reference)" {
+ direction: down
+ start: "csh" {class: entry}
+ fast: "-f?" {class: decision}
+ sys: "/etc/csh.cshrc" {class: action}
+ login: "Login shell?\nSee shell type chart" {class: decision}
+ syslogin: "/etc/csh.login" {class: action}
+ rc: "~/.cshrc" {class: action}
+ login2: "Login shell?\nSee shell type chart" {class: decision}
+ userlogin: "~/.login" {class: action}
+ run: "Run shell commands" {class: action}
+ logout: "Normal login exit?" {class: decision}
+ userout: "~/.logout" {class: action}
+ finish: "Exited" {class: terminal}
+ start -> fast
+ fast -> run: "Yes"
+ fast -> sys: "No"
+ sys -> login
+ login -> syslogin: "Yes"
+ syslogin -> rc
+ login -> rc: "No"
+ rc -> login2
+ login2 -> userlogin: "Yes"
+ userlogin -> run
+ login2 -> run: "No"
+ run -> logout
+ logout -> userout: "Yes (if enabled)"
+ userout -> finish
+ logout -> finish: "No"
+}
+powershell: "PowerShell 7.4–7.6\nLinux / console host" {
+ direction: down
+ start: "pwsh" {class: entry}
+ login: "-Login / -l?" {class: decision}
+ sh: "/bin/sh login profiles\n(e.g. /etc/profile, ~/.profile)" {class: action}
+ nop: "-NoProfile?" {class: decision}
+ all: "$PSHOME/profile.ps1" {class: action}
+ allhost: "$PSHOME/\nMicrosoft.PowerShell_profile.ps1" {class: action}
+ user: "~/.config/powershell/profile.ps1" {class: action}
+ userhost: "~/.config/powershell/\nMicrosoft.PowerShell_profile.ps1" {class: action}
+ run: "Run commands / host" {class: action}
+ end: "Exited" {class: terminal}
+ start -> login
+ login -> sh: "Yes"
+ login -> nop: "No"
+ sh -> nop
+ nop -> run: "Yes"
+ nop -> all: "No"
+ all -> allhost -> user -> userhost -> run -> end
+
 }

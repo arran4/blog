@@ -22,19 +22,19 @@ classes: {
     style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
   }
 }
-bash: "Gentoo Bash" {
+bash: "Gentoo Bash 5.3\nPurple = Gentoo additions" {
   direction: down
   start: "bash" {class: entry}
   login: "Login shell?" {class: decision}
   sysprofile: "Source /etc/profile" {class: action}
-  profileenv: "Source /etc/profile.env\nif present" {class: action}
-  defaults: "Set environment defaults" {class: action}
-  profile_d: "Source readable\n/etc/profile.d/*.sh" {class: action}
-  bashversion: "BASH_VERSION set?" {class: decision}
-  globalexists: "/etc/bash/bashrc\nexists?" {class: decision}
-  login_global: "Source /etc/bash/bashrc\nfrom /etc/profile" {class: action}
-  login_global_i: "Interactive?" {class: decision}
-  login_global_snips: "Interactive defaults; source\nreadable /etc/bash/bashrc.d/\n*.sh and *.bash" {class: action}
+  profileenv: "Source /etc/profile.env\nif present" {class: action; style.fill: "#E5DDF5"}
+  defaults: "Set environment defaults" {class: action; style.fill: "#E5DDF5"}
+  profile_d: "Source readable\n/etc/profile.d/*.sh" {class: action; style.fill: "#E5DDF5"}
+  bashversion: "BASH_VERSION set?" {class: decision; style.fill: "#E5DDF5"}
+  globalexists: "/etc/bash/bashrc\nexists?" {class: decision; style.fill: "#E5DDF5"}
+  login_global: "Source /etc/bash/bashrc\nfrom /etc/profile" {class: action; style.fill: "#E5DDF5"}
+  login_global_i: "Interactive?" {class: decision; style.fill: "#E5DDF5"}
+  login_global_snips: "Interactive defaults; source\nreadable /etc/bash/bashrc.d/\n*.sh and *.bash" {class: action; style.fill: "#E5DDF5"}
   has_bp: "~/.bash_profile\nreadable?" {class: decision}
   has_bl: "~/.bash_login\nreadable?" {class: decision}
   has_profile: "~/.profile\nreadable?" {class: decision}
@@ -44,16 +44,16 @@ bash: "Gentoo Bash" {
   logininteractive: "Interactive?" {class: decision}
   nonlogininteractive: "Interactive?" {class: decision}
   remote: "Remote-command startup\nexception applies?" {class: decision}
-  sysrc: "Source /etc/bash/bashrc\ncompiled SYS_BASHRC" {class: action}
-  sysrc_i: "Interactive?" {class: decision}
-  sysrc_snips: "Interactive defaults; source\nreadable /etc/bash/bashrc.d/\n*.sh and *.bash" {class: action}
+  sysrc: "Source /etc/bash/bashrc\ncompiled SYS_BASHRC" {class: action; style.fill: "#E5DDF5"}
+  sysrc_i: "Interactive?" {class: decision; style.fill: "#E5DDF5"}
+  sysrc_snips: "Interactive defaults; source\nreadable /etc/bash/bashrc.d/\n*.sh and *.bash" {class: action; style.fill: "#E5DDF5"}
   rc: "~/.bashrc\n(or --rcfile)" {class: action}
   envset: "BASH_ENV set and\npermitted?" {class: decision}
   env: "Source file named\nby $BASH_ENV" {class: action}
   run: "Run shell commands" {class: action}
   logout: "Interactive login exit\nor login shell calls exit?" {class: decision}
   logoutfile: "~/.bash_logout" {class: action}
-  system_logout: "/etc/bash/bash_logout" {class: action}
+  system_logout: "/etc/bash/bash_logout" {class: action; style.fill: "#E5DDF5"}
   finish: "Exited" {class: terminal}
   start -> login
   login -> sysprofile: "Yes"

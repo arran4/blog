@@ -1,0 +1,195 @@
+style.fill: "#FFFFFF"
+classes: {
+  entry: {
+    shape: circle
+    width: 108
+    height: 108
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
+  }
+  action: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
+  }
+  terminal: {
+    shape: oval
+    width: 112
+    height: 112
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
+  }
+}
+grid-columns: 3
+login: "How Bash, dash, ash,\\nmksh and Zsh detect login" {
+ direction: down
+ start: "Invocation" {class: entry}
+ flag: "-l (or supported --login)?" {class: decision}
+ argv: "Initial argv[0]\\nstarts with '-'?" {class: decision}
+ yes: "Login" {class: terminal}
+ no: "Non-login" {class: terminal}
+ start -> flag
+ flag -> yes: "Yes"
+ flag -> argv: "No"
+ argv -> yes: "Yes"
+ argv -> no: "No"
+
+}
+fishlogin: "How Fish detects login" {
+ direction: down
+ start: "Invocation" {class: entry}
+ flag: "-l / --login?" {class: decision}
+ argv: "Initial argv[0]\\nstarts with '-'?" {class: decision}
+ yes: "Login" {class: terminal}
+ no: "Non-login" {class: terminal}
+ start -> flag
+ flag -> yes: "Yes"
+ flag -> argv: "No"
+ argv -> yes: "Yes"
+ argv -> no: "No"
+
+}
+pwlogin: "How pwsh requests login" {
+ direction: down
+ start: "Invocation" {class: entry}
+ flag: "-Login / -l?" {class: decision}
+ yes: "Login" {class: terminal}
+ no: "Non-login" {class: terminal}
+ start -> flag
+ flag -> yes: "Yes"
+ flag -> no: "No"
+
+}
+interactive: "How Bash detects\ninteractive mode" {
+  direction: down
+  start: "Invocation" {class: entry}
+  flag: "-i supplied?" {class: decision}
+  command: "-c supplied?" {class: decision}
+  input: "No script operand,\nor -s supplied?" {class: decision}
+  ttyin: "stdin is a TTY?" {class: decision}
+  ttyerr: "stderr is a TTY?" {class: decision}
+  yes: "Interactive" {class: terminal}
+  no: "Non-interactive" {class: terminal}
+  start -> flag
+  flag -> yes: "Yes"
+  flag -> command: "No"
+  command -> no: "Yes"
+  command -> input: "No"
+  input -> ttyin: "Yes"
+  input -> no: "No"
+  ttyin -> ttyerr: "Yes"
+  ttyin -> no: "No"
+  ttyerr -> yes: "Yes"
+  ttyerr -> no: "No"
+}
+ash_i: "How BusyBox ash 1.37\\ndetects interactive mode" {
+ direction: down
+ start: "Invocation" {class: entry}
+ force: "-i supplied?" {class: decision}
+ cmd: "-c, or script without -s?" {class: decision}
+ tty: "stdin AND stdout are TTYs?" {class: decision}
+ yes: "Interactive" {class: terminal}
+ no: "Non-interactive" {class: terminal}
+ start -> force
+ force -> yes: "Yes"
+ force -> cmd: "No"
+ cmd -> no: "Yes"
+ cmd -> tty: "No"
+ tty -> yes: "Yes"
+ tty -> no: "No"
+
+}
+dash_i: "How dash detects\\ninteractive mode" {
+ direction: down
+ start: "Invocation" {class: entry}
+ force: "-i supplied?" {class: decision}
+ cmd: "Script / -c supplied?" {class: decision}
+ tty: "stdin is a TTY?" {class: decision}
+ yes: "Interactive" {class: terminal}
+ no: "Non-interactive" {class: terminal}
+ start -> force
+ force -> yes: "Yes"
+ force -> cmd: "No"
+ cmd -> no: "Yes"
+ cmd -> tty: "No"
+ tty -> yes: "Yes"
+ tty -> no: "No"
+
+}
+zsh_i: "How Zsh detects\\ninteractive mode" {
+ direction: down
+ start: "Invocation" {class: entry}
+ force: "-i supplied?" {class: decision}
+ cmd: "Script / -c supplied?" {class: decision}
+ tty: "stdin is a TTY?" {class: decision}
+ yes: "Interactive" {class: terminal}
+ no: "Non-interactive" {class: terminal}
+ start -> force
+ force -> yes: "Yes"
+ force -> cmd: "No"
+ cmd -> no: "Yes"
+ cmd -> tty: "No"
+ tty -> yes: "Yes"
+ tty -> no: "No"
+
+}
+fish_i: "How Fish detects\\ninteractive mode" {
+ direction: down
+ start: "Invocation" {class: entry}
+ force: "-i / --interactive?" {class: decision}
+ cmd: "Script / -c supplied?" {class: decision}
+ tty: "stdin is a TTY?" {class: decision}
+ yes: "Interactive" {class: terminal}
+ no: "Non-interactive" {class: terminal}
+ start -> force
+ force -> yes: "Yes"
+ force -> cmd: "No"
+ cmd -> no: "Yes"
+ cmd -> tty: "No"
+ tty -> yes: "Yes"
+ tty -> no: "No"
+
+}
+csh_login: "How csh / tcsh detect login" {
+ direction: down
+ start: "Invocation" {class: entry}
+ flag: "-l (where accepted)?" {class: decision}
+ argv: "Initial argv[0]\\nstarts with '-'?" {class: decision}
+ yes: "Login" {class: terminal}
+ no: "Non-login" {class: terminal}
+ start -> flag
+ flag -> yes: "Yes"
+ flag -> argv: "No"
+ argv -> yes: "Yes"
+ argv -> no: "No"
+
+}
+csh_i: "How csh / tcsh detect\\ninteractive mode" {
+ direction: down
+ start: "Invocation" {class: entry}
+ force: "-i supplied?" {class: decision}
+ cmd: "Script / -c supplied?" {class: decision}
+ tty: "stdin is a TTY?" {class: decision}
+ yes: "Interactive" {class: terminal}
+ no: "Non-interactive" {class: terminal}
+ start -> force
+ force -> yes: "Yes"
+ force -> cmd: "No"
+ cmd -> no: "Yes"
+ cmd -> tty: "No"
+ tty -> yes: "Yes"
+ tty -> no: "No"
+
+}
+pw_interactive: "How pwsh controls\\ninteraction" {
+ direction: down
+ start: "Invocation" {class: entry}
+ no: "-NonInteractive?" {class: decision}
+ a: "Host prompts forbidden" {class: terminal}
+ b: "Host interaction permitted\\n(not necessarily a TTY)" {class: terminal}
+ start -> no
+ no -> a: "Yes"
+ no -> b: "No"
+
+}

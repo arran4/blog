@@ -1,0 +1,72 @@
+style.fill: "#FFFFFF"
+classes: {
+  entry: {
+    shape: circle
+    width: 108
+    height: 108
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
+  }
+  action: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
+  }
+  terminal: {
+    shape: oval
+    width: 112
+    height: 112
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
+  }
+}
+grid-columns: 3
+sddm: "SDDM — upstream wrapper" {
+ direction: down
+ start: "Selected session" {class: entry}
+ proto: "Session protocol?" {class: decision}
+ x: "Xsession wrapper" {class: action}
+ w: "Wayland wrapper" {class: action}
+ xsh: "Shell-specific profile handling;\nX profile and xinitrc hooks" {class: action}
+ wsh: "Shell-specific profile handling;\nno universal X hooks" {class: action}
+ xe: "Launch selected X11 session" {class: terminal}
+ we: "Launch Wayland session" {class: terminal}
+ start -> proto
+ proto -> x: "X11"
+ proto -> w: "Wayland"
+ x -> xsh -> xe
+ w -> wsh -> we
+
+}
+lightdm: "LightDM — configured wrapper" {
+ direction: down
+ start: "Selected session" {class: entry}
+ wrapper: "Configured session-wrapper" {class: action}
+ policy: "Wrapper imports profiles?" {class: decision}
+ yes: "Execute profile imports\n(e.g. /etc/profile, ~/.profile)" {class: action}
+ no: "No additional profile import" {class: action}
+ end1: "Launch selected session" {class: terminal}
+ end2: "Launch selected session" {class: terminal}
+ start -> wrapper -> policy
+ policy -> yes: "Yes"
+ policy -> no: "No"
+ yes -> end1
+ no -> end2
+
+}
+gdm: "GDM — GNOME" {
+ direction: down
+ start: "Selected session" {class: entry}
+ proto: "Session protocol?" {class: decision}
+ x: "Xsession path\n(packaged script)" {class: action}
+ w: "Native Wayland session launcher" {class: action}
+ xe: "Start selected X11 session" {class: terminal}
+ we: "Start selected Wayland session" {class: terminal}
+ start -> proto
+ proto -> x: "X11"
+ proto -> w: "Wayland"
+ x -> xe
+ w -> we
+
+}
