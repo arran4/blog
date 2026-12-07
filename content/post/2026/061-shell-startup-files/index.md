@@ -6,10 +6,10 @@ tags: ["linux", "unix", "shell", "bash", "zsh", "fish", "dotfiles"]
 categories: ["tools"]
 author: "Arran Ubels"
 ---
-<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR -->
+<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg -->
 A shell being a login shell and a shell being interactive are two independent
 properties. A terminal, an SSH command and a script can therefore read different
-configuration files even when all three use the same executable.
+configuration files even when all four use the same executable.
 
 The diagram below compares the normal startup and shutdown behaviour of four
 shell families. It is deliberately drawn with labelled decisions rather than
