@@ -1,0 +1,69 @@
+style.fill: "#FFFFFF"
+grid-gap: 40
+classes: {
+  entry: {
+    shape: circle
+    width: 108
+    height: 108
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
+  }
+  action: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
+  }
+  terminal: {
+    shape: oval
+    width: 112
+    height: 112
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
+  }
+}
+direction: down
+console: "Console login" {class: entry}
+ssh: "SSH connection" {class: entry}
+dm: "Graphical login" {class: entry}
+existing: "Existing process" {class: entry}
+getty: "getty / login\n(or equivalent)" {class: action}
+sshd: "sshd" {class: action}
+display: "Display manager\n(SDDM, GDM, etc.)" {class: action}
+auth: "Authenticate; account and\nsession policy (PAM if used)" {class: action}
+session: "Session launcher?" {class: decision}
+remote: "Requested shell\nor command?" {class: decision}
+login: "Launch account shell\nwith login convention" {class: action}
+remotecommand: "Launch account shell -c\n(or configured subsystem)" {class: action}
+gui: "Selected session type?" {class: decision}
+x: "X11 session launcher" {class: action}
+wayland: "Wayland session launcher" {class: action}
+child: "What is being launched?" {class: decision}
+shell: "Shell startup rules\n(shell, flags, invocation)" {class: action}
+direct: "Launch executable\nwithout shell startup" {class: action}
+desktop: "Desktop / compositor\nSession environment and autostart" {class: action}
+running: "Process or session\nrunning" {class: action}
+end: "Exited" {class: terminal}
+console -> getty -> auth
+ssh -> sshd -> auth
+dm -> display -> auth
+auth -> session
+session -> login: "Console"
+session -> remote: "SSH"
+session -> gui: "Graphical"
+remote -> login: "Shell request"
+remote -> remotecommand: "Command"
+login -> shell
+remotecommand -> shell: "Shell command"
+remotecommand -> direct: "Subsystem without shell"
+gui -> x: "X11"
+gui -> wayland: "Wayland"
+x -> desktop
+wayland -> desktop
+existing -> child
+child -> shell: "Shell / script interpreter"
+child -> direct: "Executable"
+shell -> running
+desktop -> running
+direct -> running
+running -> end

@@ -1,0 +1,117 @@
+style.fill: "#FFFFFF"
+grid-gap: 40
+classes: {
+  entry: {
+    shape: circle
+    width: 108
+    height: 108
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
+  }
+  action: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
+  }
+  terminal: {
+    shape: oval
+    width: 112
+    height: 112
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
+  }
+}
+grid-columns: 3
+mksh: "mksh (ordinary user)" {
+ direction: down
+ start: "mksh" {class: entry}
+ login: "Login shell?" {class: decision}
+ sys: "/etc/profile" {class: action}
+ user: "~/.profile" {class: action}
+ interactive: "Interactive?" {class: decision}
+ envset: "ENV non-empty?" {class: decision}
+ env: "Source expanded ENV" {class: action}
+ rc: "~/.mkshrc\n(build-dependent location)" {class: action}
+ run: "Run shell commands" {class: action}
+ finish: "Exited" {class: terminal}
+ start -> login
+ login -> sys: "Yes"
+ sys -> user -> interactive
+ login -> interactive: "No"
+ interactive -> envset: "Yes"
+ interactive -> run: "No"
+ envset -> env: "Yes"
+ envset -> rc: "No"
+ env -> run
+ rc -> run
+ run -> finish
+}
+tcsh: "tcsh (usual build order)" {
+ direction: down
+ start: "tcsh" {class: entry}
+ fast: "-f (fast)?" {class: decision}
+ sys: "/etc/csh.cshrc" {class: action}
+ login: "Login shell?" {class: decision}
+ syslogin: "/etc/csh.login" {class: action}
+ hasrc: "~/.tcshrc present?" {class: decision}
+ rc: "~/.tcshrc" {class: action}
+ fallback: "~/.cshrc" {class: action}
+ login2: "Login shell?" {class: decision}
+ history: "Load history" {class: action}
+ userlogin: "~/.login" {class: action}
+ dirs: "Load directory stack" {class: action}
+ run: "Run shell commands" {class: action}
+ logout: "Normal login exit?" {class: decision}
+ sysout: "/etc/csh.logout" {class: action}
+ userout: "~/.logout" {class: action}
+ finish: "Exited" {class: terminal}
+ start -> fast
+ fast -> run: "Yes"
+ fast -> sys: "No"
+ sys -> login
+ login -> syslogin: "Yes"
+ login -> hasrc: "No"
+ syslogin -> hasrc
+ hasrc -> rc: "Yes"
+ hasrc -> fallback: "No"
+ rc -> login2
+ fallback -> login2
+ login2 -> history: "Yes"
+ history -> userlogin -> dirs -> run
+ login2 -> run: "No"
+ run -> logout
+ logout -> sysout: "Yes (if enabled)"
+ sysout -> userout -> finish
+ logout -> finish: "No"
+}
+csh: "Traditional csh" {
+ direction: down
+ start: "csh" {class: entry}
+ fast: "-f?" {class: decision}
+ sys: "/etc/csh.cshrc" {class: action}
+ login: "Login shell?" {class: decision}
+ syslogin: "/etc/csh.login" {class: action}
+ rc: "~/.cshrc" {class: action}
+ login2: "Login shell?" {class: decision}
+ userlogin: "~/.login" {class: action}
+ run: "Run shell commands" {class: action}
+ logout: "Normal login exit?" {class: decision}
+ userout: "~/.logout" {class: action}
+ finish: "Exited" {class: terminal}
+ start -> fast
+ fast -> run: "Yes"
+ fast -> sys: "No"
+ sys -> login
+ login -> syslogin: "Yes"
+ syslogin -> rc
+ login -> rc: "No"
+ rc -> login2
+ login2 -> userlogin: "Yes"
+ userlogin -> run
+ login2 -> run: "No"
+ run -> logout
+ logout -> userout: "Yes (if enabled)"
+ userout -> finish
+ logout -> finish: "No"
+}

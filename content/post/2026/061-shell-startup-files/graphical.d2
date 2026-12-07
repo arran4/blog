@@ -1,0 +1,102 @@
+style.fill: "#FFFFFF"
+grid-gap: 40
+classes: {
+  entry: {
+    shape: circle
+    width: 108
+    height: 108
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
+  }
+  action: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
+  }
+  terminal: {
+    shape: oval
+    width: 112
+    height: 112
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
+  }
+}
+grid-columns: 3
+xmanual: "X11 — startx" {
+ direction: down
+ start: "Existing shell\nor TTY" {class: entry}
+ launch: "Run startx / xinit" {class: action}
+ clientarg: "Explicit client?" {class: decision}
+ clientfile: "User .xinitrc\navailable?" {class: decision}
+ userclient: "Use ~/.xinitrc" {class: action}
+ sysclient: "Use system xinitrc" {class: action}
+ givenclient: "Use requested client" {class: action}
+ serverarg: "Explicit server?" {class: decision}
+ serverfile: "User .xserverrc\navailable?" {class: decision}
+ userserver: "Use ~/.xserverrc" {class: action}
+ sysserver: "Use system xserverrc\nor server default" {class: action}
+ givenserver: "Use requested server" {class: action}
+ init: "xinit starts X server,\nthen first client" {class: action}
+ wm: "Session script starts WM/DE\n(optionally Xsession)" {class: action}
+ finish: "Client exits;\nxinit stops X" {class: terminal}
+ start -> launch -> clientarg
+ clientarg -> givenclient: "Yes"
+ clientarg -> clientfile: "No"
+ clientfile -> userclient: "Yes"
+ clientfile -> sysclient: "No"
+ userclient -> serverarg
+ sysclient -> serverarg
+ givenclient -> serverarg
+ serverarg -> givenserver: "Yes"
+ serverarg -> serverfile: "No"
+ serverfile -> userserver: "Yes"
+ serverfile -> sysserver: "No"
+ userserver -> init
+ sysserver -> init
+ givenserver -> init
+ init -> wm -> finish
+}
+xdisplay: "X11 — display manager" {
+ direction: down
+ start: "Graphical login" {class: entry}
+ pam: "DM opens user session\n(PAM where used)" {class: action}
+ select: "Select X11 session\n(e.g. xsessions/*.desktop)" {class: action}
+ wrapper: "DM session wrapper\n[D6]" {class: action}
+ profile: "Wrapper imports profiles?" {class: decision}
+ source: "Source files or launch\na shell with selected flags" {class: action}
+ xsession: "Uses Xsession?" {class: decision}
+ hooks: "Xsession and its\ndistro-specific hooks [D7]" {class: action}
+ execute: "Launch selected desktop / WM\nwith access to X server" {class: action}
+ auto: "Session services and\nautostart [D8]" {class: action}
+ finish: "Session exits" {class: terminal}
+ start -> pam -> select -> wrapper -> profile
+ profile -> source: "Yes"
+ profile -> xsession: "No"
+ source -> xsession
+ xsession -> hooks: "Yes"
+ xsession -> execute: "No"
+ hooks -> execute
+ execute -> auto -> finish
+}
+wayland: "Wayland — native session" {
+ direction: down
+ dm: "Graphical login" {class: entry}
+ tty: "Existing TTY\nlogin" {class: entry}
+ pam: "DM opens user session\n(PAM where used)" {class: action}
+ select: "Select Wayland session\n(e.g. wayland-sessions/*.desktop)" {class: action}
+ wrapper: "DM session wrapper [D6]" {class: action}
+ profile: "Wrapper imports profiles?" {class: decision}
+ source: "Source files or launch\na shell with selected flags" {class: action}
+ manual: "Launch compositor or\ndesktop command from shell" {class: action}
+ comp: "Start Wayland compositor\n(and desktop session)" {class: action}
+ env: "Set session environment;\nupdate service activation\nwhere supported [D8]" {class: action}
+ auto: "Desktop autostart /\nsession services [D8]" {class: action}
+ finish: "Session exits" {class: terminal}
+ dm -> pam -> select -> wrapper -> profile
+ profile -> source: "Yes"
+ profile -> comp: "No"
+ source -> comp
+ tty -> manual -> comp
+ comp -> env -> auto -> finish
+}
