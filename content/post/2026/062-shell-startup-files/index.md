@@ -6,7 +6,7 @@ tags: ["linux", "unix", "shell", "bash", "zsh", "fish", "dotfiles", "x11", "wayl
 categories: ["tools"]
 author: "Arran Ubels"
 ---
-<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty -->
+<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec -->
 A login can start a command interpreter, a remote command, an X11 desktop
 or a Wayland session. Those are related but different startup paths. This
 article maps the common Linux entry points first, then expands the
@@ -48,7 +48,7 @@ coloured paths, and repeats decisions where doing so avoids ambiguous routing.
 [Open the full PNG](startup.png) · [Open the SVG](startup.svg) · [Editable D2 source](startup.d2)
 
 Circles are shell entry points, diamonds are decisions, rectangles are actions
-and double circles are final exit states. File actions mean to source the file
+and double circles are final exit states. Double-bordered rectangles (subprocess references) identify a named chart or a delegated process; the label specifies the destination. See [D2 double-border style](https://d2lang.com/tour/style/#double-border). File actions mean to source the file
 if it exists, is readable, and is permitted by the applicable options. The
 diagram is about automatic loading, not files explicitly sourced by other
 configuration files. It assumes ordinary invocation, default startup options
@@ -259,30 +259,45 @@ protocol from the selected user session.
 
 [Editable D2 source](display-managers.d2)
 
-These panels compare the distinct wrapper mechanisms rather than imply
-that every display manager imports the same files. SDDM's upstream
-scripts explicitly handle shell-specific startup; LightDM delegates to
-a configurable session-wrapper (which can be Debian's Xsession or
-another script); GDM selects an X11 or native Wayland launcher, whose
-packaged implementation must be checked. The GDM panel is intentionally
-a responsibility boundary, not a verified profile-file sequence.
+Double-bordered rectangles identify a reference to a named chart or a delegated process. They distinguish a call or execution handoff from a local action. A shell script that uses exec replaces itself rather than returning; a supervising launcher waits for its child. Where the installed wrapper is configurable, the diagram explicitly identifies that boundary rather than inventing a fixed sequence.
 
-A getty prepares a text terminal and usually starts login. The login
-program, SSH daemon or display/login manager performs its own
-authentication/account/session handling (often PAM), chooses the target
-user and environment, opens the session, launches the command and
-arranges session cleanup. A desktop or compositor is a separate responsibility.
-A login manager such as GoCDM may combine or replace some of these
-roles; it must not assume the account shell's login profile will be
-sourced by the graphical launcher. A VT switch by itself performs
-no authentication or shell startup. A terminal emulator started inside
-the desktop typically launches a non-login interactive shell.
+The upstream SDDM and GDM comparisons are pinned to source snapshots, not claims that every installed version or distribution uses those exact scripts. GDM's X11 branch applies only where supported. LightDM uses a configurable session-wrapper; Debian lightdm 1.26.0-4 sets it to /etc/X11/Xsession. Other packaging, including Ubuntu, may supply different profile-loading wrappers. Check the installed configuration and wrapper rather than assuming all LightDM installations read the same files.
 
-Sources: [SDDM Xsession](https://github.com/sddm/sddm/blob/develop/data/scripts/Xsession),
-[SDDM Wayland session](https://github.com/sddm/sddm/blob/develop/data/scripts/wayland-session),
-[LightDM configuration](https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/),
-[Debian LightDM wrapper differences](https://wiki.debian.org/LightDM),
-[GNOME Wayland session history](https://wiki.gnome.org/Initiatives/Wayland/SessionStart).
+### DM profiles: SDDM
+
+[![SDDM shell-specific profile dispatch for X11 and Wayland](dm-profiles.svg)](dm-profiles.png)
+
+[Editable D2 source](dm-profiles.d2)
+
+SDDM's two upstream wrappers share shell selection but differ in what they execute. Bash and Zsh are started in login command mode; Fish additionally receives Bourne profiles sourced by the wrapper. csh/tcsh are started with a command and explicitly source system and user login files; this is not the ordinary csh login sequence. Other shells use direct sourcing of /etc/profile and ~/.profile in the wrapper. For X11, a guard prevents repeating profile imports when the shell re-executes the Xsession script. For Wayland the command itself is executed. The exec handoff does not imply a normal shell logout.
+
+Sources: [SDDM Xsession](https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/Xsession), [SDDM wayland-session](https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/wayland-session).
+
+### X11 hooks
+
+[![X11 hooks for upstream SDDM, upstream GDM and Debian Xsession](x11-hooks.svg)](x11-hooks.png)
+
+[Editable D2 source](x11-hooks.d2)
+
+These wrappers differ even though the selected session is X11 in every lane. The SDDM wrapper runs its own Xsession.d handling rather than universally invoking Debian's Xsession entry point. SDDM and GDM have different profile, resource and hook order; Debian Xsession is an independent policy script. Actions are conditional on the files being available and any wrapper-specific tests. This is the normal successful path: sourced scripts can change control flow or exec another program, so later actions are not guaranteed.
+
+Sources: [SDDM Xsession](https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/Xsession), [GDM Xsession](https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/data/Xsession.in), [Debian Xsession manual](https://manpages.debian.org/trixie/x11-common/Xsession.5.en.html), [Debian LightDM package default](https://sources.debian.org/src/lightdm/1.26.0-4/debian/01_debian.conf).
+
+### GDM launchers
+
+[![GDM X11 and native Wayland launcher comparison](gdm-launchers.svg)](gdm-launchers.png)
+
+[Editable D2 source](gdm-launchers.d2)
+
+The native Wayland launcher is a compiled session supervisor, not another login shell. It obtains or starts the session D-Bus, imports the user activation environment, combines it with the launch environment, removes stale display variables as appropriate, parses the selected command into arguments and starts it directly. It connects to GDM and handles registration if the selected session does not register itself. It monitors its children and handles termination. The selected command (for example a desktop session) is responsible for starting the compositor; GDM's launcher does not implement Wayland.
+
+The X11 counterpart starts the X server, sets up the session bus and activation environment, and starts GDM's Xsession script rather than directly spawning the selected desktop command. That script explicitly sources Bourne profiles and performs X-specific configuration. The Wayland path does not automatically inherit these Xsession actions. This difference is specific to the examined GDM code; it is not a requirement of either display protocol. Error paths are omitted from the diagrams for readability.
+
+Sources: [GDM session selection](https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-session.c), [GDM X launcher](https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-x-session.c), [GDM Wayland launcher](https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-wayland-session.c), [GDM Xsession](https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/data/Xsession.in).
+
+A getty prepares a text terminal and usually starts login. A login manager authenticates, opens the session, chooses the user and environment, launches the command and arranges cleanup. The display infrastructure and desktop remain distinct responsibilities. A login manager such as GoCDM should explicitly decide whether to import shell profiles, use a distribution session wrapper, or directly launch a session with the supplied environment; none of these follows automatically from choosing Wayland. Switching to an already active VT does not perform a fresh login.
+
+LightDM references: [configuration](https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/), [Debian package configuration](https://sources.debian.org/src/lightdm/1.26.0-4/debian/01_debian.conf), [Debian wrapper differences](https://wiki.debian.org/LightDM).
 
 ### Where desktop applications inherit their environment
 
@@ -536,6 +551,8 @@ scripts, so inspect unknown scripts before tracing.
 
 ### Diagram source index
 
+The new detailed session diagrams link their exact source snapshots in the sections above: [DM profiles](#dm-profiles-sddm), [X11 hooks](#x11-hooks), and [GDM launchers](#gdm-launchers).
+
 References are also recorded as comments in each editable D2 file. The links below identify the main evidence for each diagram; version ranges and package defaults have the limitations stated in their corresponding sections. A manual or installed file list is not a runtime test.
 
 | Diagram | Source references |
@@ -563,11 +580,11 @@ References are also recorded as comments in each editable D2 file. The links bel
 
 ### Regenerate the diagrams
 
-The ten top-level D2 files are rendering entry points. The two shared
+The top-level D2 files are rendering entry points. The two shared
 files under [includes](includes/styles.d2) are imported definitions, not
 standalone images. The shared [Bash login-file cascade](includes/bash-login-files.d2)
 is used by the generic and Gentoo charts. Shared styles and colour classes
-are imported by all ten diagrams. See [D2 imports](https://d2lang.com/tour/imports/)
+are imported by all diagrams. See [D2 imports](https://d2lang.com/tour/imports/)
 and [classes](https://d2lang.com/tour/classes/).
 
 From the article bundle, with D2 v0.10.1 and rsvg-convert installed:

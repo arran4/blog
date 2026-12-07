@@ -17,10 +17,10 @@ style.fill: "#FFFFFF"
 sh: "sh-family\ndash 0.5.12 · ash 1.37\nBash 5.2–5.3 as sh" {
   direction: down
   start: "sh / ash" {class: entry}
-  login: "Login shell?\nSee shell type chart" {class: decision}
+  login: "Login shell?\nSee How shells determine their type" {class: decision}
   sysprofile: "/etc/profile (OS: profiles)" {class: action}
   profile: "~/.profile (OS: skeletons)" {class: action}
-  interactive: "Interactive?\nSee shell type chart" {class: decision}
+  interactive: "Interactive?\nSee How shells determine their type" {class: decision}
   envset: "ENV set and\npermitted?" {class: decision}
   env: "Source file named\nby $ENV" {class: action}
   run: "Run shell commands" {class: action}
@@ -42,10 +42,10 @@ bash: "Bash 5.2–5.3" {
   ...@includes/bash-login-files
   bp.label: "~/.bash_profile (OS: skeletons)"
   start: "bash" {class: entry}
-  login: "Login shell?\nSee shell type chart" {class: decision}
+  login: "Login shell?\nSee How shells determine their type" {class: decision}
   sysprofile: "/etc/profile (OS: profiles)" {class: action}
-  logininteractive: "Interactive?\nSee shell type chart" {class: decision}
-  nonlogininteractive: "Interactive?\nSee shell type chart" {class: decision}
+  logininteractive: "Interactive?\nSee How shells determine their type" {class: decision}
+  nonlogininteractive: "Interactive?\nSee How shells determine their type" {class: decision}
   remote: "Remote-command startup\nexception applies?" {class: decision}
   sysrc: "System bashrc (OS: Bash paths)\nif compiled/configured" {class: action}
   rc: "~/.bashrc (OS: skeletons)\n(or --rcfile)" {class: action}
@@ -84,13 +84,13 @@ zsh: "Zsh 5.9–5.9.2" {
   start: "zsh" {class: entry}
   sysenv: "/etc/zshenv (OS: Zsh paths)" {class: action}
   userenv: "$ZDOTDIR/.zshenv" {class: action}
-  login: "Login shell?\nSee shell type chart" {class: decision}
+  login: "Login shell?\nSee How shells determine their type" {class: decision}
   sysprofile: "/etc/zprofile (OS: Zsh paths)" {class: action}
   profile: "$ZDOTDIR/.zprofile" {class: action}
-  interactive: "Interactive?\nSee shell type chart" {class: decision}
+  interactive: "Interactive?\nSee How shells determine their type" {class: decision}
   sysrc: "/etc/zshrc (OS: Zsh paths)" {class: action}
   rc: "$ZDOTDIR/.zshrc" {class: action}
-  login2: "Login shell?\nSee shell type chart" {class: decision}
+  login2: "Login shell?\nSee How shells determine their type" {class: decision}
   syslogin: "/etc/zlogin (OS: Zsh paths)" {class: action}
   userlogin: "$ZDOTDIR/.zlogin" {class: action}
   run: "Run shell commands" {class: action}
@@ -143,10 +143,10 @@ fish: "Fish 3.3–4.9\n(reference 4.9.3)" {
 mksh: "mksh R59 / ksh93u+m\n(common profile pattern)" {
  direction: down
  start: "mksh / ksh93" {class: entry}
- login: "Login shell?\nSee shell type chart" {class: decision}
+ login: "Login shell?\nSee How shells determine their type" {class: decision}
  sys: "/etc/profile" {class: action}
  user: "~/.profile" {class: action}
- interactive: "Interactive?\nSee shell type chart" {class: decision}
+ interactive: "Interactive?\nSee How shells determine their type" {class: decision}
  envset: "ENV non-empty?" {class: decision}
  env: "Source expanded ENV" {class: action}
  rc: "Default rc file:\n.mkshrc / .kshrc\n(build/version dependent)" {class: action}
@@ -169,12 +169,12 @@ tcsh: "tcsh 6.24\n(usual build order)" {
  start: "tcsh" {class: entry}
  fast: "-f (fast)?" {class: decision}
  sys: "/etc/csh.cshrc" {class: action}
- login: "Login shell?\nSee shell type chart" {class: decision}
+ login: "Login shell?\nSee How shells determine their type" {class: decision}
  syslogin: "/etc/csh.login" {class: action}
  hasrc: "~/.tcshrc present?" {class: decision}
  rc: "~/.tcshrc" {class: action}
  fallback: "~/.cshrc" {class: action}
- login2: "Login shell?\nSee shell type chart" {class: decision}
+ login2: "Login shell?\nSee How shells determine their type" {class: decision}
  history: "Load history" {class: action}
  userlogin: "~/.login" {class: action}
  dirs: "Load directory stack" {class: action}
@@ -207,10 +207,10 @@ csh: "Traditional csh\n(Debian reference)" {
  start: "csh" {class: entry}
  fast: "-f?" {class: decision}
  sys: "/etc/csh.cshrc" {class: action}
- login: "Login shell?\nSee shell type chart" {class: decision}
+ login: "Login shell?\nSee How shells determine their type" {class: decision}
  syslogin: "/etc/csh.login" {class: action}
  rc: "~/.cshrc" {class: action}
- login2: "Login shell?\nSee shell type chart" {class: decision}
+ login2: "Login shell?\nSee How shells determine their type" {class: decision}
  userlogin: "~/.login" {class: action}
  run: "Run shell commands" {class: action}
  logout: "Normal login exit?" {class: decision}

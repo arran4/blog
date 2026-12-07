@@ -1,0 +1,58 @@
+# SDDM Xsession: https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/Xsession
+# SDDM Wayland wrapper: https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/wayland-session
+# Bash startup: https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-gap: 40
+grid-columns: 2
+dispatch: "SDDM — shell profile dispatch" {
+ direction: down
+ start: "Run wrapper as user" {class: entry}
+ isx: "X11 wrapper?" {class: decision}
+ guard: "Profile-read guard set?" {class: decision}
+ set: "Set SDDM_XSESSION_PROFILE_READ" {class: action}
+ choose: "Account shell?" {class: decision}
+ bash: "Bash / Zsh: exec shell --login -c\nSee Current shell startup" {class: subprocess}
+ csh: "csh / tcsh: shell -c;\nexplicitly source /etc/csh.login, ~/.login" {class: action}
+ fish: "Fish: source /etc/profile, ~/.profile" {class: action}
+ fishshell: "Exec fish --login -c\nSee Current shell startup: Fish" {class: subprocess}
+ sh: "Other: source /etc/profile, ~/.profile" {class: action}
+ target: "Target of exec?" {class: decision}
+ x: "Re-exec Xsession with guard" {class: action}
+ way: "Exec Wayland command" {class: action}
+ hooks: "Unset guard; continue\nSee X11 hooks: SDDM" {class: subprocess}
+ endx: "X11 session ends" {class: terminal}
+ endw: "Wayland session ends" {class: terminal}
+ start -> isx
+ isx -> guard: "Yes"
+ guard -> hooks: "Yes"
+ guard -> set: "No"
+ set -> choose
+ isx -> choose: "No"
+ choose -> bash: "Bash / Zsh"
+ choose -> csh: "csh / tcsh"
+ choose -> fish: "Fish"
+ fish -> fishshell
+ choose -> sh: "Other"
+ bash -> target
+ csh -> target
+ fishshell -> target
+ sh -> target
+ target -> x: "X11"
+ target -> way: "Wayland"
+ x -> hooks
+ hooks -> endx
+ way -> endw
+
+}
+notes: "Scope of profile dispatch" {
+ direction: down
+ start: "Read with chart" {class: entry}
+ login: "Bash / Zsh / Fish: explicit login,\nnon-interactive command mode" {class: action}
+ csh: "csh / tcsh: non-login command mode;\nordinary rc plus explicit login files" {class: action}
+ other: "Other: direct sourcing in /bin/sh;\nnot a login shell invocation" {class: action}
+ exit: "exec replaces wrapper; do not expect\nshell logout files to be read" {class: action}
+ end: "End of reference" {class: terminal}
+ start -> login -> csh -> other -> exit -> end
+
+}

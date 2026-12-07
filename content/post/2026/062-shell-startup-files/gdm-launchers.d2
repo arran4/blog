@@ -1,0 +1,59 @@
+# GDM launcher selection: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-session.c
+# GDM X launcher: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-x-session.c
+# GDM Wayland launcher: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-wayland-session.c
+# GDM Xsession: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/data/Xsession.in
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-gap: 40
+grid-columns: 2
+x11: "GDM — X11 launcher" {
+ direction: down
+ start: "gdm-x-session" {class: entry}
+ x: "Start X server; obtain display\nand authorization" {class: action}
+ bus: "Session D-Bus available?" {class: decision}
+ reuse: "Reuse existing bus" {class: action}
+ spawn: "Start dbus-daemon --session" {class: action}
+ import: "Import user activation environment" {class: action}
+ update: "Update D-Bus activation environment" {class: action}
+ launch: "Spawn GDM Xsession wrapper\nSee X11 hooks: GDM" {class: subprocess}
+ register: "Register session; schedule display registration" {class: action}
+ monitor: "Monitor child processes and signals" {class: action}
+ cleanup: "Signal and wait for owned children;\nreturn session exit status if available" {class: action}
+ end: "Launcher exits" {class: terminal}
+ start -> x -> bus
+ bus -> reuse: "Yes"
+ bus -> spawn: "No"
+ reuse -> import
+ spawn -> import
+ import -> update -> launch -> register -> monitor
+ monitor -> cleanup -> end
+
+}
+wayland: "GDM — native Wayland launcher" {
+ direction: down
+ start: "gdm-wayland-session" {class: entry}
+ bus: "Session D-Bus available?" {class: decision}
+ reuse: "Reuse existing bus" {class: action}
+ spawn: "Start dbus-daemon --session" {class: action}
+ import: "Import user activation environment" {class: action}
+ merge: "Merge environment; remove stale\ndisplay/socket variables as needed" {class: action}
+ launch: "Parse selected command into argv;\nspawn directly (no login shell)" {class: action}
+ register: "Launcher handles registration?" {class: decision}
+ regyes: "Register session; schedule display registration" {class: action}
+ regno: "Session registers itself" {class: action}
+ monitor: "Monitor child processes and signals" {class: action}
+ cleanup: "Signal and wait for owned children;\nreturn session exit status if available" {class: action}
+ end: "Launcher exits" {class: terminal}
+ start -> bus
+ bus -> reuse: "Yes"
+ bus -> spawn: "No"
+ reuse -> import
+ spawn -> import
+ import -> merge -> launch -> register
+ register -> regyes: "Yes"
+ register -> regno: "No"
+ regyes -> monitor
+ regno -> monitor
+ monitor -> cleanup -> end
+
+}

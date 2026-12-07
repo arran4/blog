@@ -1,0 +1,49 @@
+# SDDM Xsession: https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/Xsession
+# SDDM Wayland wrapper: https://github.com/sddm/sddm/blob/d0937bc937d6d3105dfbc38d140bb262510ca3d4/data/scripts/wayland-session
+# GDM launcher selection: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-session.c
+# GDM X launcher: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-x-session.c
+# GDM Wayland launcher: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/daemon/gdm-wayland-session.c
+# GDM Xsession: https://github.com/GNOME/gdm/blob/431ca6b95c03abcc0c99198660e5c2b6fd9d0210/data/Xsession.in
+# Debian Xsession: https://manpages.debian.org/trixie/x11-common/Xsession.5.en.html
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-gap: 40
+grid-columns: 3
+sddm: "SDDM — X11 hooks" {
+ direction: down
+ start: "After shell profile dispatch" {class: entry}
+ profiles: "Source /etc/xprofile,\n/usr/local/etc/xprofile, ~/.xprofile" {class: action}
+ xinit: "Source executable\n/etc/X11/xinit/xinitrc.d/*" {class: action}
+ xd: "Source eligible scripts in\n/etc/X11/Xsession.d" {class: action}
+ resources: "Merge system and user Xresources" {class: action}
+ userrc: "Source ~/.xsessionrc, ~/.xsession\nif present" {class: action}
+ exec: "Exec selected command" {class: action}
+ end: "Session exits" {class: terminal}
+ start -> profiles -> xinit -> xd -> resources -> userrc -> exec -> end
+
+}
+gdm: "GDM — upstream Xsession" {
+ direction: down
+ start: "Called by gdm-x-session" {class: entry}
+ profile: "Source /etc/profile (or /usr/etc/profile),\nthen ~/.profile" {class: action}
+ xprofile: "Source /etc/xprofile (or /usr/etc/xprofile),\nthen ~/.xprofile" {class: action}
+ resources: "Merge Xresources and configure\nXKB or Xmodmap" {class: action}
+ hooks: "Source executable xinitrc.d scripts\n/usr/etc then /etc (override by name)" {class: action}
+ cmd: "Resolve default/Xclients if requested;\noptionally wrap with ssh-agent" {class: action}
+ exec: "Exec selected command\n(failsafe xterm if needed)" {class: action}
+ end: "Session exits" {class: terminal}
+ start -> profile -> xprofile -> resources -> hooks -> cmd -> exec -> end
+
+}
+debian: "Debian — /etc/X11/Xsession" {
+ direction: down
+ start: "Called by configured wrapper" {class: entry}
+ opts: "Read Xsession.options;\nrun eligible Xsession.d scripts" {class: action}
+ resources: "Merge user Xresources if permitted" {class: action}
+ user: "Source ~/.xsessionrc if present" {class: action}
+ cmd: "Select startup command;\nuser .xsession / .Xsession if permitted,\notherwise configured fallback" {class: action}
+ exec: "Exec selected command\n(possible agent wrappers)" {class: action}
+ end: "Session exits" {class: terminal}
+ start -> opts -> resources -> user -> cmd -> exec -> end
+
+}
