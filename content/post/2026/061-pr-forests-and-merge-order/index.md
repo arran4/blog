@@ -1,6 +1,6 @@
 ---
 title: "PR Forests: Issue Ownership, Dependency Branches and Action Tables"
-date: 2026-11-26T12:45:00+11:00
+date: 2026-12-07T12:30:00+11:00
 draft: false
 guidance: ["agent-management"]
 tags: ["agents", "git", "github", "pull-requests", "workflow", "architecture", "testing"]
@@ -55,57 +55,52 @@ Branch from the provider when a consumer needs its unmerged changes to build or 
 
 Where appropriate, use component-specific build registration files to reduce contention on central build files. Do not introduce an extension mechanism solely to avoid a trivial conflict. The objective is coherent architecture and reduced overlap, not zero shared files at any cost.
 
-## Action tables: one conditional plan for the whole campaign
+## Action tables: the next executable actions
 
-The graph describes dependencies; an **action table** makes the whole campaign executable by the human and the coordinating LLM. It is an extension of my earlier merge table, not a replacement for its dependency and failure-routing rules. Merging is only one kind of action. A release, a new question, a coding-agent run, a CI run, a manual test or a dogfood review may be the next thing I actually need to do.
+The graph describes dependencies; an **action table** tells me what to do next. It is a compact, ordered queue of actions that I can perform or invoke now, not a display of the whole dependency graph or a campaign status report. Merging is only one kind of action. A question, coding-agent run, CI run, release, manual test or dogfood review may be the next useful step.
 
-I ask the management LLM to inspect the actual open PRs, their current base branches, head commits, review readiness, conflicts and CI evidence rather than relying on an old plan or an agent's completion report. Then it should present one ordered action table for the remaining campaign, including activities that do not have a PR yet. Do not make me reconstruct the schedule from a merge table followed by unrelated lists of questions, commands, reviews and release tasks.
+The coordinating LLM should inspect live issues, PRs, actual bases, head commits, review readiness, conflicts, CI results, repository permissions and release dependencies before constructing the queue. Keep the complete dependency plan and evidence available to management, but expose only the information needed to execute the current actions. Do not make me navigate a list of blocked work to find an independent branch that is ready now.
 
 ### What goes into the table
 
-Each row represents an actionable step or an explicit decision gate. Give it a stable identifier so that success and failure can point to another row even as the table is refreshed.
+Use four columns by default, in this order:
 
 | Field | Meaning |
 | --- | --- |
-| Done / state | A completion checkbox or explicit state: ready, in progress, waiting, blocked, done or deferred. |
-| Action / owner | The actual activity and who must perform it: human, Chat LLM, Agy (Google Antigravity), Codex, another coding agent, or GitHub/CI. |
-| Subject / evidence | Direct links to the issue, PR, run, release or relevant conversation; exact branch, commit, command or expected output where needed. |
-| Current base → target | For a merge, the observed base and intended destination. For a test or run, identify the actual checkout or deployed version instead. |
-| Prerequisites | Earlier action IDs, including semantic dependencies that the Git branch graph cannot express. |
-| Review / acceptance | What needs to be checked or demonstrated to consider the row complete. |
-| If blocked or failed, go to | An explicit independent action, a corrective action, or stop and reassess. |
+| ID / Action | A stable action identifier and an imperative action, such as Review & merge, Run agent, Ask, Test, Review release or Release. The action is something I can perform or invoke; an extra owner column is unnecessary. |
+| Where | The repository or other destination, with a direct link to the PR, issue, run, release, prompt or conversation as applicable. |
+| If blocked, go to | The next independent executable action by ID, or an instruction to refresh the table and reassess. |
+| Review / what to do | The purpose, review focus, useful evidence and specific command or instructions where needed. Keep this last and give it the most space. |
 
-Keep PR readiness, conflicts, CI results and dependency availability separate. A completed child PR can be ready for review while its provider remains incomplete; a green CI run is not proof of approval or correctness. Use compact cells and omit irrelevant optional detail, not meaningful gates. A real table should link every available PR, issue, workflow run and release rather than just giving numbers. Use a dash for inapplicable cells and say when evidence is not yet available.
+Ready actions are the default, not a separate status column. Omit completed actions from the next refreshed queue; a short struck-through entry is acceptable during an immediate update if it helps maintain continuity. Do not repeat completed work as permanent rows.
 
-### Example: from implementation through dogfood and release
+Order the executable actions to minimize conflicts and repeated review. Prefer actions that unlock useful dependent work. Put independent ready roots ahead of blocked descendants, even if they belong to a different repository or tree. Include a sequence of immediately executable reviews and merges when its earlier successful steps are sufficient to make the following ones eligible. Recheck eligibility before executing each step. If new information, CI, a prerequisite release or another decision is required, stop that branch of the queue and refresh it when the condition changes.
 
-The following example uses the illustrative PR forest above. The numbers are not live GitHub references. All rows are initially incomplete, and the example assumes the required PR review, checks and approvals will be obtained before any merge.
+Record the full dependency graph, actual bases, merge targets, PR readiness, CI state and release requirements in the underlying management plan. A separate base, owner, state or prerequisite column is usually unnecessary in the human-facing queue. Include a dependency or exact ref in the review instructions only when it materially changes what I need to do. Link relevant CI evidence instead of repeating an entire job matrix. A green run does not replace review or approval; missing or failed checks must not be concealed. A ready-for-review child is not necessarily eligible to merge.
 
-| ID / done | Action / owner | Subject | Current base → target or test ref | Requires | Acceptance / what to do | If blocked or failed, go to |
-| --- | --- | --- | --- | --- | --- | --- |
-| A01 ☐ | Merge / human | #100 | main → main | — | Review and merge independent backup tooling | A02 |
-| A02 ☐ | Merge / human | #101 | main → main | — | Review and merge build changes | Stop and reassess |
-| A03 ☐ | Merge / human | #102 | #101 → main | A02 | Retarget, review and merge platform | Stop and reassess |
-| A04 ☐ | Merge / human | #103 | #102 → main | A03 | Retarget, review and merge runtime | A05 |
-| A05 ☐ | Merge / human | #104 | #102 → main | A03 | Retarget, review and merge migration | A06 if A04 is done |
-| A06 ☐ | Ask question / human + Chat LLM | Module A behaviour | — | A04 | Resolve the open behaviour decision; update issue and prompt | A08 |
-| A07 ☐ | Coding-agent run / Agy or Codex | #105 | #105 head | A06 | Continue existing work from the accepted decision; return PR and test evidence | A08 |
-| A08 ☐ | Merge / human | #106 | #103 → main | A04 | Retarget, review and merge module B | A07 if runnable; otherwise reassess |
-| A09 ☐ | CI / GitHub | #105 checks | Exact #105 head | A07 | Inspect required build and test run | A07 for a code failure; reassess if CI unavailable |
-| A10 ☐ | Manual PR test / human | #105 | Exact #105 head | A09 | If needed, build and exercise the proposed change before merging | A07 |
-| A11 ☐ | Merge / human | #105 | #103 → main | A09, A10 if required | Confirm current base, diff and approval, then merge | Stop and reassess |
-| A12 ☐ | Manual main test / human | Integrated runtime and modules | Current main commit | A04, A05, A08, A11 | Build, run and exercise actual merged behaviour | A16 |
-| A13 ☐ | Dogfood review / human + Chat LLM | Usable intermediate milestone | Current main commit | A12 | Use the application in normal work; review findings and decide whether to continue | A16 |
-| A14 ☐ | Merge / human | #107 | #103 → main | A05, A08, A11, A13 | Verify integration ancestry and remaining diff | A16 |
-| A15 ☐ | Merge / human | #108 | #107 → main | A14 | Review deployment changes | A16 |
-| A16 ☐ | Review findings / Chat LLM + human | Test or dogfood feedback | Affected ref | On failure of A12–A15 | Clarify requirements or create/update issues; choose a corrective action | Stop if decision needed |
-| A17 ☐ | Final verification run / GitHub or human | Integrated build/test/deploy | Current main commit | A15; resolve any A16 findings | Verify actual merged checkout and deployment where applicable | A16 |
-| A18 ☐ | Release / human or authorised automation | Agreed version/tag | Verified main commit | A17 | Approve version, create tag/release and inspect publication run | Reassess release failure |
-| A19 ☐ | Release verification / human + Chat LLM | Published release | Actual release tag | A18 | Confirm assets, installation and relevant smoke tests | A16; assess release recovery |
+For longer campaigns, put a brief current-position summary, significant blockers and the conditions that unlock the next wave outside the table. A separate pending-work summary is useful when it prevents important tasks from being forgotten. Keep it concise; do not duplicate the entire forest. The complete management plan is not itself the action table.
 
-Success advances to the next eligible row, skipping conditional corrective rows that have not been triggered. A failure route is not permission to bypass dependencies: for example, A05 can proceed after A04 fails, but A06 and A08 still require A04. If a failure route reaches a blocked row, choose another explicitly independent action or stop and reassess. Return to skipped requirements before merging their descendants or declaring the campaign complete. A corrective action can add new rows; rerun the affected checks on the new head before proceeding.
+### Example: the ready portion of a forest
 
-The integration PR must wait for #104, #105 and #106 as well as its current base #103. GitHub's single base does not express every semantic dependency. A sibling with disjoint files may still depend on an agreed interface or data format.
+The following example uses the illustrative PR forest above. The numbers are not live GitHub references. Assume #100 and #101 are independently ready, while #102 still needs its provider to land and its CI to be checked.
+
+| ID / Action | Where | If blocked, go to | Review / what to do |
+| --- | --- | --- | --- |
+| A01 Review & merge | #101 | A02 | Review independent build tooling and its checks; merge into main. |
+| A02 Review & merge | #100 | A03 if eligible; otherwise refresh | Review independent backup tooling; merge into main. |
+
+After A01 succeeds, refresh the actual base and remaining diff of #102. If #102 is ready, the next queue might be:
+
+| ID / Action | Where | If blocked, go to | Review / what to do |
+| --- | --- | --- | --- |
+| A02 Review & merge | #100 | A03 | Review independent backup tooling; merge into main. |
+| A03 Review & merge | #102 | Refresh | Confirm retargeting to main and current CI, review the shared platform and merge. |
+
+A04 (runtime #103), A05 (migration #104), and their descendants remain in the management plan until eligible. The integration PR #107 must eventually account for #104–#106 as well as its current base #103. GitHub's single base does not express every semantic dependency. A sibling with disjoint files may still depend on an agreed interface or data format.
+
+If a review fails, jump to the named independent action. Do not treat the jump as permission to bypass dependencies or change the merge destination. If the named action is no longer eligible, refresh rather than guessing. Keep stable IDs for unfinished actions across refreshes; do not renumber existing actions just because completed rows disappear. Add new corrective actions with new IDs when needed.
+
+An action table is not limited to PRs. As the campaign progresses, add review, agent invocation, manual main testing, dogfood, release and post-release verification rows when they become actionable. A useful intermediate release does not need to wait for unrelated trees. If an action is blocked on a new decision or an unavailable test, preserve it in the management plan and show a concise blocker or a concrete action to resolve it.
 
 ### Manual testing and dogfood reviews are different actions
 
@@ -119,13 +114,13 @@ The table should also contain ordinary code review and any required build, deplo
 
 ### Questions, runs and releases
 
-A question row identifies the decision needed, its owner and the work that depends on the answer. Independent work can continue while the answer is pending. New questions discovered during review belong in the same table; an accepted answer must be reconciled with the relevant issue and implementation prompt.
+A question row identifies the decision I need to make or invoke and the work that depends on the answer. Independent work can continue while the answer is pending. New questions discovered during review belong in the next executable queue when they need my attention; an accepted answer must be reconciled with the relevant issue and implementation prompt.
 
 An agent row identifies the task, chosen agent (Agy, Codex or another coding agent), existing PR/branch or issue, the prompt or continuation instructions, and the required return evidence. Use distinct rows for dispatching work and reviewing its result when that handoff matters. A run row identifies the actual workflow or command, ref, run link if available and expected result. Include both agent and CI runs, distinguish pending, failed, unavailable and passed, and never report an unobserved result as completed. If quota or another external dependency blocks one run, show the resumption condition and continue independent work where appropriate.
 
 Release rows are real actions, not implied consequences of merging. Include the release decision, required verification, target commit and tag, publication and post-release checks where applicable. A release can occur at a useful intermediate milestone if its prerequisites are satisfied. Keep approval boundaries explicit: an action table is a plan, not permission to execute every mutation it lists.
 
-Regenerate the table from live state after a merge, retarget, new finding, agent result or release. Preserve action IDs where practical, mark completed rows and keep skipped or blocked work visible. Use the same table in the next management response so I can see what I should do next, what the assistant can do, and where to resume.
+Refresh the queue from live state after a merge, retarget, new finding, agent result or release. Preserve action IDs, remove completed rows and track skipped or blocked work in the management plan. Show the next executable actions in the next management response so I can continue without reconstructing the schedule.
 
 ## Integrating the forest
 
@@ -137,7 +132,7 @@ The order matters because review is work. If I review a platform PR and merge it
 
 The normal merge order is therefore a **to-main order**, not a list of instructions to merge each PR into its current base. A stacked base is useful during development and review, but is not permission to merge into that branch. The prerequisite must reach `main` first. The next PR must then target `main` and show its own remaining contribution.
 
-For example, in the action table above, merge #101 into `main`, then #102 into `main`, then #103 into `main`. Do not merge #102 into #101 or #103 into #102. This is what allows each review to remain focused on the change it owns.
+For example, in the illustrative forest above, merge #101 into `main`, then #102 into `main`, then #103 into `main`. Do not merge #102 into #101 or #103 into #102. This is what allows each review to remain focused on the change it owns.
 
 GitHub automatically retargets open PRs in the same repository that depend on a merged PR's head branch when that head branch is deleted: their new base is the base of the merged PR. See [GitHub's documented merge and branch deletion behaviour](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-a-pull-request). The normal sequence is:
 
@@ -179,7 +174,7 @@ A successful branch-local test is evidence about that branch, not proof that the
 
 Sometimes a forest replaces an old repository or service. Copying its source into a replacement does not make the original disposable.
 
-Add explicit retirement milestones to the action table:
+Track explicit retirement milestones in the management plan and add the corresponding actions to the queue as they become eligible:
 
 | Milestone | Permitted action after verification |
 | --- | --- |
@@ -198,9 +193,9 @@ When asked to plan or review a PR forest:
 2. Reconcile the goal prompt and issue acceptance criteria. Identify the accountable closing PR for each issue, allowing several issues per PR.
 3. Propose cohesive branches with disjoint ownership where practical. Record provider branches and additional dependencies.
 4. Reuse existing work rather than creating competing PRs. Confirm exact head commits and distinguish agent-reported tests from independently observed evidence.
-5. Present one dependency-aware action table with stable row IDs, completion state, owner, actual PR and run links, current bases, intended targets, prerequisites, acceptance criteria and explicit failure routing. Integrate questions, coding-agent handoffs, runs, reviews, manual main tests, occasional manual PR tests, dogfood reviews, releases and retirement decisions as applicable.
+5. Present one compact, dependency-aware queue of executable next actions using ID / Action, Where, If blocked, go to, and Review / what to do. Link relevant PRs and evidence. Keep the complete dependency plan, state and prerequisites behind the queue; surface only material review instructions and separate concise blockers. Include questions, coding-agent handoffs, tests, reviews, releases and retirement decisions when actionable.
 6. Default to a to-main merge order that avoids reviewing the same changes repeatedly. Identify current bases separately from final merge targets. After merging a provider into main, delete its merged branch when safe and verify dependent PRs were retargeted. Explicitly identify and justify any deliberate feature or release integration branch exception. Stop if the actual destination is wrong.
-7. Refresh the same table from live evidence after actions complete or fail. Keep skipped or blocked requirements visible. Include useful intermediate manual main and dogfood milestones, final integrated verification, and explicit release and retirement gates where applicable.
+7. Refresh the queue from live evidence after actions complete or fail. Preserve action IDs; remove completed rows and keep skipped or blocked requirements in the management plan, with a short separate summary when useful. Put eligible independent actions before waiting descendants. Preserve useful intermediate manual main and dogfood milestones, final integrated verification, and explicit release and retirement gates.
 8. Do not interpret a merge recommendation or successful test report as permission to merge, publish, archive or delete.
 
 The aim is to maintain momentum without making the human reviewer reconstruct the dependency graph every time a PR is blocked. The unit of review should be a coherent change, and the unit of completion should be a verified requirement.
