@@ -14,7 +14,7 @@ configuration files used by each shell, graphical launcher and distribution.
 
 ## The overall session startup map
 
-[![Console, SSH, graphical login and existing process startup paths](session-overview.png)](session-overview.svg)
+[![Console, SSH, graphical login and existing process startup paths](session-overview.svg)](session-overview.png)
 
 [Editable D2 source](session-overview.d2)
 
@@ -43,9 +43,9 @@ ordinary shell path.
 The diagram below compares modern startup and shutdown behaviour across shell families. It is deliberately drawn with labelled decisions rather than
 coloured paths, and repeats decisions where doing so avoids ambiguous routing.
 
-[![Shell startup and shutdown decisions for modern command interpreters](startup.png)](startup.svg)
+[![Shell startup and shutdown decisions for modern command interpreters](startup.svg)](startup.png)
 
-[Open the full SVG](startup.svg) · [Editable D2 source](startup.d2)
+[Open the full PNG](startup.png) · [Open the SVG](startup.svg) · [Editable D2 source](startup.d2)
 
 Circles are shell entry points, diamonds are decisions, rectangles are actions
 and double circles are final exit states. File actions mean to source the file
@@ -139,7 +139,7 @@ exec. The running shell is an action, not the final terminator.
 This independent diagram compares login and interactive invocation flags. It is not
 a prefix that must be followed inside every startup-file path.
 
-[![How shells determine login and interactive status](shell-type.png)](shell-type.svg)
+[![How shells determine login and interactive status](shell-type.svg)](shell-type.png)
 
 [Editable invocation D2 source](shell-type.d2)
 
@@ -201,7 +201,7 @@ from other implementations.
 
 ## Graphical login: X11 and Wayland
 
-[![X11 startx, X11 display-manager login and Wayland session startup](graphical.png)](graphical.svg)
+[![X11 startx, X11 display-manager login and Wayland session startup](graphical.svg)](graphical.png)
 
 [Editable D2 source](graphical.d2)
 
@@ -255,7 +255,7 @@ protocol from the selected user session.
 
 ### Display managers compared
 
-[![SDDM, LightDM and GDM session wrapper responsibilities](display-managers.png)](display-managers.svg)
+[![SDDM, LightDM and GDM session wrapper responsibilities](display-managers.svg)](display-managers.png)
 
 [Editable D2 source](display-managers.d2)
 
@@ -353,7 +353,7 @@ The main diagram describes selected modern versions. Here we compare release-spe
 
 ### Comparing version ranges
 
-[![Bash, Zsh and ash historical reference checkpoints](shell-history.png)](shell-history.svg)
+[![Bash, Zsh and ash historical reference checkpoints](shell-history.svg)](shell-history.png)
 
 [Editable D2 source](shell-history.d2)
 
@@ -368,7 +368,7 @@ establish that behaviour. See [Bash 4.3 archived manual](https://git.baserock.or
 
 ### Fish ordering changes
 
-[![Fish version ranges and configuration ordering](fish-history.png)](fish-history.svg)
+[![Fish version ranges and configuration ordering](fish-history.svg)](fish-history.png)
 
 [Editable D2 source](fish-history.d2)
 
@@ -398,7 +398,7 @@ and provide initial user dotfiles. These are three distinct mechanisms.
 
 ### Bash distribution comparison
 
-[![Upstream Bash versus Gentoo, Debian, Fedora and Arch](bash-distributions.png)](bash-distributions.svg)
+[![Upstream Bash versus Gentoo, Debian, Fedora and Arch](bash-distributions.svg)](bash-distributions.png)
 
 [Editable D2 source](bash-distributions.d2)
 
@@ -435,7 +435,7 @@ Exact release-specific Fedora Bash source, Zsh script contents and comparative F
 
 ### Zsh distribution paths
 
-[![Zsh global path comparison](zsh-distributions.png)](zsh-distributions.svg)
+[![Zsh global path comparison](zsh-distributions.svg)](zsh-distributions.png)
 
 [Editable D2 source](zsh-distributions.d2)
 
@@ -454,7 +454,7 @@ source inspected on 7 December 2026, normal non-Prefix installation.
 Installed configuration can differ because of configuration protection,
 package version, Prefix and local modifications.
 
-[![Gentoo Bash startup with system imports expanded](gentoo-bash.png)](gentoo-bash.svg)
+[![Gentoo Bash startup with system imports expanded](gentoo-bash.svg)](gentoo-bash.png)
 
 [Editable Gentoo Bash D2 source](gentoo-bash.d2)
 
