@@ -32,7 +32,8 @@ const images=all("img",prose).map(el=>{
   const linkedImage=/^(svg|png|jpe?g|gif|webp|avif|bmp)$/.test(suffix(link))?link:"";
   const svg=suffix(linkedImage)==="svg"?linkedImage:suffix(inline)==="svg"?inline:sourceFor(inline,"svg");
   const d2=sourceFor(svg||inline,"d2")||sourceFor(inline,"d2");
-  return {el,inline,svg,d2,original:linkedImage||inline,display:svg||linkedImage||inline,anchor,linkedImage};
+  const preview=suffix(inline)==="png"?inline:suffix(linkedImage)==="png"?linkedImage:sourceFor(svg||inline,"png");
+  return {el,inline,svg,d2,preview,original:linkedImage||inline,display:svg||linkedImage||inline,anchor,linkedImage};
 });
 let index=-1,scale=1,x=0,y=0,rotation=0,fitMode=true,trigger=null,loadID=0;
 const pointers=new Map();
@@ -48,7 +49,7 @@ function show(i){
   index=(i+images.length)%images.length;const item=images[index],id=++loadID;
   image.alt=item.el.alt||"";image.onload=()=>{if(id!==loadID)return;reset(true)};
   image.onerror=()=>{if(id!==loadID)return;if(image.src!==item.inline){image.src=item.inline;showLink("[data-download]",item.inline);return}q("[data-media-status]",dialog).textContent="Unable to load image. Open the original link."};
-  image.src=item.display;showLink("[data-download]",item.display);showLink("[data-preview-download]",canonical(item.display)!==canonical(item.inline)?item.inline:"");showLink("[data-original]",item.original);
+  image.src=item.display;showLink("[data-download]",item.display);showLink("[data-preview-download]",item.preview&&canonical(item.display)!==canonical(item.preview)?item.preview:"");showLink("[data-original]",item.original);
   showLink("[data-svg]",item.svg);showLink("[data-d2]",item.d2);
   q("[data-action=prev]",dialog).disabled=images.length<2;q("[data-action=next]",dialog).disabled=images.length<2;
   q("#viewer-title").textContent=item.el.alt||decodeURIComponent(new URL(item.inline).pathname.split("/").pop());reset(true);setBackground();
