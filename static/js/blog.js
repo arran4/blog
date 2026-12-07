@@ -37,30 +37,73 @@ const resourceLinks=all("a[data-resource]",q("#article-resources").content).map(
 const sourceFor=(url,ext)=>resourceLinks.find(r=>suffix(r)===ext&&stem(r)===stem(canonical(url)));
 const images=all("img",prose).map(el=>{
   const inline=el.currentSrc||el.src,anchor=el.closest("a[href]"),link=anchor?canonical(anchor.href):"";
+  const originalSrc=el.dataset.originalSrc?canonical(el.dataset.originalSrc):inline;
   const linkedImage=/^(svg|png|jpe?g|gif|webp|avif|bmp)$/.test(suffix(link))?link:"";
-  const svg=suffix(linkedImage)==="svg"?linkedImage:suffix(inline)==="svg"?inline:sourceFor(inline,"svg");
-  const d2=sourceFor(svg||inline,"d2")||sourceFor(inline,"d2");
-  const preview=suffix(inline)==="png"?inline:suffix(linkedImage)==="png"?linkedImage:sourceFor(svg||inline,"png");
-  return {el,inline,svg,d2,preview,original:linkedImage||inline,display:svg||linkedImage||inline,anchor,linkedImage};
+  const svg=el.dataset.svgSrc?canonical(el.dataset.svgSrc):suffix(linkedImage)==="svg"?linkedImage:suffix(inline)==="svg"?inline:sourceFor(inline,"svg");
+  const d2=el.dataset.d2Src?canonical(el.dataset.d2Src):sourceFor(svg||inline,"d2")||sourceFor(inline,"d2");
+  const preview=el.dataset.rasterSrc?canonical(el.dataset.rasterSrc):suffix(originalSrc)==="png"?originalSrc:suffix(linkedImage)==="png"?linkedImage:sourceFor(svg||inline,"png");
+  return {el,inline,svg,d2,preview,original:linkedImage||originalSrc,display:svg||linkedImage||inline,anchor,linkedImage};
 });
 let index=-1,scale=1,x=0,y=0,rotation=0,fitMode=true,trigger=null,loadID=0;
 const pointers=new Map();
 let gesture=null;
+let format="svg";
+const formatGroup=q("[data-image-formats]",dialog),formatButtons=all("[data-format]",dialog);
 const backgrounds=["dark","light","checkerboard"];let bg=load("a4-blog-image-background","dark");if(!backgrounds.includes(bg))bg="dark";
-function status(){const item=images[index];if(!item)return;q("[data-media-status]",dialog).textContent=(index+1)+" / "+images.length+" · "+Math.round(scale*100)+"% · "+(image.naturalWidth||"–")+" × "+(image.naturalHeight||"–")+" · "+bg+" · "+(item.el.alt||"")}
+function status(){const item=images[index];if(!item)return;q("[data-media-status]",dialog).textContent=(index+1)+" / "+images.length+" · "+Math.round(scale*100)+"% · "+(image.naturalWidth||"–")+" × "+(image.naturalHeight||"–")+" · "+(suffix(image.src).toUpperCase()||"Image")+" · "+bg+" · "+(item.el.alt||"")}
 function transform(){image.style.transform="translate("+x+"px,"+y+"px) rotate("+rotation+"deg) scale("+scale+")";status()}
 function reset(fit=true){fitMode=fit;x=y=0;rotation=0;scale=fit?Math.min(1,stage.clientWidth/(image.naturalWidth||1),stage.clientHeight/(image.naturalHeight||1)):1;transform()}
 function zoom(factor,px=0,py=0){const next=Math.min(32,Math.max(.01,scale*factor));const ratio=next/scale;x=px-(px-x)*ratio;y=py-(py-y)*ratio;scale=next;fitMode=false;transform()}
 function setBackground(){stage.dataset.background=bg;save("a4-blog-image-background",bg);status()}
 function showLink(sel,url){const a=q(sel,dialog);a.hidden=!url;if(url)a.href=url;else a.removeAttribute("href")}
+function updateFormatControls(item,url){
+  format=suffix(url)==="png"?"png":"svg";
+  formatGroup.hidden=!(item.svg&&item.preview);
+  formatButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.format===format)));
+  showLink("[data-download]",url);
+  // Keep the raster download available while examining the vector.
+  showLink("[data-preview-download]",item.preview&&canonical(url)!==canonical(item.preview)?item.preview:"");
+}
+function loadImage(item,url,{preserve=false,fallback=true}={}){
+  const id=++loadID;
+  const oldWidth=image.naturalWidth||1,oldScale=scale,oldFit=fitMode;
+  image.alt=item.el.alt||"";
+  updateFormatControls(item,url);
+  image.onload=()=>{
+    if(id!==loadID)return;
+    if(preserve&&!oldFit){
+      // Maintain approximately the same displayed width and viewport position.
+      scale=Math.min(32,Math.max(.01,oldScale*oldWidth/(image.naturalWidth||1)));
+      transform();
+    }else if(preserve){
+      const sideways=rotation%180!==0;
+      scale=Math.min(1,stage.clientWidth/((sideways?image.naturalHeight:image.naturalWidth)||1),stage.clientHeight/((sideways?image.naturalWidth:image.naturalHeight)||1));
+      transform();
+    }else reset(true);
+  };
+  image.onerror=()=>{
+    if(id!==loadID)return;
+    const alternate=url===item.svg?item.preview:item.svg;
+    if(fallback&&alternate&&canonical(alternate)!==canonical(url)){
+      loadImage(item,alternate,{preserve,fallback:false});return;
+    }
+    q("[data-media-status]",dialog).textContent="Unable to load image. Open the original link.";
+  };
+  image.src=url;
+}
+function selectFormat(value){
+  const item=images[index];if(!item||!item.svg||!item.preview)return;
+  const url=value==="png"?item.preview:item.svg;
+  if(canonical(image.src)!==canonical(url))loadImage(item,url,{preserve:true});
+}
+formatButtons.forEach(button=>button.addEventListener("click",()=>selectFormat(button.dataset.format)));
 function show(i){
-  index=(i+images.length)%images.length;const item=images[index],id=++loadID;
-  image.alt=item.el.alt||"";image.onload=()=>{if(id!==loadID)return;reset(true)};
-  image.onerror=()=>{if(id!==loadID)return;if(image.src!==item.inline){image.src=item.inline;showLink("[data-download]",item.inline);return}q("[data-media-status]",dialog).textContent="Unable to load image. Open the original link."};
-  image.src=item.display;showLink("[data-download]",item.display);showLink("[data-preview-download]",item.preview&&canonical(item.display)!==canonical(item.preview)?item.preview:"");showLink("[data-original]",item.original);
+  index=(i+images.length)%images.length;const item=images[index];
+  showLink("[data-original]",item.original);
   showLink("[data-svg]",item.svg);showLink("[data-d2]",item.d2);
   q("[data-action=prev]",dialog).disabled=images.length<2;q("[data-action=next]",dialog).disabled=images.length<2;
-  q("#viewer-title").textContent=item.el.alt||decodeURIComponent(new URL(item.inline).pathname.split("/").pop());reset(true);setBackground();
+  q("#viewer-title").textContent=item.el.alt||decodeURIComponent(new URL(item.inline).pathname.split("/").pop());
+  reset(true);loadImage(item,item.display);setBackground();
 }
 function open(i,element){if(!dialog.open){trigger=element;dialog.showModal()}show(i);stage.focus()}
 images.forEach((item,i)=>{
@@ -71,14 +114,14 @@ images.forEach((item,i)=>{
 });
 async function fullscreen(el){try{if(document.fullscreenElement===el)await document.exitFullscreen();else if(el.requestFullscreen)await el.requestFullscreen()}catch{/* window-filling dialog remains available */}}
 async function close(d){if(document.fullscreenElement&&d.contains(document.fullscreenElement)){try{await document.exitFullscreen()}catch{}}d.close()}
-function act(action){switch(action){case"prev":show(index-1);break;case"next":show(index+1);break;case"in":zoom(1.25);break;case"out":zoom(.8);break;case"fit":reset(true);break;case"actual":reset(false);break;case"rotate":rotation=(rotation+90)%360;fitMode=false;transform();break;case"background":bg=backgrounds[(backgrounds.indexOf(bg)+1)%backgrounds.length];setBackground();break;case"fullscreen":fullscreen(shell);break;case"close":close(dialog);break}}
+function act(action){switch(action){case"prev":show(index-1);break;case"next":show(index+1);break;case"in":zoom(1.25);break;case"out":zoom(.8);break;case"fit":reset(true);break;case"actual":reset(false);break;case"rotate":rotation=(rotation+90)%360;fitMode=false;transform();break;case"format":selectFormat(format==="svg"?"png":"svg");break;case"background":bg=backgrounds[(backgrounds.indexOf(bg)+1)%backgrounds.length];setBackground();break;case"fullscreen":fullscreen(shell);break;case"close":close(dialog);break}}
 all("[data-action]",dialog).forEach(b=>b.addEventListener("click",()=>act(b.dataset.action)));
 stage.addEventListener("wheel",e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)},{passive:false});
 function measure(){const p=[...pointers.values()];if(!p.length)return null;if(p.length===1)return {x:p[0].x,y:p[0].y,d:0};return {x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}}
 stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture=measure()});
 stage.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const now=measure();if(gesture&&now){x+=now.x-gesture.x;y+=now.y-gesture.y;fitMode=false;if(now.d&&gesture.d){const r=stage.getBoundingClientRect();zoom(now.d/gesture.d,now.x-r.left-r.width/2,now.y-r.top-r.height/2)}else transform()}gesture=now});
 for(const ev of ["pointerup","pointercancel","lostpointercapture"])stage.addEventListener(ev,e=>{pointers.delete(e.pointerId);gesture=measure()});
-dialog.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;let a=({"+":"in","=":"in","-":"out",f:"fit","0":"actual",r:"rotate",b:"background"})[e.key.toLowerCase()];if(e.shiftKey&&e.key==="ArrowLeft")a="prev";if(e.shiftKey&&e.key==="ArrowRight")a="next";if(a){e.preventDefault();act(a);return}if(e.key.startsWith("Arrow")&&!e.shiftKey){e.preventDefault();const delta=40;if(e.key==="ArrowLeft")x+=delta;if(e.key==="ArrowRight")x-=delta;if(e.key==="ArrowUp")y+=delta;if(e.key==="ArrowDown")y-=delta;fitMode=false;transform()}});
+dialog.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;let a=({"+":"in","=":"in","-":"out",f:"fit","0":"actual",r:"rotate",b:"background",v:"format"})[e.key.toLowerCase()];if(e.shiftKey&&e.key==="ArrowLeft")a="prev";if(e.shiftKey&&e.key==="ArrowRight")a="next";if(a){e.preventDefault();act(a);return}if(e.key.startsWith("Arrow")&&!e.shiftKey){e.preventDefault();const delta=40;if(e.key==="ArrowLeft")x+=delta;if(e.key==="ArrowRight")x-=delta;if(e.key==="ArrowUp")y+=delta;if(e.key==="ArrowDown")y-=delta;fitMode=false;transform()}});
 dialog.addEventListener("cancel",e=>{e.preventDefault();close(dialog)});
 dialog.addEventListener("close",()=>{++loadID;pointers.clear();gesture=null;image.removeAttribute("src");trigger?.focus();trigger=null});
 window.addEventListener("resize",()=>{if(dialog.open&&fitMode)reset(true)});

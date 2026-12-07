@@ -1,0 +1,24 @@
+{{- $original := .Destination -}}
+{{- $src := $original -}}
+{{- $svg := "" -}}
+{{- $raster := "" -}}
+{{- $d2 := "" -}}
+{{- $url := urls.Parse $original -}}
+{{- if and (not $url.IsAbs) (not (strings.HasPrefix $original "/")) (not $url.RawQuery) (not $url.Fragment) -}}
+  {{- $name := strings.TrimPrefix "./" $url.Path -}}
+  {{- $extension := lower (path.Ext $name) -}}
+  {{- if in (slice ".png" ".svg") $extension -}}
+    {{- $stem := strings.TrimSuffix (path.Ext $name) $name -}}
+    {{- with .Page.Resources.GetMatch (printf "%s.svg" $stem) -}}
+      {{- $svg = .RelPermalink -}}
+      {{- $src = $svg -}}
+    {{- end -}}
+    {{- with .Page.Resources.GetMatch (printf "%s.png" $stem) -}}
+      {{- $raster = .RelPermalink -}}
+    {{- end -}}
+    {{- with .Page.Resources.GetMatch (printf "%s.d2" $stem) -}}
+      {{- $d2 = .RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ with $svg }} data-svg-src="{{ . }}"{{ end }}{{ with $raster }} data-raster-src="{{ . }}"{{ end }}{{ with $d2 }} data-d2-src="{{ . }}"{{ end }}{{ if ne $src $original }} data-original-src="{{ $original }}"{{ end }}>

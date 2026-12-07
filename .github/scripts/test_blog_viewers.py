@@ -33,6 +33,8 @@ window.addEventListener("load", async () => {
     assert(q("[data-prose]"),"Article body missing");
     const diagram = [...document.querySelectorAll("[data-prose] img")].find(i=>i.src.includes("session-overview"));
     assert(diagram,"Diagram missing");
+    assert(diagram.src.endsWith(".svg"),"Inline diagram is not SVG");
+    assert(diagram.dataset.rasterSrc?.endsWith(".png"),"Inline PNG alternative missing");
     (diagram.closest("a")||diagram).click();
     const d=q("#media-viewer"), stage=q(".viewer-stage"), img=q(".viewer-stage img");
     assert(d.open,"Image viewer did not open");
@@ -42,6 +44,14 @@ window.addEventListener("load", async () => {
     assert(!q("[data-d2]").hidden&&q("[data-d2]").href.endsWith(".d2"),"D2 source link missing");
     assert(q("[data-download]").hasAttribute("download"),"Download missing");
     assert(!q("[data-preview-download]").hidden,"PNG download missing");
+    assert(!q("[data-image-formats]").hidden,"Format toggle missing");
+    q("[data-format=png]").click();await pause();
+    assert(img.src.endsWith(".png"),"PNG toggle failed");
+    assert(q("[data-download]").href.endsWith(".png"),"PNG download not selected");
+    assert(q("[data-format=png]").getAttribute("aria-pressed")==="true","PNG selection missing");
+    key(stage,"v");await pause();
+    assert(img.src.endsWith(".svg"),"SVG keyboard toggle failed");
+    assert(q("[data-download]").href.endsWith(".svg"),"SVG download not selected");
     key(stage,"0");assert(q("[data-media-status]").textContent.includes("100%"),"Actual size shortcut failed");
     key(stage,"+");assert(q("[data-media-status]").textContent.includes("125%"),"Zoom shortcut failed");
     const transform=img.style.transform;key(stage,"ArrowRight");assert(transform!==img.style.transform,"Pan shortcut failed");
