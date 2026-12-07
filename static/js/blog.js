@@ -76,7 +76,7 @@ dialog.addEventListener("close",()=>{++loadID;pointers.clear();gesture=null;imag
 window.addEventListener("resize",()=>{if(dialog.open&&fitMode)reset(true)});
 let contentTrigger=null,currentCode="";
 function makeButton(label,action){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",action);return b}
-function cleanCode(el){const copy=el.cloneNode(true);all(".ln,.lnt,.lntd:first-child:has(.lnt)",copy).forEach(n=>n.remove());const lines=all(".cl",copy);if(lines.length)return lines.map(n=>n.textContent.replace(/\n$/,"")).join("\n");return (q("code",copy)||copy).textContent}
+function cleanCode(el){const copy=el.cloneNode(true);all(".ln,.lnt,.lntd:first-child:has(.lnt)",copy).forEach(n=>n.remove());const lines=all(".cl",copy);if(lines.length)return lines.map(n=>n.textContent.endsWith("\n")?n.textContent:n.textContent+"\n").join("");return (q("code",copy)||copy).textContent}
 async function copyText(text,b){try{await navigator.clipboard.writeText(text);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)}catch{b.textContent="Select text to copy"}}
 function expand(el,type,button,wrapped){contentTrigger=button;currentCode=type==="code"?cleanCode(el):"";contentStage.replaceChildren(el.cloneNode(true));contentStage.classList.toggle("wrap-lines",wrapped);q("[data-content-wrap]",content).setAttribute("aria-pressed",String(wrapped));q("[data-content-copy]",content).hidden=type!=="code";q("#content-title").textContent=type==="code"?"Code":"Table";content.showModal();contentStage.focus()}
 q("[data-content-wrap]",content).addEventListener("click",e=>{const wrapped=contentStage.classList.toggle("wrap-lines");e.currentTarget.setAttribute("aria-pressed",String(wrapped))});
