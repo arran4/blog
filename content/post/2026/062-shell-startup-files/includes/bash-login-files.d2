@@ -1,0 +1,14 @@
+# Shared Bash login-file cascade (normal --noprofile not set).
+# https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+# Caller connects the system profile to has_bp and the successful/absent paths to its next stage.
+has_bp: "~/.bash_profile\nreadable?" {class: decision}
+has_bl: "~/.bash_login\nreadable?" {class: decision}
+has_profile: "~/.profile\nreadable?" {class: decision}
+bp: "~/.bash_profile" {class: action}
+bl: "~/.bash_login" {class: action}
+profile: "~/.profile" {class: action}
+has_bp -> bp: "Yes"
+has_bp -> has_bl: "No"
+has_bl -> bl: "Yes"
+has_bl -> has_profile: "No"
+has_profile -> profile: "Yes"

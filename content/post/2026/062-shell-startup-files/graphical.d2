@@ -1,27 +1,12 @@
+# References for this diagram (see article for scope and evidence limitations):
+# startx: https://manpages.debian.org/trixie/xinit/startx.1.en.html
+# Xsession: https://manpages.debian.org/trixie/x11-common/Xsession.5.en.html
+# SDDM session wrappers: https://github.com/sddm/sddm/tree/develop/data/scripts
+# XDG autostart: https://specifications.freedesktop.org/autostart/latest/
+# systemd session targets: https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html
 style.fill: "#FFFFFF"
 grid-gap: 40
-classes: {
-  entry: {
-    shape: circle
-    width: 108
-    height: 108
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
-  }
-  decision: {
-    shape: diamond
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
-  }
-  action: {
-    shape: rectangle
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
-  }
-  terminal: {
-    shape: oval
-    width: 112
-    height: 112
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
-  }
-}
+...@includes/styles
 grid-columns: 3
 xmanual: "X11 — startx" {
  direction: down

@@ -1,26 +1,14 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Bash 2.05a: https://ftp.gnu.org/pub/old-gnu/Manuals/bash-2.05a/html_node/bashref_63.html
+# Bash release archives: https://ftp.gnu.org/pub/gnu/bash/
+# Bash current: https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+# Zsh archives: https://www.zsh.org/pub/
+# Zsh 3.0.8 manual mirror: https://carta.tech/man/zsh30all
+# Zsh current: https://zsh.sourceforge.io/Doc/Release/Files.html
+# dash 0.5.12: https://manpages.debian.org/bookworm/dash/dash.1.en.html
+# BusyBox ash 1.37: https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/
 style.fill: "#FFFFFF"
-classes: {
-  entry: {
-    shape: circle
-    width: 108
-    height: 108
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
-  }
-  decision: {
-    shape: diamond
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
-  }
-  action: {
-    shape: rectangle
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
-  }
-  terminal: {
-    shape: oval
-    width: 112
-    height: 112
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
-  }
-}
+...@includes/styles
 grid-columns: 3
 bash: "Bash — verified checkpoints" {
  direction: down

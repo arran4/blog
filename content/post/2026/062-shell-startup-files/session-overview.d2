@@ -1,26 +1,11 @@
+# References for this diagram (see article for scope and evidence limitations):
+# agetty: https://man7.org/linux/man-pages/man8/agetty.8.html
+# login: https://man7.org/linux/man-pages/man1/login.1.html
+# sshd: https://man.openbsd.org/sshd.8
+# PAM session setup: https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html
+# SDDM configuration: https://github.com/sddm/sddm/blob/develop/data/man/sddm.conf.rst.in
 style.fill: "#FFFFFF"
-classes: {
-  entry: {
-    shape: circle
-    width: 108
-    height: 108
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
-  }
-  decision: {
-    shape: diamond
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
-  }
-  action: {
-    shape: rectangle
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
-  }
-  terminal: {
-    shape: oval
-    width: 112
-    height: 112
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
-  }
-}
+...@includes/styles
 grid-columns: 4
 console: "Console / VT" {
  direction: down

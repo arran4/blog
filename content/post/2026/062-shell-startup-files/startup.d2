@@ -1,29 +1,19 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Bash startup and invocation: https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+# dash manual: https://manpages.debian.org/bookworm/dash/dash.1.en.html
+# BusyBox 1.37 source: https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/
+# Zsh startup/shutdown: https://zsh.sourceforge.io/Doc/Release/Files.html
+# Fish configuration (current): https://fishshell.com/docs/current/language.html#configuration-files
+# mksh: https://manpages.debian.org/trixie/mksh/mksh.1.en.html
+# ksh93: https://dyn.manpages.debian.org/testing/ksh/ksh93.1.en.html
+# tcsh: https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html
+# PowerShell profiles: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles?view=powershell-7.5
+# pwsh invocation: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6
 grid-columns: 4
 # All panels are independent; no cross-panel edges. See article sections Shell type, Distribution comparisons, History.
 grid-gap: 40
 style.fill: "#FFFFFF"
-classes: {
-  entry: {
-    shape: circle
-    width: 108
-    height: 108
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
-  }
-  decision: {
-    shape: diamond
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
-  }
-  action: {
-    shape: rectangle
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
-  }
-  terminal: {
-    shape: oval
-    width: 112
-    height: 112
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
-  }
-}
+...@includes/styles
 sh: "sh-family\ndash 0.5.12 · ash 1.37\nBash 5.2–5.3 as sh" {
   direction: down
   start: "sh / ash" {class: entry}
@@ -49,15 +39,11 @@ sh: "sh-family\ndash 0.5.12 · ash 1.37\nBash 5.2–5.3 as sh" {
 }
 bash: "Bash 5.2–5.3" {
   direction: down
+  ...@includes/bash-login-files
+  bp.label: "~/.bash_profile (OS: skeletons)"
   start: "bash" {class: entry}
   login: "Login shell?\nSee shell type chart" {class: decision}
   sysprofile: "/etc/profile (OS: profiles)" {class: action}
-  has_bp: "~/.bash_profile\nreadable?" {class: decision}
-  has_bl: "~/.bash_login\nreadable?" {class: decision}
-  has_profile: "~/.profile\nreadable?" {class: decision}
-  bp: "~/.bash_profile (OS: skeletons)" {class: action}
-  bl: "~/.bash_login" {class: action}
-  profile: "~/.profile" {class: action}
   logininteractive: "Interactive?\nSee shell type chart" {class: decision}
   nonlogininteractive: "Interactive?\nSee shell type chart" {class: decision}
   remote: "Remote-command startup\nexception applies?" {class: decision}
@@ -72,11 +58,6 @@ bash: "Bash 5.2–5.3" {
   start -> login
   login -> sysprofile: "Yes"
   sysprofile -> has_bp
-  has_bp -> bp: "Yes"
-  has_bp -> has_bl: "No"
-  has_bl -> bl: "Yes"
-  has_bl -> has_profile: "No"
-  has_profile -> profile: "Yes"
   has_profile -> logininteractive: "No"
   bp -> logininteractive
   bl -> logininteractive

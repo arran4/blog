@@ -1,26 +1,10 @@
+# References for this diagram (see article for scope and evidence limitations):
+# SDDM scripts: https://github.com/sddm/sddm/tree/develop/data/scripts
+# LightDM configuration: https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/
+# Debian LightDM: https://wiki.debian.org/LightDM
+# GNOME historical Wayland session notes: https://wiki.gnome.org/Initiatives/Wayland/SessionStart
 style.fill: "#FFFFFF"
-classes: {
-  entry: {
-    shape: circle
-    width: 108
-    height: 108
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
-  }
-  decision: {
-    shape: diamond
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
-  }
-  action: {
-    shape: rectangle
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
-  }
-  terminal: {
-    shape: oval
-    width: 112
-    height: 112
-    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
-  }
-}
+...@includes/styles
 grid-columns: 3
 sddm: "SDDM — upstream wrapper" {
  direction: down

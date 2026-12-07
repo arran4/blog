@@ -6,7 +6,7 @@ tags: ["linux", "unix", "shell", "bash", "zsh", "fish", "dotfiles", "x11", "wayl
 categories: ["tools"]
 author: "Arran Ubels"
 ---
-<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles -->
+<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh -->
 A login can start a command interpreter, a remote command, an X11 desktop
 or a Wayland session. Those are related but different startup paths. This
 article maps the common Linux entry points first, then expands the
@@ -534,17 +534,53 @@ scripts, so inspect unknown scripts before tracing.
 
 ## References
 
+### Diagram source index
+
+References are also recorded as comments in each editable D2 file. The links below identify the main evidence for each diagram; version ranges and package defaults have the limitations stated in their corresponding sections. A manual or installed file list is not a runtime test.
+
+| Diagram | Source references |
+| --- | --- |
+| [startup](startup.d2) | [Bash startup and invocation](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [dash manual](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [BusyBox 1.37 source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/); [Zsh startup/shutdown](https://zsh.sourceforge.io/Doc/Release/Files.html); [Fish configuration (current)](https://fishshell.com/docs/current/language.html#configuration-files); [mksh](https://manpages.debian.org/trixie/mksh/mksh.1.en.html); [ksh93](https://dyn.manpages.debian.org/testing/ksh/ksh93.1.en.html); [tcsh](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html); [PowerShell profiles](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles?view=powershell-7.5); [pwsh invocation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6) |
+| [shell type](shell-type.d2) | [Bash invocation](https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html); [dash invocation](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [ash source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/); [Zsh invocation](https://zsh.sourceforge.io/Doc/Release/Invocation.html); [Fish invocation](https://fishshell.com/docs/current/cmds/fish.html); [Fish runtime status](https://fishshell.com/docs/current/cmds/status.html); [mksh invocation](https://manpages.debian.org/trixie/mksh/mksh.1.en.html); [tcsh invocation](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html); [pwsh invocation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6) |
+| [session overview](session-overview.d2) | [agetty](https://man7.org/linux/man-pages/man8/agetty.8.html); [login](https://man7.org/linux/man-pages/man1/login.1.html); [sshd](https://man.openbsd.org/sshd.8); [PAM session setup](https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html); [SDDM configuration](https://github.com/sddm/sddm/blob/develop/data/man/sddm.conf.rst.in) |
+| [graphical](graphical.d2) | [startx](https://manpages.debian.org/trixie/xinit/startx.1.en.html); [Xsession](https://manpages.debian.org/trixie/x11-common/Xsession.5.en.html); [SDDM session wrappers](https://github.com/sddm/sddm/tree/develop/data/scripts); [XDG autostart](https://specifications.freedesktop.org/autostart/latest/); [systemd session targets](https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html) |
+| [display managers](display-managers.d2) | [SDDM scripts](https://github.com/sddm/sddm/tree/develop/data/scripts); [LightDM configuration](https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/); [Debian LightDM](https://wiki.debian.org/LightDM); [GNOME historical Wayland session notes](https://wiki.gnome.org/Initiatives/Wayland/SessionStart) |
+| [fish history](fish-history.d2) | [Fish 2.0](https://fishshell.com/docs/2.0/index.html); [Fish 2.1](https://fishshell.com/docs/2.1/index.html); [Fish 2.3](https://fishshell.com/docs/2.3/index.html); [Fish 2.7](https://fishshell.com/docs/2.7/index.html); [Fish 3.0](https://fishshell.com/docs/3.0/index.html); [Fish 3.1](https://fishshell.com/docs/3.1/index.html); [Fish release notes](https://fishshell.com/docs/4.0/relnotes.html); [Fish 4.9.3 reference](https://fishshell.com/docs/current/language.html) |
+| [shell history](shell-history.d2) | [Bash 2.05a](https://ftp.gnu.org/pub/old-gnu/Manuals/bash-2.05a/html_node/bashref_63.html); [Bash release archives](https://ftp.gnu.org/pub/gnu/bash/); [Bash current](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [Zsh archives](https://www.zsh.org/pub/); [Zsh 3.0.8 manual mirror](https://carta.tech/man/zsh30all); [Zsh current](https://zsh.sourceforge.io/Doc/Release/Files.html); [dash 0.5.12](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [BusyBox ash 1.37](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/) |
+| [bash distributions](bash-distributions.d2) | [Upstream Bash](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [Gentoo ebuild](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/bash-5.3_p20-r1.ebuild); [Gentoo profile](https://github.com/gentoo/baselayout/blob/master/etc/profile); [Gentoo bashrc](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bashrc-r2); [Debian build patch](https://sources.debian.org/patches/bash/5.3-4/deb-bash-config.diff/); [Debian shell environment](https://www.debian.org/doc/manuals/debian-handbook/sect.shell-environment.html); [Fedora configuration example (not release-specific proof)](https://fedoramagazine.org/customizing-bash/); [Arch package file list](https://archlinux.org/packages/core/x86_64/bash/files/); [Arch Bash configuration](https://wiki.archlinux.org/title/Bash) |
+| [gentoo bash](gentoo-bash.d2) | [Gentoo Bash ebuild](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/bash-5.3_p20-r1.ebuild); [Gentoo baselayout profile](https://github.com/gentoo/baselayout/blob/master/etc/profile); [Gentoo bashrc](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bashrc-r2); [Gentoo logout](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bash_logout) |
+| [zsh distributions](zsh-distributions.d2) | [Upstream build options](https://github.com/zsh-users/zsh/blob/master/configure.ac); [Debian Zsh](https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html); [Fedora 44 package file list](https://packages.fedoraproject.org/pkgs/zsh/zsh/fedora-44.html) |
+
+
+
 - [Fish current: Configuration files](https://fishshell.com/docs/current/language.html#configuration-files)
-- [Fish 4.0: Invocation](https://fishshell.com/docs/4.0/cmds/fish.html)
+- [Fish current: Invocation](https://fishshell.com/docs/current/cmds/fish.html)
 - [GNU Bash: Invoking Bash](https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html)
 - [GNU Bash: Bash Startup Files](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html)
 - [Bash 5.1 manual, Debian source package](https://sources.debian.org/data/main/b/bash/5.1-2%2Bdeb11u1/doc/bashref.html) (older 5.1 reference for comparison)
 - [dash 0.5.12 manual](https://manpages.debian.org/bookworm/dash/dash.1.en.html)
 - [Zsh: Startup/Shutdown Files](https://zsh.sourceforge.io/Doc/Release/Files.html)
 
-To regenerate the diagram with D2 v0.10.1:
+### Regenerate the diagrams
+
+The ten top-level D2 files are rendering entry points. The two shared
+files under [includes](includes/styles.d2) are imported definitions, not
+standalone images. The shared [Bash login-file cascade](includes/bash-login-files.d2)
+is used by the generic and Gentoo charts. Shared styles and colour classes
+are imported by all ten diagrams. See [D2 imports](https://d2lang.com/tour/imports/)
+and [classes](https://d2lang.com/tour/classes/).
+
+From the article bundle, with D2 v0.10.1 and rsvg-convert installed:
 
 ```sh
-d2 --layout=elk startup.d2 startup.svg
-rsvg-convert --keep-aspect-ratio --width 6000 --height 6000 startup.svg > startup.png
+for source in *.d2; do
+  stem="${source%.d2}"
+  d2 --layout=elk "$source" "$stem.svg"
+  rsvg-convert --keep-aspect-ratio --width 10000 --height 10000 "$stem.svg" > "$stem.png"
+done
+sha256sum *.d2 includes/*.d2 *.svg *.png > render.sha256
+sha256sum -c render.sha256
 ```
+
+The checksum manifest records the imported sources and generated assets
+together for review. CI regenerates all entry points when an import changes.
