@@ -1,0 +1,88 @@
+"""Exercise the real generated site with the runner's headless Chrome."""
+import functools
+import http.server
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+from urllib.parse import quote
+
+public = pathlib.Path(sys.argv[1]).resolve()
+chrome = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
+assert chrome, "Chromium or Google Chrome is required for the browser checks"
+article = public / "post/2026/062-shell-startup-files/index.html"
+assert article.exists(), f"Missing representative diagram article: {article}"
+# The website is hosted under /blog/, even in the preview.
+with tempfile.TemporaryDirectory() as tmp:
+    root = pathlib.Path(tmp)
+    (root / "blog").symlink_to(public, target_is_directory=True)
+    target = article.with_name("viewer-test.html")
+    script = r"""
+<script>
+window.addEventListener("load", async () => {
+  const result = document.createElement("output");
+  result.id = "browser-test-result";
+  document.body.append(result);
+  const assert = (ok, message) => { if (!ok) throw Error(message); };
+  const q = (s) => document.querySelector(s);
+  const pause = () => new Promise(resolve => setTimeout(resolve, 150));
+  const key = (el, k, shiftKey=false) => el.dispatchEvent(new KeyboardEvent("keydown",{key:k,shiftKey,bubbles:true,cancelable:true}));
+  try {
+    assert(q("[data-prose]"),"Article body missing");
+    const diagram = [...document.querySelectorAll("[data-prose] img")].find(i=>i.src.includes("session-overview"));
+    assert(diagram,"Diagram missing");
+    (diagram.closest("a")||diagram).click();
+    const d=q("#media-viewer"), stage=q(".viewer-stage"), img=q(".viewer-stage img");
+    assert(d.open,"Image viewer did not open");
+    await pause();
+    assert(img.src.endsWith(".svg"),"SVG was not selected");
+    assert(!q("[data-svg]").hidden&&q("[data-svg]").href.endsWith(".svg"),"SVG source link missing");
+    assert(!q("[data-d2]").hidden&&q("[data-d2]").href.endsWith(".d2"),"D2 source link missing");
+    assert(q("[data-download]").hasAttribute("download"),"Download missing");
+    assert(!q("[data-preview-download]").hidden,"PNG download missing");
+    key(stage,"0");assert(q("[data-media-status]").textContent.includes("100%"),"Actual size shortcut failed");
+    key(stage,"+");assert(q("[data-media-status]").textContent.includes("125%"),"Zoom shortcut failed");
+    const transform=img.style.transform;key(stage,"ArrowRight");assert(transform!==img.style.transform,"Pan shortcut failed");
+    key(stage,"r");assert(img.style.transform.includes("90deg"),"Rotate shortcut failed");
+    const before=stage.dataset.background;key(stage,"b");assert(stage.dataset.background!==before,"Background shortcut failed");
+    key(stage,"f");assert(img.style.transform.includes("rotate(0deg)"),"Fit shortcut failed");
+    q("[data-action=close]").click();await pause();assert(!d.open,"Close failed");
+    const table=[...document.querySelectorAll(".enhanced-block")].find(b=>b.querySelector("table"));
+    assert(table,"Table enhancements missing");
+    [...table.querySelectorAll("button")].find(b=>b.textContent==="Expand").click();
+    const content=q("#content-viewer");assert(content.open&&q(".content-stage table"),"Expanded table failed");
+    q("[data-content-wrap]").click();assert(q(".content-stage").classList.contains("wrap-lines"),"Table wrap failed");
+    q("[data-content-close]").click();await pause();
+    const width=q("#reading-width");width.value="full";width.dispatchEvent(new Event("change"));
+    assert(q("[data-article]").dataset.width==="full","Reading width failed");
+    assert(document.documentElement.scrollWidth<=innerWidth+1,"Page overflow");
+    result.textContent="PASS";
+  } catch(error){result.textContent="FAIL: "+error.message;}
+});
+</script>
+"""
+    text = article.read_text()
+    assert "</body>" in text.lower(), "Missing body"
+    at = text.lower().rfind("</body>")
+    target.write_text(text[:at] + script + text[at:])
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=tmp))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{server.server_port}/blog/" + quote(str(target.relative_to(public)))
+        for width in (1600, 390):
+            run = subprocess.run([chrome, "--headless", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
+                                  f"--window-size={width},950", "--virtual-time-budget=12000", "--dump-dom", url],
+                                 capture_output=True, text=True, timeout=60)
+            assert run.returncode == 0 and 'id="browser-test-result">PASS</output>' in run.stdout, (
+                f"Browser check failed at {width}px: " + run.stdout[-2500:] + run.stderr[-1500:])
+            print(f"Viewer interaction checks passed at {width}px")
+    finally:
+        server.shutdown()
+        server.server_close()
+        target.unlink(missing_ok=True)

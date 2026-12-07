@@ -16,10 +16,10 @@
 <body>
   <a class="skip" href="#main-content">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="{{ "/" | relURL }}"><span class="mark" aria-hidden="true">a4</span> arran4<span class="accent">/blog</span></a>
+    <a class="brand" href="{{ .Site.Home.RelPermalink }}"><span class="mark" aria-hidden="true">a4</span> arran4<span class="accent">/blog</span></a>
     <nav aria-label="Main navigation">
       <a href="https://arran4.github.io/">← Main site</a>
-      <a href="{{ "/" | relURL }}">Blog</a>
+      <a href="{{ .Site.Home.RelPermalink }}">Blog</a>
       <a href="{{ "post/" | relURL }}">Archive</a>
       <a href="{{ "tags/" | relURL }}">Topics</a>
       <a href="{{ "guidance/" | relURL }}">Guidance</a>

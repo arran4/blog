@@ -1,1 +1,1 @@
-{{ define "content" }}<h1>Page not found</h1><p><a href="{{ "/" | relURL }}">Return to the blog</a> or <a href="{{ "post/" | relURL }}">browse the archive</a>.</p>{{ end }}
+{{ define "content" }}<h1>Page not found</h1><p><a href="{{ .Site.Home.RelPermalink }}">Return to the blog</a> or <a href="{{ "post/" | relURL }}">browse the archive</a>.</p>{{ end }}

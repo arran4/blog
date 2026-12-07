@@ -12,7 +12,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-
           fetch-depth: 0    # Fetch all history for .GitInfo and .Lastmod
 
       - name: Test discussion reconciliation
@@ -35,6 +34,11 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/blog-before" "$BASE_SHA"
           hugo --source "$RUNNER_TEMP/blog-before" --destination "$RUNNER_TEMP/blog-before-public" --minify
           python3 .github/scripts/check_site_presentation.py "$RUNNER_TEMP/blog-before-public" public
+      - name: Test technical content viewers
+        run: |
+          node --check static/js/blog.js
+          node --check static/js/theme.js
+          python3 .github/scripts/test_blog_viewers.py public
       - name: Upload review preview
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7

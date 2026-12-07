@@ -47,8 +47,8 @@ function showLink(sel,url){const a=q(sel,dialog);a.hidden=!url;if(url)a.href=url
 function show(i){
   index=(i+images.length)%images.length;const item=images[index],id=++loadID;
   image.alt=item.el.alt||"";image.onload=()=>{if(id!==loadID)return;reset(true)};
-  image.onerror=()=>{if(id!==loadID)return;if(image.src!==item.inline){image.src=item.inline;return}q("[data-media-status]",dialog).textContent="Unable to load image. Open the original link."};
-  image.src=item.display;showLink("[data-download]",item.display);showLink("[data-original]",item.original);
+  image.onerror=()=>{if(id!==loadID)return;if(image.src!==item.inline){image.src=item.inline;showLink("[data-download]",item.inline);return}q("[data-media-status]",dialog).textContent="Unable to load image. Open the original link."};
+  image.src=item.display;showLink("[data-download]",item.display);showLink("[data-preview-download]",canonical(item.display)!==canonical(item.inline)?item.inline:"");showLink("[data-original]",item.original);
   showLink("[data-svg]",item.svg);showLink("[data-d2]",item.d2);
   q("[data-action=prev]",dialog).disabled=images.length<2;q("[data-action=next]",dialog).disabled=images.length<2;
   q("#viewer-title").textContent=item.el.alt||decodeURIComponent(new URL(item.inline).pathname.split("/").pop());reset(true);setBackground();

@@ -1,7 +1,7 @@
 {{ define "content" }}
 <article class="article" data-article>
   <header class="article-header">
-    <p class="back"><a href="{{ "/" | relURL }}">← All articles</a></p>
+    <p class="back"><a href="{{ .Site.Home.RelPermalink }}">← All articles</a></p>
     <h1>{{ .Title }}</h1>
     {{ partial "post/meta.html" . }}
     <div class="reading-controls" hidden>
@@ -13,7 +13,7 @@
   </header>
   <div class="reading-layout">
     {{ $toc := .TableOfContents }}
-    {{ if and (ge .WordCount 350) (ge (len (findRE "<li>" $toc)) 3) }}
+    {{ if ge (len (findRE "<li>" $toc)) 3 }}
     <aside class="contents" aria-label="On this page" data-toc><h2>On this page</h2>{{ $toc }}</aside>
     {{ end }}
     <div class="article-body" data-prose>
