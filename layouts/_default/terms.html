@@ -1,0 +1,12 @@
+{{ define "content" }}
+<h1>{{ if eq .Data.Plural "tags" }}Topics{{ else }}{{ .Title }}{{ end }}</h1>
+{{ if eq .Data.Plural "guidance" }}<p>Currently recommended technical guidance. Older articles remain in the archive and topics.</p>{{ else }}<p>Browse articles by topic or category.</p>{{ end }}
+<nav class="taxonomy-nav" aria-label="Topic indexes"><a href="{{ "tags/" | relURL }}">Tags</a> · <a href="{{ "categories/" | relURL }}">Categories</a> · <a href="{{ "guidance/" | relURL }}">Guidance</a></nav>
+<div class="topic-controls" hidden><label for="topic-search">Filter {{ .Data.Plural }}</label><input id="topic-search" type="search" placeholder="Filter by name…" autocomplete="off"><label for="topic-order">Order</label><select id="topic-order"><option value="name">Name</option><option value="count">Article count</option></select><span id="topic-count" role="status"></span></div>
+<div class="topic-list" id="topic-list">
+{{ range .Data.Terms.Alphabetical }}<section class="topic" data-topic="{{ .Page.LinkTitle }}" data-count="{{ .Count }}">
+<h2><a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a> <span class="muted">({{ .Count }})</span></h2>
+{{ if ne $.Data.Plural "tags" }}{{ range first 5 .Pages }}{{ partial "archive-row.html" . }}{{ end }}{{ if gt .Count 5 }}<a href="{{ .Page.RelPermalink }}">All articles →</a>{{ end }}{{ end }}
+</section>{{ end }}
+</div>
+{{ end }}

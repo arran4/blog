@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          submodules: true  # Fetch Hugo themes (true OR recursive)
+
           fetch-depth: 0    # Fetch all history for .GitInfo and .Lastmod
 
       - name: Test discussion reconciliation
@@ -27,6 +27,21 @@ jobs:
       - name: Build
         run: hugo --minify
 
+      - name: Verify presentation and preserved URLs
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/blog-before" "$BASE_SHA"
+          hugo --source "$RUNNER_TEMP/blog-before" --destination "$RUNNER_TEMP/blog-before-public" --minify
+          python3 .github/scripts/check_site_presentation.py "$RUNNER_TEMP/blog-before-public" public
+      - name: Upload review preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: blog-preview
+          path: public/
+          if-no-files-found: error
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         if: ${{ github.ref == 'refs/heads/main' }}

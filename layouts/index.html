@@ -1,0 +1,16 @@
+{{ define "content" }}
+<h1 class="blog-title">Arran's Technical Blog</h1>
+{{ $pages := where .Site.RegularPages "Type" "in" site.Params.mainSections }}
+{{ $paginator := .Paginate $pages }}
+<section aria-label="Articles" class="article-list">
+{{ range $paginator.Pages }}
+  <article class="article-preview">
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    {{ partial "post/meta.html" . }}
+    <div class="preview-prose">{{ if .Site.Params.homeFullContent }}{{ .Content }}{{ else }}{{ .Summary }}{{ end }}</div>
+    {{ if not .Site.Params.homeFullContent }}<a class="read-more" href="{{ .RelPermalink }}">Read more →</a>{{ end }}
+  </article>
+{{ end }}
+</section>
+{{ partial "pagination.html" . }}
+{{ end }}

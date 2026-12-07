@@ -1,80 +1,35 @@
-{{ define "content" -}}
-  <div class="content-wrapper">
-    <div id="content" class="content">
-      <article class="post">
-        <!-- post-header -->
-        <header class="post-header">
-          <h1 class="post-title">{{ .Title }}</h1>
-          {{ partial "post/i18nlist.html" . }}
-          {{ partial "post/meta.html" . }}
-        </header>
-
-        <!-- Content -->
-        <div class="post-content">
-          {{ .Content }}
-          {{/* Optional page-bundle appendix; this is independent of individual posts. */}}
-          {{ with .Params.append_resource }}
-            {{ with $.Resources.GetMatch . }}
-              {{ .Content }}
-            {{ end }}
-          {{ end }}
-        </div>
-
-        <!-- Copyright -->
-        {{ partial "post/copyright.html" . }}
-
-        <!-- Reward -->
-        {{ partial "post/reward.html" . }}
-
-        <footer class="post-footer">
-          {{ with .Params.tags -}}
-            <div class="post-tags">
-              {{ range . }}
-                {{- $name := . -}}
-                {{- with $.Site.GetPage "taxonomy" (printf "tags/%s" $name) | default ($.Site.GetPage "taxonomy" (printf "tags/%s" ($name | urlize))) -}}
-                  <a href="{{ .Permalink }}">{{ $name }}</a>
-                {{ end -}}
-              {{ end }}
-            </div>
-          {{- end }}
-
-          {{ with .Params.discussion }}
-            <div class="post-discussion">
-              <a href="{{ . | safeURL }}" rel="noopener noreferrer">Discuss this post on GitHub</a>
-            </div>
-          {{ end }}
-
-          <!-- Post Pagination -->
-          <nav class="post-nav">
-            {{ with .NextInSection }}
-              <a class="prev" href="{{ .RelPermalink }}">
-                <i class="iconfont">
-                  {{ partial "svg/left.svg" }}
-                </i>
-                <span class="prev-text nav-default">{{ .Title }}</span>
-                <span class="prev-text nav-mobile">{{ i18n "prev_post" }}</span>
-              </a>
-            {{- end }}
-            {{ with .PrevInSection }}
-              <a class="next" href="{{ .RelPermalink }}">
-                <span class="next-text nav-default">{{ .Title }}</span>
-                <span class="prev-text nav-mobile">{{ i18n "next_post" }}</span>
-                <i class="iconfont">
-                  {{ partial "svg/right.svg" }}
-                </i>
-              </a>
-            {{- end }}
-          </nav>
-        </footer>
-      </article>
-
-      <!-- Author Info -->
-      {{ if and (.Site.Params.author.name | default .Site.Author.name) (.Params.showAuthorInfo | default .Site.Params.showAuthorInfo) }}
-        {{ partial "author_info.html" (dict "author" (.Site.Params.author.name | default .Site.Author.name) "context" $) }}
-      {{ end }}
+{{ define "content" }}
+<article class="article" data-article>
+  <header class="article-header">
+    <p class="back"><a href="{{ "/" | relURL }}">← All articles</a></p>
+    <h1>{{ .Title }}</h1>
+    {{ partial "post/meta.html" . }}
+    <div class="reading-controls" hidden>
+      <label for="reading-width">Reading width</label>
+      <select id="reading-width"><option value="adaptive">Adaptive</option><option value="narrow">Narrow</option><option value="wide">Wide</option><option value="full">Full viewport</option></select>
+      <label for="reading-align">Alignment</label>
+      <select id="reading-align"><option value="left">Left</option><option value="center">Centred</option></select>
     </div>
-
-    <!-- TOC -->
-    {{ partial "post/toc.html" . }}
+  </header>
+  <div class="reading-layout">
+    {{ $toc := .TableOfContents }}
+    {{ if and (ge .WordCount 350) (ge (len (findRE "<li>" $toc)) 3) }}
+    <aside class="contents" aria-label="On this page" data-toc><h2>On this page</h2>{{ $toc }}</aside>
+    {{ end }}
+    <div class="article-body" data-prose>
+      {{ .Content }}
+      {{ with .Params.append_resource }}{{ with $.Resources.GetMatch . }}{{ .Content }}{{ end }}{{ end }}
+    </div>
   </div>
-{{- end }}
+  <template id="article-resources">{{ range .Resources }}{{ if findRE "(?i)\\.(svg|d2|png|jpe?g|webp|gif|avif|bmp)$" .Name }}<a href="{{ .RelPermalink }}" data-resource="{{ .Name }}">{{ .Name }}</a>{{ end }}{{ end }}</template>
+  <footer class="article-footer">
+    {{ if or .Params.contentCopyright (and .Site.Params.contentCopyright (ne .Params.contentCopyright false)) }}<p>License: {{ (.Params.contentCopyright | default .Site.Params.contentCopyright) | safeHTML }}</p>{{ end }}
+    {{ with .Params.discussion }}<p><a href="{{ . | safeURL }}" rel="noopener noreferrer">Discuss this post on GitHub</a></p>{{ end }}
+    {{ with .File }}<p><a href="https://github.com/arran4/blog/tree/main/content/{{ .Path }}">Article source on GitHub</a></p>{{ end }}
+    <nav class="post-nav" aria-label="Adjacent articles">
+      {{ with .NextInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}
+      {{ with .PrevInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}
+    </nav>
+  </footer>
+</article>
+{{ end }}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ .Site.Language.Lang | default "en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ .Site.Title }}</title>
+  <meta name="description" content="{{ .Description | default (.Summary | plainify | truncate 200) | default .Site.Params.author.description }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "index.xml" | absURL }}">
+  {{ with .OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" title="{{ $.Title }}" href="{{ .Permalink }}">{{ end }}
+  <script src="{{ "js/theme.js" | relURL }}"></script>
+  <link rel="stylesheet" href="{{ "css/blog.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/syntax.css" | relURL }}">
+  <script defer src="{{ "js/blog.js" | relURL }}"></script>
+</head>
+<body>
+  <a class="skip" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="{{ "/" | relURL }}"><span class="mark" aria-hidden="true">a4</span> arran4<span class="accent">/blog</span></a>
+    <nav aria-label="Main navigation">
+      <a href="https://arran4.github.io/">← Main site</a>
+      <a href="{{ "/" | relURL }}">Blog</a>
+      <a href="{{ "post/" | relURL }}">Archive</a>
+      <a href="{{ "tags/" | relURL }}">Topics</a>
+      <a href="{{ "guidance/" | relURL }}">Guidance</a>
+      <a href="{{ "index.xml" | relURL }}">RSS</a>
+    </nav>
+    <div class="theme" role="group" aria-label="Colour theme" hidden>
+      <button data-theme-mode="system" type="button">System</button><button data-theme-mode="dark" type="button">Dark</button><button data-theme-mode="light" type="button">Light</button>
+    </div>
+  </header>
+  <main id="main-content" class="site-main">{{ block "content" . }}{{ end }}</main>
+  <footer class="site-footer"><a href="https://arran4.github.io/">Main site</a> · <a href="{{ "index.xml" | relURL }}">RSS</a> · <a href="https://github.com/arran4/blog">Source on GitHub</a><p>{{ .Site.Copyright | safeHTML }}</p></footer>
+  {{ partial "viewer.html" . }}
+</body>
+</html>
