@@ -80,7 +80,7 @@ In particular, `/bin/sh` is not a promise that the executable is dash or Bash.
 Each cell lists the default order. The shell skips unavailable files. A
 distribution or user startup file can explicitly source additional files.
 
-| Invocation | dash / Bash as sh | Bash | Zsh | Fish 4.9.3 |
+| Invocation | dash / ash / Bash as sh | Bash | Zsh | Fish 4.9.3 |
 | --- | --- | --- | --- | --- |
 | Interactive login | /etc/profile, ~/.profile, ENV | /etc/profile, first readable Bash login file | zshenv, zprofile, zshrc, zlogin | Snippets, system config, user config |
 | Non-interactive login | /etc/profile, ~/.profile | /etc/profile, first readable Bash login file, BASH_ENV | zshenv, zprofile, zlogin | Same |
@@ -108,7 +108,7 @@ execution can change the paths.
 ## Fish
 
 Fish normally reads its configuration for login and non-login, interactive
-and non-interactive invocations alike. In the 4.0 reference, user, system
+and non-interactive invocations alike. In the 4.9.3 reference, user, system
 and vendor snippets are considered together; the first matching basename
 wins, and selected files execute in natural filename order. Then the system
 config.fish and the user config.fish run, in that order. The user config
@@ -271,7 +271,7 @@ A getty prepares a text terminal and usually starts login. The login
 program, SSH daemon or display/login manager performs its own
 authentication/account/session handling (often PAM), chooses the target
 user and environment, opens the session, launches the command and
-arranges teardown. A desktop or compositor is a separate responsibility.
+arranges session cleanup. A desktop or compositor is a separate responsibility.
 A login manager such as GoCDM may combine or replace some of these
 roles; it must not assume the account shell's login profile will be
 sourced by the graphical launcher. A VT switch by itself performs
@@ -343,11 +343,13 @@ The main diagram describes selected modern versions. Here we compare release-spe
 | Zsh 3.x / 4.x | Historical comparison targets; exact release boundaries need archived manual or source verification. | [Zsh archive](https://www.zsh.org/pub/) |
 | Zsh 5.9 | System then user files in zshenv, zprofile, zshrc and zlogin phases; user then system logout. | [Zsh files manual](https://zsh.sourceforge.io/Doc/Release/Files.html) |
 | dash 0.5.12 | Login profiles; interactive ENV. Earlier versions and other sh implementations are separate comparison targets. | [dash manual](https://manpages.debian.org/bookworm/dash/dash.1.en.html) |
+| Fish 2.0–2.1 | Shipped, system and user configuration; no snippet stage documented. Earlier releases and the 2.2 manual remain unverified. | [2.0 manual](https://fishshell.com/docs/2.0/index.html), [2.1 manual](https://fishshell.com/docs/2.1/index.html) |
 | Fish 2.3 (2016) | Vendor functions and configuration snippets introduced. | [2.3 manual](https://fishshell.com/docs/2.3/index.html) |
 | Fish 2.7 | Shipped config, system config, snippets, user config. | [2.7 manual](https://fishshell.com/docs/2.7/index.html#initialization-files) |
-| Fish 3.1 | Snippets precede system config in the documented sequence, unlike 2.7. This comparison does not establish the exact first changed release. | [3.1 manual](https://fishshell.com/docs/3.1/index.html) |
+| Fish 3.0 | System configuration before snippets. | [3.0 manual](https://fishshell.com/docs/3.0/index.html#initialization-files) |
+| Fish 3.1 | Snippets precede system config in the documented sequence, unlike 2.7. The 3.0 manual still documents system configuration before snippets. | [3.1 manual](https://fishshell.com/docs/3.1/index.html) |
 | Fish 3.3 | No-config option documented in the release history, disabling ordinary startup configuration. | [Release notes](https://fishshell.com/docs/4.0/relnotes.html) |
-| Fish 4.9.3 | Snippets, system config, user config; XDG vendor paths and natural sorting. | [4.0 manual](https://fishshell.com/docs/current/language.html#configuration-files) |
+| Fish 4.9.3 | Snippets, system config, user config; XDG vendor paths and natural sorting. | [Current manual](https://fishshell.com/docs/current/language.html#configuration-files) |
 
 ### Comparing version ranges
 
@@ -370,7 +372,7 @@ establish that behaviour. See [Bash 4.3 archived manual](https://git.baserock.or
 
 [Editable D2 source](fish-history.d2)
 
-Fish 2.3 introduced snippets; 2.7 documents the old order. By 3.1 the order had changed; the exact 3.0 boundary needs verification. Fish 3.3 introduced --no-config. The current 4.9.3 manual retains the modern core sequence. In both examples
+Fish 2.3 introduced snippets; 2.7 documents the old order. By 3.1 the order had changed; the 3.0 manual confirms the old ordering. Fish 3.3 introduced --no-config. The current 4.9.3 manual retains the modern core sequence. In the documented sequences
 the user's main configuration runs after snippets. The diagram compares
 documented configuration ordering; it does not claim the implementation
 of Fish's own bootstrap is identical.
@@ -429,8 +431,21 @@ Sources: [Fedora Bash configuration](https://fedoramagazine.org/customizing-bash
 [Debian shell environment](https://www.debian.org/doc/manuals/debian-handbook/sect.shell-environment.html),
 [Arch Bash](https://wiki.archlinux.org/title/Bash),
 [Arch Bash 5.3 package files](https://archlinux.org/packages/core/x86_64/bash/files/).
-Exact release-specific Fedora source and comparative Zsh/Fish package
-charts need further verification.
+Exact release-specific Fedora Bash source, Zsh script contents and comparative Fish package overrides need further verification.
+
+### Zsh distribution paths
+
+[![Zsh global path comparison](zsh-distributions.png)](zsh-distributions.svg)
+
+[Editable D2 source](zsh-distributions.d2)
+
+Debian's global Zsh files use /etc/zsh rather than the upstream default /etc.
+Fedora 44's package lists the upstream paths; this establishes installed
+locations, not equivalent script contents. The same directory choice applies
+to global zshrc, zlogin and zlogout. User files remain under ZDOTDIR.
+[Debian Zsh manual](https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html),
+[Fedora 44 package file list](https://packages.fedoraproject.org/pkgs/zsh/zsh/fedora-44.html),
+[upstream build options](https://github.com/zsh-users/zsh/blob/master/configure.ac).
 
 ### Gentoo: Bash
 
@@ -519,7 +534,7 @@ scripts, so inspect unknown scripts before tracing.
 
 ## References
 
-- [Fish current: Configuration files](https://fishshell.com/docs/4.0/language.html#configuration-files)
+- [Fish current: Configuration files](https://fishshell.com/docs/current/language.html#configuration-files)
 - [Fish 4.0: Invocation](https://fishshell.com/docs/4.0/cmds/fish.html)
 - [GNU Bash: Invoking Bash](https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html)
 - [GNU Bash: Bash Startup Files](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html)

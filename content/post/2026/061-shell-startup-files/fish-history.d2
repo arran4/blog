@@ -21,8 +21,16 @@ classes: {
     style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
   }
 }
-grid-columns: 3
-fish_old: "Fish 2.3–2.7\n2.7 manual verified" {
+grid-columns: 4
+fish_early: "Fish 2.0–2.1\nEarliest verified manuals" {
+ direction: down
+ start: "Start" {class: entry}
+ sys: "System config.fish" {class: action}
+ user: "User config.fish" {class: action}
+ end: "Ready" {class: terminal}
+ start -> sys -> user -> end
+}
+fish_old: "Fish 2.3–3.0\nVerified manuals" {
  direction: down
  start: "Start" {class: entry}
  sys: "System config.fish" {class: action}
@@ -32,7 +40,7 @@ fish_old: "Fish 2.3–2.7\n2.7 manual verified" {
  start -> sys -> snip -> user -> end
 
 }
-fish_mid: "Fish 3.1–3.2\n3.0 boundary unverified" {
+fish_mid: "Fish 3.1–3.2\nNew ordering" {
  direction: down
  start: "Start" {class: entry}
  snip: "Configuration snippets\n(now before system config)" {class: action; style.fill: "#FFF0CE"}

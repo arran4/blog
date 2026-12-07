@@ -117,6 +117,23 @@ dash_i: "How dash detects\\ninteractive mode" {
  tty -> no: "No"
 
 }
+mksh_i: "How mksh detects\\ninteractive mode" {
+ direction: down
+ start: "Invocation" {class: entry}
+ force: "-i supplied?" {class: decision}
+ cmd: "Script / -c supplied?" {class: decision}
+ tty: "stdin AND stderr are TTYs?" {class: decision}
+ yes: "Interactive" {class: terminal}
+ no: "Non-interactive" {class: terminal}
+ start -> force
+ force -> yes: "Yes"
+ force -> cmd: "No"
+ cmd -> no: "Yes"
+ cmd -> tty: "No"
+ tty -> yes: "Yes"
+ tty -> no: "No"
+
+}
 zsh_i: "How Zsh detects\\ninteractive mode" {
  direction: down
  start: "Invocation" {class: entry}

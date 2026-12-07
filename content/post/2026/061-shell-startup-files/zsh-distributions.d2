@@ -1,0 +1,66 @@
+style.fill: "#FFFFFF"
+classes: {
+  entry: {
+    shape: circle
+    width: 108
+    height: 108
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
+  }
+  action: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
+  }
+  terminal: {
+    shape: oval
+    width: 112
+    height: 112
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
+  }
+}
+grid-columns: 3
+upstream: "Upstream Zsh\n5.9 reference" {
+ direction: down
+ start: "All invocations" {class: entry}
+ env: "/etc/zshenv" {class: action}
+ user: "$ZDOTDIR/.zshenv" {class: action}
+ login: "Login shell?" {class: decision}
+ profile: "/etc/zprofile" {class: action}
+ userp: "$ZDOTDIR/.zprofile" {class: action}
+ next: "Remaining standard Zsh flow\nSee Current shell startup" {class: terminal}
+ start -> env -> user -> login
+ login -> profile: "Yes"
+ profile -> userp -> next
+ login -> next: "No"
+}
+debian: "Debian Zsh 5.9\nRed = path changes" {
+ direction: down
+ start: "All invocations" {class: entry}
+ env: "/etc/zsh/zshenv" {class: action; style.fill: "#F9DCE4"}
+ user: "$ZDOTDIR/.zshenv" {class: action}
+ login: "Login shell?" {class: decision}
+ profile: "/etc/zsh/zprofile" {class: action; style.fill: "#F9DCE4"}
+ userp: "$ZDOTDIR/.zprofile" {class: action}
+ next: "Remaining Zsh flow\nGlobal files under /etc/zsh" {class: terminal}
+ start -> env -> user -> login
+ login -> profile: "Yes"
+ profile -> userp -> next
+ login -> next: "No"
+}
+fedora: "Fedora 44 Zsh 5.9\nSame installed global paths" {
+ direction: down
+ start: "All invocations" {class: entry}
+ env: "/etc/zshenv" {class: action}
+ user: "$ZDOTDIR/.zshenv" {class: action}
+ login: "Login shell?" {class: decision}
+ profile: "/etc/zprofile" {class: action}
+ userp: "$ZDOTDIR/.zprofile" {class: action}
+ next: "Remaining standard Zsh flow\nScript contents not compared" {class: terminal}
+ start -> env -> user -> login
+ login -> profile: "Yes"
+ profile -> userp -> next
+ login -> next: "No"
+}
