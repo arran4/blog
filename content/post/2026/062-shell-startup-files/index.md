@@ -6,7 +6,7 @@ tags: ["linux", "unix", "shell", "bash", "zsh", "fish", "dotfiles", "x11", "wayl
 categories: ["tools"]
 author: "Arran Ubels"
 ---
-<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec -->
+<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec NON_INTERACTIVE_LOGIN_SHELLS SSH_SOURCE_BASHRC -->
 A login can start a command interpreter, a remote command, an X11 desktop
 or a Wayland session. Those are related but different startup paths. This
 article maps the common Linux entry points first, then expands the
@@ -417,12 +417,22 @@ and provide initial user dotfiles. These are three distinct mechanisms.
 
 [Editable D2 source](bash-distributions.d2)
 
-White nodes are common shell behaviour. Tinted nodes explicitly mark
-package additions, changed paths or default skeleton imports. Purple
-is Gentoo, red Debian, blue Fedora and cyan Arch; arrow colour never
-controls the path. This compares ordinary interactive login, interactive
-non-login and login logout. Unchanged remote-command, BASH_ENV and
-first-readable decisions remain in Current shell startup.
+Each distribution frame is one connected interactive Bash startup and
+shutdown flow. It begins with the same login decision and uses the same
+subprocess reference to the ordered user login-file search in Current shell
+startup. Only package-specific actions are tinted: purple for Gentoo,
+red for Debian, blue for Fedora and cyan for Arch. The arrow colours
+have no special meaning. A double-bordered rectangle refers to a
+delegated script or a named chart.
+
+This comparison is for ordinary interactive native Bash, not the
+non-interactive or remote-command paths. The main Bash chart covers those
+paths; Debian 5.3-4 additionally enables NON_INTERACTIVE_LOGIN_SHELLS
+and SSH_SOURCE_BASHRC at compile time. Debian also enables the compiled
+/etc/bash.bash_logout file, as shown here. Personal login files can
+explicitly source ~/.bashrc; this is a user-file policy rather than
+automatic Bash behaviour. Default Debian and Arch skeleton examples are
+described in the references, not represented as unconditional imports.
 
 The Fedora lane is a documented default configuration example, not a
 claim about every Fedora release. Debian and Arch likewise depend on
@@ -580,10 +590,10 @@ References are also recorded as comments in each editable D2 file. The links bel
 
 ### Regenerate the diagrams
 
-The top-level D2 files are rendering entry points. The two shared
+The top-level D2 files are rendering entry points. The shared
 files under [includes](includes/styles.d2) are imported definitions, not
 standalone images. The shared [Bash login-file cascade](includes/bash-login-files.d2)
-is used by the generic and Gentoo charts. Shared styles and colour classes
+is used by the generic and Gentoo charts. The [interactive distribution flow](includes/bash-interactive-distribution.d2) supplies common stages to all five Bash distribution panels; it is an import, not an image or a separately published diagram. Shared styles and colour classes
 are imported by all diagrams. See [D2 imports](https://d2lang.com/tour/imports/)
 and [classes](https://d2lang.com/tour/classes/).
 

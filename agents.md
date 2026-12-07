@@ -62,6 +62,10 @@ done
 
 ## Submitting changes
 
+Maintain **one open human-review pull request per blog article** (including its page bundle, diagram sources and generated assets). Before opening a new PR, check for an existing open PR for that article; add subsequent requested changes to its branch until the user merges it. After merge, start a fresh PR from the default branch for later changes. Do not open parallel or stacked article-edit PRs merely to separate successive feedback. If an existing PR is not based on the current default branch, reconcile it without losing its changes. This does not replace the separate discussion synchronization workflow described above.
+
+For diagram articles, render every standalone D2 entry point to its PNG and SVG, and commit both alongside the source before handing the PR over for review. Shared imported definitions are not standalone images and must not be published as diagrams. Verify all referenced assets exist on the latest PR head and match the source/imports (use a render checksum manifest where available). CI rendering must commit only to the existing PR branch, not create branches or pull requests. A running workflow or stale/missing image is not a completed review handover.
+
 All changes to this repository must be made on a non-default branch and submitted through a pull request. Do not commit changes directly to `main` or another default branch.
 
 Unless the user explicitly requests otherwise, **create each pull request as a draft and keep it in draft until it is ready for human review**. Draft means implementation, documentation, testing, CI, conflict resolution, or other required verification is still outstanding; it is not merely a marker that no human has reviewed the PR yet.
