@@ -1,0 +1,44 @@
+grid-gap: 40
+style.fill: "#FFFFFF"
+classes: {
+  entry: {
+    shape: circle
+    width: 108
+    height: 108
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 15}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; font-color: "#111111"; font-size: 14}
+  }
+  action: {
+    shape: rectangle
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; border-radius: 0; font-color: "#111111"; font-size: 14}
+  }
+  terminal: {
+    shape: oval
+    width: 112
+    height: 112
+    style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
+  }
+}
+grid-columns: 2
+old: "Fish 2.7" {
+ direction: down
+ start: "Start" {class: entry}
+ shipped: "Shipped config.fish" {class: action}
+ system: "System config.fish" {class: action}
+ snippets: "Configuration snippets" {class: action}
+ user: "User config.fish" {class: action}
+ finish: "Ready" {class: terminal}
+ start -> shipped -> system -> snippets -> user -> finish
+}
+modern: "Fish 4.0" {
+ direction: down
+ start: "Start" {class: entry}
+ snippets: "Configuration snippets" {class: action}
+ system: "System config.fish" {class: action}
+ user: "User config.fish" {class: action}
+ finish: "Ready" {class: terminal}
+ start -> snippets -> system -> user -> finish
+}

@@ -3,7 +3,9 @@ name: Shell startup diagram preview
 on:
   pull_request:
     paths:
-      - 'content/post/2026/061-shell-startup-files/startup.d2'
+      - 'content/post/2026/061-shell-startup-files/*.d2'
+      - 'content/post/2026/062-shell-startup-history/*.d2'
+      - 'content/post/2026/063-shell-startup-distributions/*.d2'
       - '.github/workflows/shell-startup-preview.yml'
 
 permissions:
@@ -25,13 +27,15 @@ jobs:
       - name: Render and commit review images
         run: |
           set -eu
-          dir='content/post/2026/061-shell-startup-files'
-          d2 --layout=elk "$dir/startup.d2" "$dir/startup.svg"
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
-          rsvg-convert --keep-aspect-ratio --width 6000 --height 6000 "$dir/startup.svg" > "$dir/startup.png"
-          file "$dir/startup.png"
-          git add "$dir/startup.svg" "$dir/startup.png"
+          for source in 'content/post/2026/061-shell-startup-files/startup.d2' 'content/post/2026/061-shell-startup-files/invocation.d2' 'content/post/2026/062-shell-startup-history/fish-history.d2' 'content/post/2026/063-shell-startup-distributions/gentoo-bash.d2'; do
+            stem="${source%.d2}"
+            d2 --layout=elk "$source" "$stem.svg"
+            rsvg-convert --keep-aspect-ratio --width 8000 --height 8000 "$stem.svg" > "$stem.png"
+            file "$stem.png"
+            git add "$stem.svg" "$stem.png"
+          done
           if git diff --cached --quiet; then
             exit 0
           fi

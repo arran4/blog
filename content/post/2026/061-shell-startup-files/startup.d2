@@ -1,8 +1,8 @@
-# Shell startup and shutdown files: default native Bash, dash/Bash-as-sh, native zsh.
+# Shell startup and shutdown files: default native Bash, dash/Bash-as-sh, native zsh, fish 4.0.
 # Render: d2 --layout=elk startup.d2 startup.svg
 # Optional files are sourced only when present/readable and enabled.
 # Rectangles = actions; diamonds = decisions; circles = entry; double circles = exit.
-grid-columns: 3
+grid-columns: 4
 grid-gap: 40
 style.fill: "#FFFFFF"
 classes: {
@@ -27,12 +27,12 @@ classes: {
     style: {fill: "#FFFFFF"; stroke: "#222222"; stroke-width: 2; double-border: true; font-color: "#111111"; font-size: 14}
   }
 }
-sh: "sh — dash 0.5.12 / Bash as sh" {
+sh: "sh" {
   direction: down
   start: "sh" {class: entry}
   login: "Login shell?" {class: decision}
-  sysprofile: "/etc/profile" {class: action}
-  profile: "~/.profile" {class: action}
+  sysprofile: "/etc/profile [D1]" {class: action}
+  profile: "~/.profile [D3]" {class: action}
   interactive: "Interactive?" {class: decision}
   envset: "ENV set and\npermitted?" {class: decision}
   env: "Source file named\nby $ENV" {class: action}
@@ -50,33 +50,37 @@ sh: "sh — dash 0.5.12 / Bash as sh" {
   env -> run
   run -> finish
 }
-bash: "Bash — 5.2 / 5.3 (native mode)" {
+bash: "Bash" {
   direction: down
   start: "bash" {class: entry}
   login: "Login shell?" {class: decision}
-  sysprofile: "/etc/profile" {class: action}
-  first: "Which is the first\nreadable login file?" {class: decision}
-  bp: "~/.bash_profile" {class: action}
+  sysprofile: "/etc/profile [D1]" {class: action}
+  has_bp: "~/.bash_profile\nreadable?" {class: decision}
+  has_bl: "~/.bash_login\nreadable?" {class: decision}
+  has_profile: "~/.profile\nreadable?" {class: decision}
+  bp: "~/.bash_profile [D3]" {class: action}
   bl: "~/.bash_login" {class: action}
   profile: "~/.profile" {class: action}
   logininteractive: "Interactive?" {class: decision}
   nonlogininteractive: "Interactive?" {class: decision}
   remote: "Remote-command startup\nexception applies?" {class: decision}
-  sysrc: "System bashrc\nif compiled/configured" {class: action}
-  rc: "~/.bashrc\n(or --rcfile)" {class: action}
+  sysrc: "System bashrc [D2]\nif compiled/configured" {class: action}
+  rc: "~/.bashrc [D3]\n(or --rcfile)" {class: action}
   envset: "BASH_ENV set and\npermitted?" {class: decision}
   env: "Source file named\nby $BASH_ENV" {class: action}
   run: "Run shell commands" {class: action}
   logout: "Interactive login exit\nor login shell calls exit?" {class: decision}
-  logoutfile: "~/.bash_logout\n(system logout if configured)" {class: action}
+  logoutfile: "~/.bash_logout [D2]\n(system logout if configured)" {class: action}
   finish: "Exited" {class: terminal}
   start -> login
   login -> sysprofile: "Yes"
-  sysprofile -> first
-  first -> bp: "1. .bash_profile"
-  first -> bl: "2. .bash_login"
-  first -> profile: "3. .profile"
-  first -> logininteractive: "None"
+  sysprofile -> has_bp
+  has_bp -> bp: "Yes"
+  has_bp -> has_bl: "No"
+  has_bl -> bl: "Yes"
+  has_bl -> has_profile: "No"
+  has_profile -> profile: "Yes"
+  has_profile -> logininteractive: "No"
   bp -> logininteractive
   bl -> logininteractive
   profile -> logininteractive
@@ -97,24 +101,24 @@ bash: "Bash — 5.2 / 5.3 (native mode)" {
   logout -> finish: "No"
   logoutfile -> finish
 }
-zsh: "Zsh — 5.9 / 5.9.2 (native mode)" {
+zsh: "Zsh" {
   direction: down
   start: "zsh" {class: entry}
-  sysenv: "/etc/zshenv" {class: action}
+  sysenv: "/etc/zshenv [D4]" {class: action}
   userenv: "$ZDOTDIR/.zshenv" {class: action}
   login: "Login shell?" {class: decision}
-  sysprofile: "/etc/zprofile" {class: action}
+  sysprofile: "/etc/zprofile [D4]" {class: action}
   profile: "$ZDOTDIR/.zprofile" {class: action}
   interactive: "Interactive?" {class: decision}
-  sysrc: "/etc/zshrc" {class: action}
+  sysrc: "/etc/zshrc [D4]" {class: action}
   rc: "$ZDOTDIR/.zshrc" {class: action}
   login2: "Login shell?" {class: decision}
-  syslogin: "/etc/zlogin" {class: action}
+  syslogin: "/etc/zlogin [D4]" {class: action}
   userlogin: "$ZDOTDIR/.zlogin" {class: action}
   run: "Run shell commands" {class: action}
   logout: "Normal login\nshell exit?" {class: decision}
   userlogout: "$ZDOTDIR/.zlogout" {class: action}
-  syslogout: "/etc/zlogout" {class: action}
+  syslogout: "/etc/zlogout [D4]" {class: action}
   finish: "Exited" {class: terminal}
   start -> sysenv
   sysenv -> userenv
@@ -136,4 +140,25 @@ zsh: "Zsh — 5.9 / 5.9.2 (native mode)" {
   userlogout -> syslogout
   syslogout -> finish
   logout -> finish: "No"
+}
+fish: "Fish" {
+  direction: down
+  start: "fish" {class: entry}
+  no_config: "-N / --no-config?" {class: decision}
+  snippets: "Select *.fish snippets [D5]\nUser > system > vendor\nFirst matching basename wins" {class: action}
+  ordered: "Source selected snippets\nin natural filename order" {class: action}
+  system: "$__fish_sysconf_dir/\nconfig.fish [D5]" {class: action}
+  user: "$__fish_config_dir/\nconfig.fish" {class: action}
+  run: "Run shell commands" {class: action}
+  handlers: "Loaded fish_exit handlers\nif applicable" {class: action}
+  finish: "Exited" {class: terminal}
+  start -> no_config
+  no_config -> run: "Yes"
+  no_config -> snippets: "No"
+  snippets -> ordered
+  ordered -> system
+  system -> user
+  user -> run
+  run -> handlers
+  handlers -> finish
 }
