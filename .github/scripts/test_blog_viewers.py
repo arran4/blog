@@ -31,6 +31,27 @@ window.addEventListener("load", async () => {
   const key = (el, k, shiftKey=false) => el.dispatchEvent(new KeyboardEvent("keydown",{key:k,shiftKey,bubbles:true,cancelable:true}));
   try {
     assert(q("[data-prose]"),"Article body missing");
+    const toc=q("[data-toc]"), details=q("[data-toc-details]"), tocButton=q("[data-toc-toggle]");
+    assert(toc&&!toc.hidden&&details&&tocButton,"Long article TOC missing");
+    if(matchMedia("(min-width: 1450px)").matches){
+      assert(details.open&&!tocButton.parentElement.hidden,"Desktop TOC should start expanded");
+      const withSidebar=q("[data-prose]").getBoundingClientRect().width;
+      tocButton.click();
+      assert(toc.hidden&&tocButton.getAttribute("aria-pressed")==="false","Hide sidebar failed");
+      assert(q("[data-prose]").getBoundingClientRect().width>withSidebar,"Hidden sidebar still occupies space");
+      assert(localStorage.getItem("a4-blog-toc-sidebar")==="off","Sidebar preference not saved");
+      tocButton.click();
+      assert(!toc.hidden&&details.open&&tocButton.getAttribute("aria-pressed")==="true","Show sidebar failed");
+      assert(localStorage.getItem("a4-blog-toc-sidebar")==="on","Show preference not saved");
+    }else{
+      assert(!details.open&&tocButton.parentElement.hidden,"Inline TOC should start folded");
+      details.querySelector("summary").click();
+      assert(details.open,"Expand inline TOC failed");
+      await pause();
+      details.querySelector("summary").click();
+      assert(!details.open,"Fold inline TOC failed");
+      await pause();
+    }
     const diagram = [...document.querySelectorAll("[data-prose] img")].find(i=>i.src.includes("session-overview"));
     assert(diagram,"Diagram missing");
     assert(diagram.src.endsWith(".svg"),"Inline diagram is not SVG");

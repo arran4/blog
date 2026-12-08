@@ -35,6 +35,7 @@
     {{ else if .IsPage }}
     <div class="preference-group" role="group" aria-label="Article width" hidden data-reading-controls><span class="preference-label" aria-hidden="true">width</span><button type="button" data-reading-width="adaptive" aria-pressed="true">Adaptive</button><button type="button" data-reading-width="narrow" aria-pressed="false">Narrow</button><button type="button" data-reading-width="wide" aria-pressed="false">Wide</button><button type="button" data-reading-width="full" aria-pressed="false">Full</button></div>
     <div class="preference-group" role="group" aria-label="Article position" hidden data-reading-controls><span class="preference-label" aria-hidden="true">position</span><button type="button" data-reading-align="left" aria-pressed="true">Left</button><button type="button" data-reading-align="center" aria-pressed="false">Centred</button></div>
+    <div class="preference-group" data-toc-controls hidden><button type="button" data-toc-toggle aria-controls="article-contents" aria-pressed="true">Contents</button></div>
     {{ end }}
     </div>
   </header>

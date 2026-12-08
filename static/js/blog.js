@@ -19,7 +19,44 @@ if(article){
   alignButtons.forEach(b=>b.addEventListener("click",()=>reading(article.dataset.width,b.dataset.readingAlign,true)));
   all("[data-reading-controls]").forEach(group=>group.hidden=false);
   const toc=q("[data-toc]");
-  if(toc&&prose){const update=()=>{toc.hidden=prose.scrollHeight<=innerHeight*1.15||all("h2,h3,h4,h5,h6",prose).length<3};update();window.addEventListener("resize",update);window.addEventListener("load",update);if("ResizeObserver" in window)new ResizeObserver(update).observe(prose)}
+  if(toc&&prose){
+    const details=q("[data-toc-details]",toc), summary=q("summary",details);
+    const controls=q("[data-toc-controls]"), button=q("[data-toc-toggle]");
+    const wide=window.matchMedia("(min-width: 1450px)");
+    const key="a4-blog-toc-sidebar";
+    let sidebarVisible=load(key,"on")!=="off";
+    let inlineOpen=false;
+    function update(){
+      // Measure the article without a sidebar so eligibility cannot oscillate
+      // when showing or hiding the column changes the wrapping.
+      toc.hidden=true;
+      const eligible=prose.scrollHeight>innerHeight*1.15&&all("h2,h3,h4,h5,h6",prose).length>=3;
+      const sidebar=wide.matches;
+      toc.toggleAttribute("data-sidebar",sidebar);
+      // Prevent the desktop heading from behaving as a second, conflicting
+      // toggle. Keep native disclosure for the inline version.
+      summary.tabIndex=sidebar?-1:0;
+      details.open=sidebar||inlineOpen;
+      toc.hidden=!eligible||(sidebar&&!sidebarVisible);
+      controls.hidden=!eligible||!sidebar;
+      button.setAttribute("aria-pressed",String(sidebarVisible));
+    }
+    summary.addEventListener("click",event=>{if(wide.matches)event.preventDefault()});
+    details.addEventListener("toggle",()=>{if(!wide.matches)inlineOpen=details.open});
+    button.addEventListener("click",()=>{
+      sidebarVisible=!sidebarVisible;
+      save(key,sidebarVisible?"on":"off");
+      update();
+    });
+    wide.addEventListener("change",update);
+    window.addEventListener("resize",update);
+    window.addEventListener("load",update);
+    window.addEventListener("storage",event=>{
+      if(event.key===key||event.key===null){sidebarVisible=load(key,"on")!=="off";update()}
+    });
+    if("ResizeObserver" in window)new ResizeObserver(update).observe(prose);
+    update();
+  }
 }
 const list=q("#topic-list");
 if(list){
