@@ -1,0 +1,25 @@
+style.fill: "#FFFFFF"
+...@includes/styles
+# https://manpages.debian.org/bookworm/dash/dash.1.en.html
+# https://manpages.debian.org/stretch/dash/dash.1.en.html
+# https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/
+# https://sources.debian.org/src/busybox/1:1.20.0-7/shell/ash.c/
+# https://manpages.debian.org/trixie/mksh/mksh.1.en.html
+# https://manpages.debian.org/wheezy/mksh/mksh.1.en.html
+# https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html
+# https://manpages.debian.org/stretch/tcsh/tcsh.1.en.html
+# tcsh — usual compiled order
+grid-rows: 1
+grid-columns: 2
+grid-gap: 50
+modern: "tcsh 6.24.13" {
+ direction: down
+ ...@includes/tcsh-standard-flow
+
+}
+
+archived: "tcsh 6.20.00" {
+ direction: down
+ ...@includes/tcsh-standard-flow
+
+}

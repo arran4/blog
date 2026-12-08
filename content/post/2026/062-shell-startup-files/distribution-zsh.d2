@@ -1,0 +1,87 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Upstream Bash: https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+# Gentoo ebuild: https://github.com/gentoo/gentoo/blob/master/app-shells/bash/bash-5.3_p20-r1.ebuild
+# Gentoo profile: https://github.com/gentoo/baselayout/blob/master/etc/profile
+# Gentoo bashrc: https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bashrc-r2
+# Debian build patch: https://sources.debian.org/patches/bash/5.3-4/deb-bash-config.diff/
+# Debian shell environment: https://www.debian.org/doc/manuals/debian-handbook/sect.shell-environment.html
+# Fedora configuration example (not release-specific proof): https://fedoramagazine.org/customizing-bash/
+# Arch package file list: https://archlinux.org/packages/core/x86_64/bash/files/
+# Arch Bash configuration: https://wiki.archlinux.org/title/Bash
+# Zsh upstream: https://zsh.sourceforge.io/Doc/Release/Files.html
+# Debian: https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html
+# Arch: https://wiki.archlinux.org/title/Zsh
+# Gentoo: https://github.com/gentoo/gentoo/blob/master/app-shells/zsh/files/zprofile-6
+style.fill: "#FFFFFF"
+...@includes/styles
+# Zsh — all ordinary invocation modes
+grid-rows: 1
+grid-columns: 4
+grid-gap: 50
+upstream: "Upstream Zsh 5.9–5.9.2" {
+ direction: down
+ ...@includes/zsh-standard-flow
+
+}
+debian: "Debian Zsh 5.9.2-1" {
+ direction: down
+ ...@includes/zsh-standard-flow
+ sysenv.label: "PATH: /etc/zsh/zshenv"
+ sysenv.style.fill: "#F6B9CE"
+ sysenv.style.stroke-width: 3
+ sysprofile.label: "PATH: /etc/zsh/zprofile"
+ sysprofile.style.fill: "#F6B9CE"
+ sysprofile.style.stroke-width: 3
+ sysrc.label: "PATH: /etc/zsh/zshrc"
+ sysrc.style.fill: "#F6B9CE"
+ sysrc.style.stroke-width: 3
+ syslogin.label: "PATH: /etc/zsh/zlogin"
+ syslogin.style.fill: "#F6B9CE"
+ syslogin.style.stroke-width: 3
+ syslogout.label: "PATH: /etc/zsh/zlogout"
+ syslogout.style.fill: "#F6B9CE"
+ syslogout.style.stroke-width: 3
+
+}
+arch: "Arch Zsh 5.9.2" {
+ direction: down
+ ...@includes/zsh-standard-flow
+ sysenv.label: "PATH: /etc/zsh/zshenv"
+ sysenv.style.fill: "#B1E4F5"
+ sysenv.style.stroke-width: 3
+ sysprofile.label: "PATH: /etc/zsh/zprofile\nADDED: source /etc/profile\nfrom global zprofile"
+ sysprofile.style.fill: "#B1E4F5"
+ sysprofile.style.stroke-width: 3
+ sysrc.label: "PATH: /etc/zsh/zshrc"
+ sysrc.style.fill: "#B1E4F5"
+ sysrc.style.stroke-width: 3
+ syslogin.label: "PATH: /etc/zsh/zlogin"
+ syslogin.style.fill: "#B1E4F5"
+ syslogin.style.stroke-width: 3
+ syslogout.label: "PATH: /etc/zsh/zlogout"
+ syslogout.style.fill: "#B1E4F5"
+ syslogout.style.stroke-width: 3
+
+}
+gentoo: "Gentoo Zsh 5.9.2" {
+ direction: down
+ ...@includes/zsh-standard-flow
+ sysenv.label: "PATH: /etc/zsh/zshenv"
+ sysenv.style.fill: "#CFC0EB"
+ sysenv.style.stroke-width: 3
+ sysprofile.label: "PATH: /etc/zsh/zprofile\nADDED: /etc/profile.env if present;\nEDITOR/PAGER defaults; profile.d/*.sh"
+ sysprofile.style.fill: "#CFC0EB"
+ sysprofile.style.stroke-width: 3
+ sysrc.label: "PATH: /etc/zsh/zshrc"
+ sysrc.style.fill: "#CFC0EB"
+ sysrc.style.stroke-width: 3
+ syslogin.label: "PATH: /etc/zsh/zlogin"
+ syslogin.style.fill: "#CFC0EB"
+ syslogin.style.stroke-width: 3
+ syslogout.label: "PATH: /etc/zsh/zlogout"
+ syslogout.style.fill: "#CFC0EB"
+ syslogout.style.stroke-width: 3
+
+}
+
+

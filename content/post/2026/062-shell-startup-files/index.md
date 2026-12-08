@@ -139,9 +139,17 @@ exec. The running shell is an action, not the final terminator.
 This independent diagram compares login and interactive invocation flags. It is not
 a prefix that must be followed inside every startup-file path.
 
-[![How shells determine login and interactive status](shell-type.svg)](shell-type.png)
+**Login shell detection**
 
-[Editable invocation D2 source](shell-type.d2)
+[![Login shell detection](shell-login-type.svg)](shell-login-type.png)
+
+[Editable D2 source](shell-login-type.d2)
+
+**Interactive shell detection**
+
+[![Interactive shell detection](shell-interactive-type.svg)](shell-interactive-type.png)
+
+[Editable D2 source](shell-interactive-type.d2)
 
 Bash's login flag is true if its initial argument zero begins with a dash
 or the login option is supplied. Interactive mode is true if forced with
@@ -381,9 +389,29 @@ The internal bootstrap is not intended to be edited and is omitted from modern p
 
 ### dash, BusyBox ash, mksh and tcsh history
 
-[![Additional shell history: current and archived execution flows](other-shell-history.svg)](other-shell-history.png)
+**dash — newest to oldest**
 
-[Editable D2 source](other-shell-history.d2)
+[![dash — newest to oldest](dash-history.svg)](dash-history.png)
+
+[Editable D2 source](dash-history.d2)
+
+**BusyBox ash — newest to oldest**
+
+[![BusyBox ash — newest to oldest](busybox-history.svg)](busybox-history.png)
+
+[Editable D2 source](busybox-history.d2)
+
+**mksh — newest to oldest**
+
+[![mksh — newest to oldest](mksh-history.svg)](mksh-history.png)
+
+[Editable D2 source](mksh-history.d2)
+
+**tcsh — newest to oldest**
+
+[![tcsh — newest to oldest](tcsh-history.svg)](tcsh-history.png)
+
+[Editable D2 source](tcsh-history.d2)
 
 The following are unchanged **core startup sequences at the examined checkpoints**, not claims about every intervening patch release or build option.
 
@@ -409,11 +437,25 @@ and provide initial user dotfiles. These are three distinct mechanisms.
 
 ### Distribution startup paths
 
-[![Bash and Zsh upstream versus distribution-specific startup paths](distribution-paths.svg)](distribution-paths.png)
+**Bash — interactive startup and logout**
 
-[Editable D2 source](distribution-paths.d2)
+[![Bash — interactive startup and logout](distribution-bash.svg)](distribution-bash.png)
 
-Each shell has its own horizontal comparison, with the upstream reference first. Only distributions with a documented difference appear in the image. White nodes are common behaviour; coloured nodes also say ADDED or PATH, distinguishing extra steps from a changed compiled path. Purple denotes Gentoo, red Debian, blue Fedora, cyan Arch and light blue Alpine. The Bash row compares ordinary interactive invocation; the Zsh and ash rows cover ordinary login and interactive combinations. See the current shell chart for other Bash invocation paths. Default user skeleton scripts are not guaranteed to exist in an established home directory.
+[Editable D2 source](distribution-bash.d2)
+
+**Zsh — ordinary startup and logout**
+
+[![Zsh — ordinary startup and logout](distribution-zsh.svg)](distribution-zsh.png)
+
+[Editable D2 source](distribution-zsh.d2)
+
+**BusyBox ash — distribution login scripts**
+
+[![BusyBox ash — distribution login scripts](distribution-ash.svg)](distribution-ash.png)
+
+[Editable D2 source](distribution-ash.d2)
+
+Each shell has its own horizontal comparison, with the upstream reference first. Each comparison is a separate wide image, rather than wrapping comparable flows into a mosaic. Only distributions with a documented difference appear in the image. White nodes are common behaviour; coloured nodes also say ADDED or PATH, distinguishing extra steps from a changed compiled path. Purple denotes Gentoo, red Debian, blue Fedora, cyan Arch and light blue Alpine. The Bash row compares ordinary interactive invocation; the Zsh and ash rows cover ordinary login and interactive combinations. See the current shell chart for other Bash invocation paths. Default user skeleton scripts are not guaranteed to exist in an established home directory.
 
 | Shell | Package or distribution | Verified difference or finding |
 | --- | --- | --- |
@@ -518,14 +560,14 @@ References are also recorded as comments in each editable D2 file. The links bel
 | Diagram | Source references |
 | --- | --- |
 | [startup](startup.d2) | [Bash startup and invocation](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [dash manual](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [BusyBox 1.37 source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/); [Zsh startup/shutdown](https://zsh.sourceforge.io/Doc/Release/Files.html); [Fish configuration (current)](https://fishshell.com/docs/current/language.html#configuration-files); [mksh](https://manpages.debian.org/trixie/mksh/mksh.1.en.html); [ksh93](https://dyn.manpages.debian.org/testing/ksh/ksh93.1.en.html); [tcsh](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html); [PowerShell profiles](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles?view=powershell-7.5); [pwsh invocation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6) |
-| [shell type](shell-type.d2) | [Bash invocation](https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html); [dash invocation](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [ash source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/); [Zsh invocation](https://zsh.sourceforge.io/Doc/Release/Invocation.html); [Fish invocation](https://fishshell.com/docs/current/cmds/fish.html); [Fish runtime status](https://fishshell.com/docs/current/cmds/status.html); [mksh invocation](https://manpages.debian.org/trixie/mksh/mksh.1.en.html); [tcsh invocation](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html); [pwsh invocation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6) |
+| [Login detection](shell-login-type.d2), [interactive detection](shell-interactive-type.d2) | [Bash invocation](https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html); [dash invocation](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [ash source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/); [Zsh invocation](https://zsh.sourceforge.io/Doc/Release/Invocation.html); [Fish invocation](https://fishshell.com/docs/current/cmds/fish.html); [Fish runtime status](https://fishshell.com/docs/current/cmds/status.html); [mksh invocation](https://manpages.debian.org/trixie/mksh/mksh.1.en.html); [tcsh invocation](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html); [pwsh invocation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6) |
 | [session overview](session-overview.d2) | [agetty](https://man7.org/linux/man-pages/man8/agetty.8.html); [login](https://man7.org/linux/man-pages/man1/login.1.html); [sshd](https://man.openbsd.org/sshd.8); [PAM session setup](https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html); [SDDM configuration](https://github.com/sddm/sddm/blob/develop/data/man/sddm.conf.rst.in) |
 | [graphical](graphical.d2) | [startx](https://manpages.debian.org/trixie/xinit/startx.1.en.html); [Xsession](https://manpages.debian.org/trixie/x11-common/Xsession.5.en.html); [SDDM session wrappers](https://github.com/sddm/sddm/tree/develop/data/scripts); [XDG autostart](https://specifications.freedesktop.org/autostart/latest/); [systemd session targets](https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html) |
 | [display managers](display-managers.d2) | [SDDM scripts](https://github.com/sddm/sddm/tree/develop/data/scripts); [LightDM configuration](https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/); [Debian LightDM](https://wiki.debian.org/LightDM); [GNOME historical Wayland session notes](https://wiki.gnome.org/Initiatives/Wayland/SessionStart) |
 | [Bash history](bash-history.d2) | [Current Bash](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [2.05a archive](https://ftp.gnu.org/pub/old-gnu/Manuals/bash-2.05a/html_node/bashref_63.html) |
 | [Zsh history](zsh-history.d2) | [Current Zsh](https://zsh.sourceforge.io/Doc/Release/Files.html); [3.0.8 archive](https://carta.tech/man/zsh30all) |
-| [Distribution paths](distribution-paths.d2) | Package evidence in the [distribution paths section](#distribution-startup-paths) |
-| [Additional shell history](other-shell-history.d2) | Archived package manuals and sources in the [history section](#dash-busybox-ash-mksh-and-tcsh-history) |
+| Distribution paths | [Bash](distribution-bash.d2), [Zsh](distribution-zsh.d2), [ash](distribution-ash.d2); package evidence in the [distribution paths section](#distribution-startup-paths) |
+| Additional shell history | [dash](dash-history.d2), [BusyBox](busybox-history.d2), [mksh](mksh-history.d2), [tcsh](tcsh-history.d2); archived manuals and sources in the [history section](#dash-busybox-ash-mksh-and-tcsh-history) |
 | [fish history](fish-history.d2) | [Fish 2.0](https://fishshell.com/docs/2.0/index.html); [Fish 2.1](https://fishshell.com/docs/2.1/index.html); [Fish 2.3](https://fishshell.com/docs/2.3/index.html); [Fish 2.7](https://fishshell.com/docs/2.7/index.html); [Fish 3.0](https://fishshell.com/docs/3.0/index.html); [Fish 3.1](https://fishshell.com/docs/3.1/index.html); [Fish release notes](https://fishshell.com/docs/4.0/relnotes.html); [Fish 4.9.3 reference](https://fishshell.com/docs/current/language.html) |
 
 
