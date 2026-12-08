@@ -25,24 +25,27 @@ if(article){
     const wide=window.matchMedia("(min-width: 1450px)");
     const key="a4-blog-toc-sidebar";
     let sidebarVisible=load(key,"on")!=="off";
-    let inlineOpen=false;
+    let inlineOpen=false,previousSidebar=null;
     function update(){
       // Measure the article without a sidebar so eligibility cannot oscillate
       // when showing or hiding the column changes the wrapping.
-      toc.hidden=true;
-      const eligible=prose.scrollHeight>innerHeight*1.15&&all("h2,h3,h4,h5,h6",prose).length>=3;
       const sidebar=wide.matches;
+      if(sidebar)toc.hidden=true;
+      const eligible=prose.scrollHeight>innerHeight*1.15&&all("h2,h3,h4,h5,h6",prose).length>=3;
       toc.toggleAttribute("data-sidebar",sidebar);
       // Prevent the desktop heading from behaving as a second, conflicting
       // toggle. Keep native disclosure for the inline version.
       summary.tabIndex=sidebar?-1:0;
-      details.open=sidebar||inlineOpen;
+      if(previousSidebar!==sidebar){
+        if(previousSidebar===false)inlineOpen=details.open;
+        details.open=sidebar||inlineOpen;
+        previousSidebar=sidebar;
+      }
       toc.hidden=!eligible||(sidebar&&!sidebarVisible);
       controls.hidden=!eligible||!sidebar;
       button.setAttribute("aria-pressed",String(sidebarVisible));
     }
     summary.addEventListener("click",event=>{if(wide.matches)event.preventDefault()});
-    details.addEventListener("toggle",()=>{if(!wide.matches)inlineOpen=details.open});
     button.addEventListener("click",()=>{
       sidebarVisible=!sidebarVisible;
       save(key,sidebarVisible?"on":"off");
