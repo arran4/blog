@@ -1,0 +1,152 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Upstream Bash: https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+# Gentoo ebuild: https://github.com/gentoo/gentoo/blob/master/app-shells/bash/bash-5.3_p20-r1.ebuild
+# Gentoo profile: https://github.com/gentoo/baselayout/blob/master/etc/profile
+# Gentoo bashrc: https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bashrc-r2
+# Debian build patch: https://sources.debian.org/patches/bash/5.3-4/deb-bash-config.diff/
+# Debian shell environment: https://www.debian.org/doc/manuals/debian-handbook/sect.shell-environment.html
+# Fedora configuration example (not release-specific proof): https://fedoramagazine.org/customizing-bash/
+# Arch package file list: https://archlinux.org/packages/core/x86_64/bash/files/
+# Arch Bash configuration: https://wiki.archlinux.org/title/Bash
+# Zsh upstream: https://zsh.sourceforge.io/Doc/Release/Files.html
+# Debian: https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html
+# Arch: https://wiki.archlinux.org/title/Zsh
+# Gentoo: https://github.com/gentoo/gentoo/blob/master/app-shells/zsh/files/zprofile-6
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-columns: 1
+grid-gap: 60
+bash: "Bash — interactive startup and logout" {
+ grid-rows: 1
+ grid-gap: 50
+ upstream: "Upstream Bash 5.2–5.3" {
+   direction: down
+   ...@includes/bash-interactive-distribution
+   profile -> user_login -> login_run
+   login -> user_rc: "No"
+   user_rc -> nonlogin_run
+   logout -> login_end
+ }
+ gentoo: "Gentoo Bash 5.3_p20-r1" {
+   direction: down
+   ...@includes/bash-interactive-distribution
+   imports: "ADDED: /etc/profile.env if present;\nreadable /etc/profile.d/*.sh" {class: action; style.fill: "#CFC0EB"; style.stroke-width: 3}
+   loginrc: "ADDED: if present, /etc/bash/bashrc\nGentoo system rc" {class: subprocess; style.fill: "#CFC0EB"; style.stroke-width: 3}
+   systemrc: "ADDED: compiled /etc/bash/bashrc\nGentoo system rc" {class: subprocess; style.fill: "#CFC0EB"; style.stroke-width: 3}
+   systemlogout: "ADDED: /etc/bash/bash_logout" {class: action; style.fill: "#CFC0EB"; style.stroke-width: 3}
+   profile -> imports -> loginrc -> user_login -> login_run
+   login -> systemrc: "No"
+   systemrc -> user_rc -> nonlogin_run
+   logout -> systemlogout -> login_end
+ }
+ debian: "Debian Bash 5.3-4" {
+   direction: down
+   ...@includes/bash-interactive-distribution
+   profile_imports: "ADDED: packaged profile imports:\n/etc/bash.bashrc, /etc/profile.d/*.sh\nSee distribution notes" {class: subprocess; style.fill: "#F6B9CE"; style.stroke-width: 3}
+   systemrc: "ADDED: compiled /etc/bash.bashrc" {class: action; style.fill: "#F6B9CE"; style.stroke-width: 3}
+   systemlogout: "ADDED: /etc/bash.bash_logout (compiled)" {class: action; style.fill: "#F6B9CE"; style.stroke-width: 3}
+   profile -> profile_imports -> user_login -> login_run
+   login -> systemrc: "No"
+   systemrc -> user_rc -> nonlogin_run
+   logout -> systemlogout -> login_end
+ }
+ fedora: "Fedora — documented example" {
+   direction: down
+   ...@includes/bash-interactive-distribution
+   profile_imports: "ADDED: packaged profile imports\n(/etc/profile.d, /etc/bashrc)\nSee article scope" {class: subprocess; style.fill: "#B9D7FC"; style.stroke-width: 3}
+   login_skel: "ADDED: if selected login file sources ~/.bashrc:\nthat file may source /etc/bashrc" {class: subprocess; style.fill: "#B9D7FC"; style.stroke-width: 3}
+   rc_imports: "ADDED: if ~/.bashrc sources it:\n/etc/bashrc" {class: subprocess; style.fill: "#B9D7FC"; style.stroke-width: 3}
+   profile -> profile_imports -> user_login -> login_skel -> login_run
+   login -> user_rc: "No"
+   user_rc -> rc_imports -> nonlogin_run
+   logout -> login_end
+ }
+ arch: "Arch Bash — packaged example" {
+   direction: down
+   ...@includes/bash-interactive-distribution
+   profile_imports: "ADDED: packaged profile imports:\n/etc/bash.bashrc and profile.d\nSee article scope" {class: subprocess; style.fill: "#B1E4F5"; style.stroke-width: 3}
+   systemrc: "ADDED: compiled /etc/bash.bashrc" {class: action; style.fill: "#B1E4F5"; style.stroke-width: 3}
+   systemlogout: "ADDED: /etc/bash.bash_logout (compiled)" {class: action; style.fill: "#B1E4F5"; style.stroke-width: 3}
+   profile -> profile_imports -> user_login -> login_run
+   login -> systemrc: "No"
+   systemrc -> user_rc -> nonlogin_run
+   logout -> systemlogout -> login_end
+ }
+ 
+}
+zsh: "Zsh — all ordinary invocation modes" {
+ grid-rows: 1
+ grid-gap: 50
+ upstream: "Upstream Zsh 5.9–5.9.2" {
+  direction: down
+  ...@includes/zsh-standard-flow
+ 
+ }
+ debian: "Debian Zsh 5.9.2-1" {
+  direction: down
+  ...@includes/zsh-standard-flow
+  sysenv.label: "PATH: /etc/zsh/zshenv"
+  sysenv.style.fill: "#F6B9CE"
+  sysenv.style.stroke-width: 3
+  sysprofile.label: "PATH: /etc/zsh/zprofile"
+  sysprofile.style.fill: "#F6B9CE"
+  sysprofile.style.stroke-width: 3
+  sysrc.label: "PATH: /etc/zsh/zshrc"
+  sysrc.style.fill: "#F6B9CE"
+  sysrc.style.stroke-width: 3
+  syslogin.label: "PATH: /etc/zsh/zlogin"
+  syslogin.style.fill: "#F6B9CE"
+  syslogin.style.stroke-width: 3
+  syslogout.label: "PATH: /etc/zsh/zlogout"
+  syslogout.style.fill: "#F6B9CE"
+  syslogout.style.stroke-width: 3
+ 
+ }
+ arch: "Arch Zsh 5.9.2" {
+  direction: down
+  ...@includes/zsh-standard-flow
+  sysenv.label: "PATH: /etc/zsh/zshenv"
+  sysenv.style.fill: "#B1E4F5"
+  sysenv.style.stroke-width: 3
+  sysprofile.label: "PATH: /etc/zsh/zprofile"
+  sysprofile.style.fill: "#B1E4F5"
+  sysprofile.style.stroke-width: 3
+  sysrc.label: "PATH: /etc/zsh/zshrc"
+  sysrc.style.fill: "#B1E4F5"
+  sysrc.style.stroke-width: 3
+  syslogin.label: "PATH: /etc/zsh/zlogin"
+  syslogin.style.fill: "#B1E4F5"
+  syslogin.style.stroke-width: 3
+  syslogout.label: "PATH: /etc/zsh/zlogout"
+  syslogout.style.fill: "#B1E4F5"
+  syslogout.style.stroke-width: 3
+  import_profile: "ADDED: source /etc/profile\nfrom global zprofile" {class: action; style.fill: "#B1E4F5"; style.stroke-width: 3}
+  (sysprofile -> profile)[0]: null
+  sysprofile -> import_profile -> profile
+ 
+ }
+ gentoo: "Gentoo Zsh 5.9.2" {
+  direction: down
+  ...@includes/zsh-standard-flow
+  sysenv.label: "PATH: /etc/zsh/zshenv"
+  sysenv.style.fill: "#CFC0EB"
+  sysenv.style.stroke-width: 3
+  sysprofile.label: "PATH: /etc/zsh/zprofile"
+  sysprofile.style.fill: "#CFC0EB"
+  sysprofile.style.stroke-width: 3
+  sysrc.label: "PATH: /etc/zsh/zshrc"
+  sysrc.style.fill: "#CFC0EB"
+  sysrc.style.stroke-width: 3
+  syslogin.label: "PATH: /etc/zsh/zlogin"
+  syslogin.style.fill: "#CFC0EB"
+  syslogin.style.stroke-width: 3
+  syslogout.label: "PATH: /etc/zsh/zlogout"
+  syslogout.style.fill: "#CFC0EB"
+  syslogout.style.stroke-width: 3
+  import_profile: "ADDED: /etc/profile.env if present;\nEDITOR/PAGER defaults; profile.d/*.sh" {class: action; style.fill: "#CFC0EB"; style.stroke-width: 3}
+  (sysprofile -> profile)[0]: null
+  sysprofile -> import_profile -> profile
+ 
+ }
+ 
+}
