@@ -33,3 +33,12 @@ dialog{background:var(--bg);color:var(--text);border:1px solid var(--line);borde
     object-fit: contain;
   }
 }
+
+/* Native disclosure above the article; the desktop sidebar uses the header
+   toggle instead and returns its column to the article when hidden. */
+.contents summary{font-size:1rem;font-weight:650;cursor:pointer}
+.contents details[open]>summary{margin-bottom:.5rem}
+@media(min-width:1450px){
+  .contents[data-sidebar] summary{display:block;cursor:default;list-style:none;pointer-events:none}
+  .contents[data-sidebar] summary::-webkit-details-marker{display:none}
+}
