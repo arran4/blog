@@ -18,6 +18,7 @@ grid-columns: 1
 grid-gap: 60
 bash: "Bash — interactive startup and logout" {
  grid-rows: 1
+ grid-columns: 5
  grid-gap: 50
  upstream: "Upstream Bash 5.2–5.3" {
    direction: down
@@ -76,6 +77,7 @@ bash: "Bash — interactive startup and logout" {
 }
 zsh: "Zsh — all ordinary invocation modes" {
  grid-rows: 1
+ grid-columns: 4
  grid-gap: 50
  upstream: "Upstream Zsh 5.9–5.9.2" {
   direction: down
@@ -108,7 +110,7 @@ zsh: "Zsh — all ordinary invocation modes" {
   sysenv.label: "PATH: /etc/zsh/zshenv"
   sysenv.style.fill: "#B1E4F5"
   sysenv.style.stroke-width: 3
-  sysprofile.label: "PATH: /etc/zsh/zprofile"
+  sysprofile.label: "PATH: /etc/zsh/zprofile\nADDED: source /etc/profile\nfrom global zprofile"
   sysprofile.style.fill: "#B1E4F5"
   sysprofile.style.stroke-width: 3
   sysrc.label: "PATH: /etc/zsh/zshrc"
@@ -120,9 +122,6 @@ zsh: "Zsh — all ordinary invocation modes" {
   syslogout.label: "PATH: /etc/zsh/zlogout"
   syslogout.style.fill: "#B1E4F5"
   syslogout.style.stroke-width: 3
-  import_profile: "ADDED: source /etc/profile\nfrom global zprofile" {class: action; style.fill: "#B1E4F5"; style.stroke-width: 3}
-  (sysprofile -> profile)[0]: null
-  sysprofile -> import_profile -> profile
  
  }
  gentoo: "Gentoo Zsh 5.9.2" {
@@ -131,7 +130,7 @@ zsh: "Zsh — all ordinary invocation modes" {
   sysenv.label: "PATH: /etc/zsh/zshenv"
   sysenv.style.fill: "#CFC0EB"
   sysenv.style.stroke-width: 3
-  sysprofile.label: "PATH: /etc/zsh/zprofile"
+  sysprofile.label: "PATH: /etc/zsh/zprofile\nADDED: /etc/profile.env if present;\nEDITOR/PAGER defaults; profile.d/*.sh"
   sysprofile.style.fill: "#CFC0EB"
   sysprofile.style.stroke-width: 3
   sysrc.label: "PATH: /etc/zsh/zshrc"
@@ -143,9 +142,26 @@ zsh: "Zsh — all ordinary invocation modes" {
   syslogout.label: "PATH: /etc/zsh/zlogout"
   syslogout.style.fill: "#CFC0EB"
   syslogout.style.stroke-width: 3
-  import_profile: "ADDED: /etc/profile.env if present;\nEDITOR/PAGER defaults; profile.d/*.sh" {class: action; style.fill: "#CFC0EB"; style.stroke-width: 3}
-  (sysprofile -> profile)[0]: null
-  sysprofile -> import_profile -> profile
+ 
+ }
+ 
+}
+# Alpine profile: https://github.com/alpinelinux/aports/blob/master/main/alpine-baselayout/profile
+ash: "BusyBox ash — distribution login script" {
+ grid-rows: 1
+ grid-columns: 2
+ grid-gap: 50
+ upstream: "Upstream ash 1.37" {
+  direction: down
+  ...@includes/sh-standard-flow
+ 
+ }
+ alpine: "Alpine baselayout 3.8.0" {
+  direction: down
+  ...@includes/sh-standard-flow
+  sysprofile.label: "/etc/profile\nADDED: PATH, PAGER, umask, prompt;\nsource readable /etc/profile.d/*.sh"
+  sysprofile.style.fill: "#B8D9EC"
+  sysprofile.style.stroke-width: 3
  
  }
  
