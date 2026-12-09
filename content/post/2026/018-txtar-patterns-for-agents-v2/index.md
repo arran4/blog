@@ -270,16 +270,11 @@ command parser; do not accidentally introduce shell evaluation.
   A missing stream means empty bytes, so omit empty sections.
 - `STATUS` is an optional plain decimal exit status. Missing means zero;
   include it only for a non-zero result (or when an explicit status improves clarity).
-- The extension determines the codec, not the stream's purpose. A suggested
-  convention is `.quote` for a single Go-quoted string decoded with
-  `strconv.Unquote`, when exact whitespace, missing final newline, or a
-  txtar-looking separator makes literal text unsuitable. `.base64` is
-  available for genuinely binary data. JSON belongs in structured data or
-  an explicitly defined JSON encoding, not in ordinary text streams.
-- Reject duplicate encodings for a stream, unknown stream extensions, invalid
-  encoding and malformed status values. Compare decoded bytes exactly; never
-  silently trim output. TXTAR itself may normalize a missing terminal newline,
-  so use the quoted representation when that byte matters.
+- A stream's logical name determines its purpose. Optional outer suffixes
+  describe how its stored bytes must be unwrapped (see below).
+- Reject duplicate logical names, unsupported stream representations, invalid
+  encodings and malformed status values. Compare decoded bytes exactly; never
+  silently trim output.
 
 A concise expected failure can be:
 
@@ -293,11 +288,126 @@ input file not found
 1
 ```
 
-For literal bytes without a final newline, a section like
-`STDOUT.quote` containing `"ready"` denotes five bytes, not six.
-The stream abstraction also leaves room for a later scripted stdin interaction
-format (respond to a prompt, then send input); do not add a scripting engine
-until a real test needs one.
+### Unwrap first, interpret second
+
+Plain text is the default. Encoding is an escape hatch, not a requirement of
+the fixture format or the assertion type. A fixture should look like the data
+it tests, so humans and agents can review the actual inputs and expectations.
+
+| Stored name | Logical name | Meaning |
+| --- | --- | --- |
+| `expected.txt` | `expected.txt` | Literal text, exact byte comparison |
+| `expected.txt.quote` | `expected.txt` | Unquote, then compare exact bytes |
+| `expected.txt.base64` | `expected.txt` | Decode binary payload, then compare exact bytes |
+| `expected.json` | `expected.json` | JSON assertion, if defined by the harness |
+| `expected.json.quote` | `expected.json` | Unquote, then use the JSON assertion |
+| `input/file.txt.base64` | `input/file.txt` | Decode before exposing the file through the input filesystem |
+
+For example, these are three alternative representations of different
+expected outputs (not three entries to put in the same archive):
+
+```txt
+-- expected.txt --
+hello
+```
+
+```txt
+-- expected.txt.quote --
+"hello"
+```
+
+```txt
+-- expected.txt.base64 --
+AP8K
+```
+
+The first is six bytes including LF, the second is five bytes with no final
+LF, and the third is three bytes (NUL, 0xff, LF). Use literal text when it
+round-trips through TXTAR. Use a Go-quoted string for text that cannot be
+represented literally, such as missing final LF, exact CRLF or a line that
+looks like a TXTAR separator. For example:
+
+```txt
+-- expected.txt.quote --
+"first\r\n-- marker --\r\nlast"
+```
+
+Use Base64 only for genuinely binary payloads that are not suitable as
+readable text. Do not encode ordinary text, whole RCS archives made of plain
+text, or empty stdout/stderr just to make every case use the same codec.
+An explicitly empty file is valid; missing streams default to empty and
+missing status defaults to zero. Missing required input or expected files
+must still fail.
+
+A shared loader should parse the archive once, unwrap recognized outer
+suffixes from right to left (only the registered transformers), and store
+the decoded bytes under the logical filename. For example:
+
+```go
+// In the fixture loader, not in each test.
+func unwrap(name string, data []byte) (string, []byte, error) {
+    for {
+        switch {
+        case strings.HasSuffix(name, ".base64"):
+            decoded, err := base64.StdEncoding.DecodeString(string(data))
+            if err != nil {
+                return "", nil, err
+            }
+            name, data = strings.TrimSuffix(name, ".base64"), decoded
+        case strings.HasSuffix(name, ".quote"):
+            decoded, err := strconv.Unquote(strings.TrimSpace(string(data)))
+            if err != nil {
+                return "", nil, err
+            }
+            name, data = strings.TrimSuffix(name, ".quote"), []byte(decoded)
+        default:
+            return name, data, nil
+        }
+    }
+}
+```
+
+The trimming above applies to the quoted *representation*, not the decoded
+payload. Validate names (including path traversal) and reject collisions after
+unwrapping, such as both `expected.txt` and `expected.txt.base64`. For
+known stream slots reject unsupported suffixes; do not mistake an ordinary
+file extension for a transformer. Older conventions such as `STDOUT.quote`
+can be normalized to the logical stdout slot if the harness already supports
+them. The test should ask for the logical filename or stream, never the
+encoded filename. Use the decoded data to construct `fstest.MapFS`, a writable
+mock filesystem where needed, or a byte reader. Assertion types and codecs
+are independent; no per-test Base64 loaders or shell evaluation are needed.
+
+### Captured native output and generator provenance
+
+Sometimes a fixture records a reference implementation's exact output.
+For example, GNU RCS is a useful independent oracle for golang-rcs.
+Keep the captured input and expected result in the same TXTAR and record
+how the expected result was produced:
+
+```txt
+-- expected.txt --
+ONE
+TWO
+-- expected_generator.txt --
+GNU RCS 5.10.1; TZ=UTC; LC_ALL=C
+co -q -p1.2 input.txt,v
+```
+
+If an existing fixture contains a correct generation script, keep it (and
+update it when changing the representation) so the reference output remains
+reproducible. For a complex scenario the generator material can contain the
+complete script. Keep that material distinct from the captured test inputs
+and expectations. Only an explicitly requested regeneration or dedicated
+oracle check should run it. Ordinary tests should never execute a shell
+section, run command substitutions in data, or require the native tool to
+be installed. When generating fixtures, write file bytes directly rather
+than using shell command substitution for payloads; command substitution
+strips trailing newlines.
+
+Test the loader itself with literal, quoted, binary, malformed and duplicate
+representations, and verify that changing a representation does not change
+the decoded bytes or assertions.
 
 ### Test behaviour at the narrowest useful boundary
 
