@@ -1893,7 +1893,7 @@ Move to: PL03 Contradictions found? when questions answered.</desc>
         <g class="shape">
           <rect x="15686" y="4987" width="592" height="104" stroke="#2375B0" fill="#E1F0FE" style="stroke-width:2;" />
         </g>
-        <text x="15982" y="5035.5" fill="#153B5C" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="15982" dy="0">PL02 · ASK CLARIFYING QUESTIONS</tspan><tspan x="15982" dy="29.5">CLARIFY; SEE DESIGN DETAIL IF NEEDED.</tspan></text>
+        <text x="15982" y="5035.5" fill="#153B5C" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="15982" dy="0">PL02 · ASK CLARIFYING QUESTIONS</tspan><tspan x="15982" dy="29.5">CLARIFY; SEE DESIGN DETAIL.</tspan></text>
         <title>Chat LLM: Clarify requirements and iterate UI prototypes when useful</title>
       </g>
     </a>
