@@ -6,7 +6,7 @@ tags: ["linux", "unix", "shell", "bash", "zsh", "fish", "dotfiles", "x11", "wayl
 categories: ["tools"]
 author: "Arran Ubels"
 ---
-<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec NON_INTERACTIVE_LOGIN_SHELLS SSH_SOURCE_BASHRC -->
+<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec NON_INTERACTIVE_LOGIN_SHELLS SSH_SOURCE_BASHRC zsh30 Zshenv Zprofile Zshrc Zlogin Zlogout umask CVS baselayout Zshrc -->
 A login can start a command interpreter, a remote command, an X11 desktop
 or a Wayland session. Those are related but different startup paths. This
 article maps the common Linux entry points first, then expands the
@@ -139,9 +139,17 @@ exec. The running shell is an action, not the final terminator.
 This independent diagram compares login and interactive invocation flags. It is not
 a prefix that must be followed inside every startup-file path.
 
-[![How shells determine login and interactive status](shell-type.svg)](shell-type.png)
+**Login shell detection**
 
-[Editable invocation D2 source](shell-type.d2)
+[![Login shell detection](shell-login-type.svg)](shell-login-type.png)
+
+[Editable D2 source](shell-login-type.d2)
+
+**Interactive shell detection**
+
+[![Interactive shell detection](shell-interactive-type.svg)](shell-interactive-type.png)
+
+[Editable D2 source](shell-interactive-type.d2)
 
 Bash's login flag is true if its initial argument zero begins with a dash
 or the login option is supplied. Interactive mode is true if forced with
@@ -346,63 +354,79 @@ Sources: [startx manual](https://manpages.debian.org/trixie/xinit/startx.1.en.ht
 
 ## Historical evolution
 
-The main diagram describes selected modern versions. Here we compare release-specific behaviour, not packaging. A feature documented in two versions does not prove every intermediate version behaved identically.
+Read each comparison from the most recent version on the left to the oldest verified version on the right. The paths are execution flows, not a timeline pretending that releases execute one another. A range means the documented core behaviour matches; intermediate unexamined releases are not guaranteed. Amber marks a documented historical change.
 
-### Documented version checkpoints
+### Bash history
 
-| Shell and version | Documented behaviour or change | Evidence |
-| --- | --- | --- |
-| Bash 2.05a (2001) | Login profiles, interactive .bashrc, non-interactive BASH_ENV and remote-daemon handling already documented. | [Archived GNU manual](https://ftp.gnu.org/pub/old-gnu/Manuals/bash-2.05a/html_node/bashref_63.html) |
-| Bash 3.2 / 4.x | Important historical comparison points; exact source-level differences not yet established here. | [GNU source archive](https://ftp.gnu.org/pub/gnu/bash/) |
-| Bash 5.2 / 5.3 | Same core login-file precedence and interactive/non-interactive distinction in the modern reference. | [GNU manual](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html) |
-| Zsh 3.x / 4.x | Historical comparison targets; exact release boundaries need archived manual or source verification. | [Zsh archive](https://www.zsh.org/pub/) |
-| Zsh 5.9 | System then user files in zshenv, zprofile, zshrc and zlogin phases; user then system logout. | [Zsh files manual](https://zsh.sourceforge.io/Doc/Release/Files.html) |
-| dash 0.5.12 | Login profiles; interactive ENV. Earlier versions and other sh implementations are separate comparison targets. | [dash manual](https://manpages.debian.org/bookworm/dash/dash.1.en.html) |
-| Fish 2.0–2.1 | Shipped, system and user configuration; no snippet stage documented. Earlier releases and the 2.2 manual remain unverified. | [2.0 manual](https://fishshell.com/docs/2.0/index.html), [2.1 manual](https://fishshell.com/docs/2.1/index.html) |
-| Fish 2.3 (2016) | Vendor functions and configuration snippets introduced. | [2.3 manual](https://fishshell.com/docs/2.3/index.html) |
-| Fish 2.7 | Shipped config, system config, snippets, user config. | [2.7 manual](https://fishshell.com/docs/2.7/index.html#initialization-files) |
-| Fish 3.0 | System configuration before snippets. | [3.0 manual](https://fishshell.com/docs/3.0/index.html#initialization-files) |
-| Fish 3.1 | Snippets precede system config in the documented sequence, unlike 2.7. The 3.0 manual still documents system configuration before snippets. | [3.1 manual](https://fishshell.com/docs/3.1/index.html) |
-| Fish 3.3 | No-config option documented in the release history, disabling ordinary startup configuration. | [Release notes](https://fishshell.com/docs/4.0/relnotes.html) |
-| Fish 4.9.3 | Snippets, system config, user config; XDG vendor paths and natural sorting. | [Current manual](https://fishshell.com/docs/current/language.html#configuration-files) |
+[![Bash startup flow across modern and archived reference versions](bash-history.svg)](bash-history.png)
 
-### Comparing version ranges
+[Editable D2 source](bash-history.d2)
 
-[![Bash, Zsh and ash historical reference checkpoints](shell-history.svg)](shell-history.png)
+The ordinary native Bash core file selection is documented in [5.2/5.3](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html), [4.3](https://sources.debian.org/src/bash/4.3-11/doc/bashref.texi) and [2.05a](https://www.faqs.org/docs/bashman/bashref_63.html). The panels compare those checkpoints, not every historical flag, build option or distribution extension. No change in the core login-file search, interactive rc or noninteractive environment file is established between those checkpoints. The [Bash 2.05a compatibility notes](https://sources.debian.org/src/bash/2.05a-11/COMPAT/) explicitly describe startup-rule changes since 1.14, including native non-interactive BASH_ENV and interactive POSIX-mode ENV behaviour; the complete 1.14 flow is not reconstructed from those notes alone. Earlier releases and the precise boundaries of exceptional invocation behaviour remain unverified.
 
-[Editable D2 source](shell-history.d2)
+### Zsh history
 
-Range labels group documented matching behaviour, not a claim that every
-patch release was tested. Bash 2.05a, 4.3 and 5.2/5.3 manuals describe the
-same basic file choices; Zsh 3.0.8 and 5.9 document the core sequence.
-No evidence here establishes the initial release boundaries for either
-family or the full history of mksh, csh, tcsh, dash/ash and PowerShell.
-Do not invent ranges from the initial release when archives do not
-establish that behaviour. See [Bash 4.3 archived manual](https://git.baserock.org/cgit/delta/bash.git/tree/doc/bashref.info?h=bash-4.3-rc1),
-[Zsh 3.0.8 manual](https://carta.tech/man/zsh30all), and the references below.
+[![Modern and archived Zsh startup and logout flow](zsh-history.svg)](zsh-history.png)
 
-### Fish ordering changes
+[Editable D2 source](zsh-history.d2)
 
-[![Fish version ranges and configuration ordering](fish-history.svg)](fish-history.png)
+The [current manual](https://zsh.sourceforge.io/Doc/Release/Files.html) and [3.0.8 archived Debian manual](https://carta.tech/man/zsh30all) describe the same ordinary core startup sequence. The historical panel normalizes the global directory (the archived Debian package actually used /etc/zsh30). Differences in RCS options, emulation and build configuration are outside this core comparison. Earlier releases and intervening release boundaries remain unverified; the two panels do not establish that every release was identical.
+
+### Fish history
+
+[![Fish configuration startup newest to oldest](fish-history.svg)](fish-history.png)
 
 [Editable D2 source](fish-history.d2)
 
-Fish 2.3 introduced snippets; 2.7 documents the old order. By 3.1 the order had changed; the 3.0 manual confirms the old ordering. Fish 3.3 introduced --no-config. The current 4.9.3 manual retains the modern core sequence. In the documented sequences
-the user's main configuration runs after snippets. The diagram compares
-documented configuration ordering; it does not claim the implementation
-of Fish's own bootstrap is identical.
+| Versions | Documented change | Reference |
+| --- | --- | --- |
+| 3.3–4.9.3 | Added --no-config; modern snippets before system configuration | [3.3 release notes](https://fishshell.com/docs/3.3/relnotes.html), [current manual](https://fishshell.com/docs/current/language.html#configuration-files) |
+| 3.1–3.2 | Snippets before system configuration | [3.1 manual](https://fishshell.com/docs/3.1/index.html), [3.2 manual](https://fishshell.com/docs/3.2/index) |
+| 2.3–3.0 | Shipped setup, system configuration, snippets, user configuration | [2.3 manual](https://fishshell.com/docs/2.3/index.html), [2.7 manual](https://fishshell.com/docs/2.7/index.html), [3.0 manual](https://fishshell.com/docs/3.0/index.html) |
+| 2.0–2.2 | Shipped setup, system and user configuration; no snippet stage documented | [2.0 manual](https://fishshell.com/docs/2.0/index.html), [2.1 manual](https://fishshell.com/docs/2.1/index.html), [2.2 archived manual](https://www.typeerror.org/docs/fish~2.2) |
 
-### What still needs testing
+The internal bootstrap is not intended to be edited and is omitted from modern panels. The user's main configuration follows any snippets. The earliest Fish releases before 2.0 have not been verified.
 
-For every historical comparison, record the exact shell version, source
-tag and build flags. Test all four login/interactive combinations, explicit
-options, invocation under another name, remote execution, and shutdown.
-Capture the actual files opened and sourced, not just the names listed by a
-manual. In particular, older Bash and Zsh releases require their own source
-and runtime checks before drawing a complete major-version timeline.
+### dash, BusyBox ash, mksh and tcsh history
 
-[Distribution differences](#distribution-specific-differences) are a
-separate axis: packaging can change startup even without a shell upgrade.
+**dash — newest to oldest**
+
+[![dash — newest to oldest](dash-history.svg)](dash-history.png)
+
+[Editable D2 source](dash-history.d2)
+
+**BusyBox ash — newest to oldest**
+
+[![BusyBox ash — newest to oldest](busybox-history.svg)](busybox-history.png)
+
+[Editable D2 source](busybox-history.d2)
+
+**mksh — newest to oldest**
+
+[![mksh — newest to oldest](mksh-history.svg)](mksh-history.png)
+
+[Editable D2 source](mksh-history.d2)
+
+**tcsh — newest to oldest**
+
+[![tcsh — newest to oldest](tcsh-history.svg)](tcsh-history.png)
+
+[Editable D2 source](tcsh-history.d2)
+
+The following are unchanged **core startup sequences at the examined checkpoints**, not claims about every intervening patch release or build option.
+
+| Shell | Current reference | Older verified checkpoint |
+| --- | --- | --- |
+| dash | [0.5.12](https://manpages.debian.org/bookworm/dash/dash.1.en.html) | [0.5.8](https://manpages.debian.org/stretch/dash/dash.1.en.html) |
+| BusyBox ash | [1.37 source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/) | [1.20 source](https://sources.debian.org/src/busybox/1:1.20.0-7/shell/ash.c/) |
+| mksh | [R59c](https://manpages.debian.org/trixie/mksh/mksh.1.en.html) | [R40+CVS](https://manpages.debian.org/wheezy/mksh/mksh.1.en.html) |
+| tcsh | [6.24.13](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html) | [6.20.00](https://manpages.debian.org/stretch/tcsh/tcsh.1.en.html) |
+
+Both examined ash implementations use login profiles then interactive ENV; the BusyBox source uses the relative .profile path in its login stage, so the chart shows the ordinary case where login starts in the home directory. Privileged invocation and build-dependent differences are outside this comparison. Both mksh manuals describe the non-privileged profile and ENV/default mkshrc choices. Both tcsh manuals document the usual startup order and note that compile-time choices may change it.
+
+### Historical coverage limits
+
+The main chart also documents current ksh93, traditional csh and PowerShell references. Their historical startup flows and release boundaries are not yet established here. They are not marked unchanged merely because no historical change has been found. The [GNU source archive](https://ftp.gnu.org/pub/gnu/bash/) and [Zsh archive](https://www.zsh.org/pub/) provide further release sources.
 
 ## Distribution-specific differences
 
@@ -411,66 +435,43 @@ upstream behaviour. Distribution packages can compile additional startup
 paths into the shell, install startup scripts that source other scripts,
 and provide initial user dotfiles. These are three distinct mechanisms.
 
-### Bash distribution comparison
+### Distribution startup paths
 
-[![Upstream Bash versus Gentoo, Debian, Fedora and Arch](bash-distributions.svg)](bash-distributions.png)
+**Bash — interactive startup and logout**
 
-[Editable D2 source](bash-distributions.d2)
+[![Bash — interactive startup and logout](distribution-bash.svg)](distribution-bash.png)
 
-Each distribution frame is one connected interactive Bash startup and
-shutdown flow. It begins with the same login decision and uses the same
-subprocess reference to the ordered user login-file search in Current shell
-startup. Only package-specific actions are tinted: purple for Gentoo,
-red for Debian, blue for Fedora and cyan for Arch. The arrow colours
-have no special meaning. A double-bordered rectangle refers to a
-delegated script or a named chart.
+[Editable D2 source](distribution-bash.d2)
 
-This comparison is for ordinary interactive native Bash, not the
-non-interactive or remote-command paths. The main Bash chart covers those
-paths; Debian 5.3-4 additionally enables NON_INTERACTIVE_LOGIN_SHELLS
-and SSH_SOURCE_BASHRC at compile time. Debian also enables the compiled
-/etc/bash.bash_logout file, as shown here. Personal login files can
-explicitly source ~/.bashrc; this is a user-file policy rather than
-automatic Bash behaviour. Default Debian and Arch skeleton examples are
-described in the references, not represented as unconditional imports.
+**Zsh — ordinary startup and logout**
 
-The Fedora lane is a documented default configuration example, not a
-claim about every Fedora release. Debian and Arch likewise depend on
-the installed profile and skeleton scripts. Changing a skeleton does not
-retroactively alter a user's home directory.
+[![Zsh — ordinary startup and logout](distribution-zsh.svg)](distribution-zsh.png)
 
-| OS label in current chart | Comparison |
-| --- | --- |
-| OS: profiles | System profile imports |
-| OS: Bash paths | Compiled global Bash rc and logout files |
-| OS: skeletons | Initial user configuration and explicit sourcing |
-| OS: Zsh paths | Global installation directory |
-| OS: Fish paths | System/vendor configuration directories |
-| OS: DM wrappers | Display-manager configuration and scripts |
-| OS: Xsession hooks | X11 startup scripts |
-| OS: session services | Desktop and service manager environment |
+[Editable D2 source](distribution-zsh.d2)
 
-Sources: [Fedora Bash configuration](https://fedoramagazine.org/customizing-bash/),
-[recent Fedora discussion of packaged profiles](https://discussion.fedoraproject.org/t/bash-startup-files-issues/175009),
-[Debian Bash 5.3-4 build patch](https://sources.debian.org/patches/bash/5.3-4/deb-bash-config.diff/),
-[Debian shell environment](https://www.debian.org/doc/manuals/debian-handbook/sect.shell-environment.html),
-[Arch Bash](https://wiki.archlinux.org/title/Bash),
-[Arch Bash 5.3 package files](https://archlinux.org/packages/core/x86_64/bash/files/).
-Exact release-specific Fedora Bash source, Zsh script contents and comparative Fish package overrides need further verification.
+**BusyBox ash — distribution login scripts**
 
-### Zsh distribution paths
+[![BusyBox ash — distribution login scripts](distribution-ash.svg)](distribution-ash.png)
 
-[![Zsh global path comparison](zsh-distributions.svg)](zsh-distributions.png)
+[Editable D2 source](distribution-ash.d2)
 
-[Editable D2 source](zsh-distributions.d2)
+Each shell has its own horizontal comparison, with the upstream reference first. Each comparison is a separate wide image, rather than wrapping comparable flows into a mosaic. Only distributions with a documented difference appear in the image. White nodes are common behaviour; coloured nodes also say ADDED or PATH, distinguishing extra steps from a changed compiled path. Purple denotes Gentoo, red Debian, blue Fedora, cyan Arch and light blue Alpine. The Bash row compares ordinary interactive invocation; the Zsh and ash rows cover ordinary login and interactive combinations. See the current shell chart for other Bash invocation paths. Default user skeleton scripts are not guaranteed to exist in an established home directory.
 
-Debian's global Zsh files use /etc/zsh rather than the upstream default /etc.
-Fedora 44's package lists the upstream paths; this establishes installed
-locations, not equivalent script contents. The same directory choice applies
-to global zshrc, zlogin and zlogout. User files remain under ZDOTDIR.
-[Debian Zsh manual](https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html),
-[Fedora 44 package file list](https://packages.fedoraproject.org/pkgs/zsh/zsh/fedora-44.html),
-[upstream build options](https://github.com/zsh-users/zsh/blob/master/configure.ac).
+| Shell | Package or distribution | Verified difference or finding |
+| --- | --- | --- |
+| Bash | Gentoo 5.3_p20-r1 | profile.env, profile.d, /etc/bash/bashrc and bashrc.d; compiled system rc and logout |
+| Bash | Debian 5.3-4 | Compiled /etc/bash.bashrc and /etc/bash.bash_logout; packaged /etc/profile imports; NON_INTERACTIVE_LOGIN_SHELLS and SSH_SOURCE_BASHRC enabled |
+| Bash | Fedora documented configuration | Profile scripts and default user skeleton source /etc/bashrc; exact release-specific source still to verify |
+| Bash | Arch documented package | System bashrc and logout paths and packaged profile imports |
+| Zsh | Debian 5.9.2-1 | Global startup and logout paths under /etc/zsh; path also documented in Debian 5.8 and 5.9 |
+| Zsh | Arch 5.9.2 | Global files under /etc/zsh; global zprofile sources /etc/profile |
+| Zsh | Gentoo 5.9.2 | Global files under /etc/zsh; zprofile imports profile.env and readable profile.d scripts |
+| ash | Alpine baselayout 3.8.0 | Packaged /etc/profile sets PATH, PAGER, umask and prompt, then sources readable /etc/profile.d/*.sh ([package source](https://github.com/alpinelinux/aports/blob/master/main/alpine-baselayout/profile), blob fbc3ba0cd506424c1b67b1a2397aa1097803ad25) |
+| Zsh | Fedora 44 (5.9-19.fc44) | **No modification to the global startup-file locations found.** Package lists upstream /etc paths; script contents and skeleton differences have not been compared, so this is not a claim of no modifications at all. No redundant lane is shown. |
+
+No checked package is labelled wholly unmodified unless both startup path and relevant script behaviour have been established. Historical Fedora Zsh modifications are documented in [Fedora bug 225454](https://bugzilla.redhat.com/show_bug.cgi?id=225454): the 4.2.6-1 package sourced /etc/profile from /etc/zprofile and conditionally sourced profile.d from /etc/zshrc; the report also identifies 4.3.4 as affected. This is a documented historical script difference, not evidence that it was removed from the current package. The modern Fedora file list alone cannot establish that. Debian's older 3.0.8 parallel-install package used /etc/zsh30, rather than the modern /etc/zsh. That was a packaging-specific path, not an upstream shell change. Arch's separate global Zsh paths were also documented in [a 2016 package issue](https://bugs.archlinux.org/task/48992). Other distribution and shell combinations remain unverified, including Fish, rather than being marked unchanged.
+
+References: [Bash startup](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html), [Debian Bash build patch](https://sources.debian.org/patches/bash/5.3-4/deb-bash-config.diff/), [Fedora configuration example](https://fedoramagazine.org/customizing-bash/), [Arch Bash](https://wiki.archlinux.org/title/Bash), [Arch Bash package files](https://archlinux.org/packages/core/x86_64/bash/files/), [Debian Zsh 5.9.2](https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html), [Debian Zsh 5.8](https://manpages.debian.org/bullseye/zsh-common/zsh.1.en.html), [Fedora 44 Zsh files](https://packages.fedoraproject.org/pkgs/zsh/zsh/fedora-44.html), [Arch Zsh manual](https://man.archlinux.org/man/zsh.1.en), [Arch Zsh setup](https://wiki.archlinux.org/title/Zsh), [Gentoo Zsh ebuild](https://github.com/gentoo/gentoo/blob/master/app-shells/zsh/zsh-5.9.2.ebuild) (blob a37445a26386c094cc1a4b8543f79672d9a6588a), [Gentoo Zsh profile](https://github.com/gentoo/gentoo/blob/master/app-shells/zsh/files/zprofile-6) (blob 11070d7f8d050b65a4b542dcf9d1d4c935aa82a7), [Debian Zsh 3.0.8](https://carta.tech/man/zsh30all).
 
 ### Gentoo: Bash
 
@@ -479,9 +480,7 @@ source inspected on 7 December 2026, normal non-Prefix installation.
 Installed configuration can differ because of configuration protection,
 package version, Prefix and local modifications.
 
-[![Gentoo Bash startup with system imports expanded](gentoo-bash.svg)](gentoo-bash.png)
-
-[Editable Gentoo Bash D2 source](gentoo-bash.d2)
+The Gentoo flow appears in the Bash row of the distribution paths chart above.
 
 On a login shell, baselayout's /etc/profile first imports /etc/profile.env
 if it exists. It is generated by env-update from /etc/env.d. After setting
@@ -498,10 +497,7 @@ guard returns before executing its snippets. A login user's personal
 startup file may also explicitly source ~/.bashrc; that is not automatic.
 
 The ebuild also defines SYS_BASH_LOGOUT as /etc/bash/bash_logout, used
-in the normal Bash login logout sequence. In the diagram, the system
-profile actions are expanded only once on the login path. The global
-Bash configuration actions are repeated on the non-login path to keep
-the distinct sources of invocation visible.
+in the normal Bash login logout sequence. The distribution chart identifies the different sources of invocation; the paragraphs above expand the script details.
 
 #### Source evidence
 
@@ -524,15 +520,11 @@ Debian or Ubuntu configuration. Debian's
 [Zsh manual](https://manpages.debian.org/experimental/zsh-common/zsh.1.en.html)
 shows the /etc/zsh global directory.
 
-Additional distribution charts should be derived from the exact packaged
-scripts and build options, not assumed from a distro family name. Fedora,
-Arch, Ubuntu, macOS and other Gentoo shell packages remain comparison
-targets. This article currently includes a full expanded Gentoo Bash
-diagram, not a complete distro-by-shell matrix.
+Additional distribution comparisons require exact packaged scripts and build options. The combined chart records verified differences rather than suggesting a complete distro-by-shell matrix.
 
 ### Graphical sessions on Gentoo
 
-The Gentoo Bash chart remains an expansion of shell startup only. For a
+The Gentoo Bash panel compares shell startup only. For a
 Gentoo graphical login, also inspect the installed display manager
 package and its session wrapper, the selected session desktop entry,
 the PAM policy and the desktop/compositor's own configuration. On
@@ -568,15 +560,15 @@ References are also recorded as comments in each editable D2 file. The links bel
 | Diagram | Source references |
 | --- | --- |
 | [startup](startup.d2) | [Bash startup and invocation](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [dash manual](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [BusyBox 1.37 source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/); [Zsh startup/shutdown](https://zsh.sourceforge.io/Doc/Release/Files.html); [Fish configuration (current)](https://fishshell.com/docs/current/language.html#configuration-files); [mksh](https://manpages.debian.org/trixie/mksh/mksh.1.en.html); [ksh93](https://dyn.manpages.debian.org/testing/ksh/ksh93.1.en.html); [tcsh](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html); [PowerShell profiles](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_profiles?view=powershell-7.5); [pwsh invocation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6) |
-| [shell type](shell-type.d2) | [Bash invocation](https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html); [dash invocation](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [ash source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/); [Zsh invocation](https://zsh.sourceforge.io/Doc/Release/Invocation.html); [Fish invocation](https://fishshell.com/docs/current/cmds/fish.html); [Fish runtime status](https://fishshell.com/docs/current/cmds/status.html); [mksh invocation](https://manpages.debian.org/trixie/mksh/mksh.1.en.html); [tcsh invocation](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html); [pwsh invocation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6) |
+| [Login detection](shell-login-type.d2), [interactive detection](shell-interactive-type.d2) | [Bash invocation](https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html); [dash invocation](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [ash source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/); [Zsh invocation](https://zsh.sourceforge.io/Doc/Release/Invocation.html); [Fish invocation](https://fishshell.com/docs/current/cmds/fish.html); [Fish runtime status](https://fishshell.com/docs/current/cmds/status.html); [mksh invocation](https://manpages.debian.org/trixie/mksh/mksh.1.en.html); [tcsh invocation](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html); [pwsh invocation](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6) |
 | [session overview](session-overview.d2) | [agetty](https://man7.org/linux/man-pages/man8/agetty.8.html); [login](https://man7.org/linux/man-pages/man1/login.1.html); [sshd](https://man.openbsd.org/sshd.8); [PAM session setup](https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html); [SDDM configuration](https://github.com/sddm/sddm/blob/develop/data/man/sddm.conf.rst.in) |
 | [graphical](graphical.d2) | [startx](https://manpages.debian.org/trixie/xinit/startx.1.en.html); [Xsession](https://manpages.debian.org/trixie/x11-common/Xsession.5.en.html); [SDDM session wrappers](https://github.com/sddm/sddm/tree/develop/data/scripts); [XDG autostart](https://specifications.freedesktop.org/autostart/latest/); [systemd session targets](https://www.freedesktop.org/software/systemd/man/latest/systemd.special.html) |
 | [display managers](display-managers.d2) | [SDDM scripts](https://github.com/sddm/sddm/tree/develop/data/scripts); [LightDM configuration](https://wiki.freedesktop.org/Software/LightDM/CommonConfiguration/); [Debian LightDM](https://wiki.debian.org/LightDM); [GNOME historical Wayland session notes](https://wiki.gnome.org/Initiatives/Wayland/SessionStart) |
+| [Bash history](bash-history.d2) | [Current Bash](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [2.05a archive](https://ftp.gnu.org/pub/old-gnu/Manuals/bash-2.05a/html_node/bashref_63.html) |
+| [Zsh history](zsh-history.d2) | [Current Zsh](https://zsh.sourceforge.io/Doc/Release/Files.html); [3.0.8 archive](https://carta.tech/man/zsh30all) |
+| Distribution paths | [Bash](distribution-bash.d2), [Zsh](distribution-zsh.d2), [ash](distribution-ash.d2); package evidence in the [distribution paths section](#distribution-startup-paths) |
+| Additional shell history | [dash](dash-history.d2), [BusyBox](busybox-history.d2), [mksh](mksh-history.d2), [tcsh](tcsh-history.d2); archived manuals and sources in the [history section](#dash-busybox-ash-mksh-and-tcsh-history) |
 | [fish history](fish-history.d2) | [Fish 2.0](https://fishshell.com/docs/2.0/index.html); [Fish 2.1](https://fishshell.com/docs/2.1/index.html); [Fish 2.3](https://fishshell.com/docs/2.3/index.html); [Fish 2.7](https://fishshell.com/docs/2.7/index.html); [Fish 3.0](https://fishshell.com/docs/3.0/index.html); [Fish 3.1](https://fishshell.com/docs/3.1/index.html); [Fish release notes](https://fishshell.com/docs/4.0/relnotes.html); [Fish 4.9.3 reference](https://fishshell.com/docs/current/language.html) |
-| [shell history](shell-history.d2) | [Bash 2.05a](https://ftp.gnu.org/pub/old-gnu/Manuals/bash-2.05a/html_node/bashref_63.html); [Bash release archives](https://ftp.gnu.org/pub/gnu/bash/); [Bash current](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [Zsh archives](https://www.zsh.org/pub/); [Zsh 3.0.8 manual mirror](https://carta.tech/man/zsh30all); [Zsh current](https://zsh.sourceforge.io/Doc/Release/Files.html); [dash 0.5.12](https://manpages.debian.org/bookworm/dash/dash.1.en.html); [BusyBox ash 1.37](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/) |
-| [bash distributions](bash-distributions.d2) | [Upstream Bash](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html); [Gentoo ebuild](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/bash-5.3_p20-r1.ebuild); [Gentoo profile](https://github.com/gentoo/baselayout/blob/master/etc/profile); [Gentoo bashrc](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bashrc-r2); [Debian build patch](https://sources.debian.org/patches/bash/5.3-4/deb-bash-config.diff/); [Debian shell environment](https://www.debian.org/doc/manuals/debian-handbook/sect.shell-environment.html); [Fedora configuration example (not release-specific proof)](https://fedoramagazine.org/customizing-bash/); [Arch package file list](https://archlinux.org/packages/core/x86_64/bash/files/); [Arch Bash configuration](https://wiki.archlinux.org/title/Bash) |
-| [gentoo bash](gentoo-bash.d2) | [Gentoo Bash ebuild](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/bash-5.3_p20-r1.ebuild); [Gentoo baselayout profile](https://github.com/gentoo/baselayout/blob/master/etc/profile); [Gentoo bashrc](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bashrc-r2); [Gentoo logout](https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bash_logout) |
-| [zsh distributions](zsh-distributions.d2) | [Upstream build options](https://github.com/zsh-users/zsh/blob/master/configure.ac); [Debian Zsh](https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html); [Fedora 44 package file list](https://packages.fedoraproject.org/pkgs/zsh/zsh/fedora-44.html) |
 
 
 
@@ -588,26 +580,3 @@ References are also recorded as comments in each editable D2 file. The links bel
 - [dash 0.5.12 manual](https://manpages.debian.org/bookworm/dash/dash.1.en.html)
 - [Zsh: Startup/Shutdown Files](https://zsh.sourceforge.io/Doc/Release/Files.html)
 
-### Regenerate the diagrams
-
-The top-level D2 files are rendering entry points. The shared
-files under [includes](includes/styles.d2) are imported definitions, not
-standalone images. The shared [Bash login-file cascade](includes/bash-login-files.d2)
-is used by the generic and Gentoo charts. The [interactive distribution flow](includes/bash-interactive-distribution.d2) supplies common stages to all five Bash distribution panels; it is an import, not an image or a separately published diagram. Shared styles and colour classes
-are imported by all diagrams. See [D2 imports](https://d2lang.com/tour/imports/)
-and [classes](https://d2lang.com/tour/classes/).
-
-From the article bundle, with D2 v0.10.1 and rsvg-convert installed:
-
-```sh
-for source in *.d2; do
-  stem="${source%.d2}"
-  d2 --layout=elk "$source" "$stem.svg"
-  rsvg-convert --keep-aspect-ratio --width 10000 --height 10000 "$stem.svg" > "$stem.png"
-done
-sha256sum *.d2 includes/*.d2 *.svg *.png > render.sha256
-sha256sum -c render.sha256
-```
-
-The checksum manifest records the imported sources and generated assets
-together for review. CI regenerates all entry points when an import changes.

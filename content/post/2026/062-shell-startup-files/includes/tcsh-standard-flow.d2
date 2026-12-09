@@ -1,0 +1,36 @@
+# Default tcsh compiled ordering; see historical comparison sources.
+ start: "tcsh" {class: entry}
+ fast: "-f (fast)?" {class: decision}
+ sys: "/etc/csh.cshrc" {class: action}
+ login: "Login shell?" {class: decision}
+ syslogin: "/etc/csh.login" {class: action}
+ hasrc: "~/.tcshrc present?" {class: decision}
+ rc: "~/.tcshrc" {class: action}
+ fallback: "~/.cshrc" {class: action}
+ login2: "Login shell?" {class: decision}
+ history: "Load history" {class: action}
+ userlogin: "~/.login" {class: action}
+ dirs: "Load directory stack" {class: action}
+ run: "Run shell commands" {class: action}
+ logout: "Normal login exit?" {class: decision}
+ sysout: "/etc/csh.logout" {class: action}
+ userout: "~/.logout" {class: action}
+ finish: "Exited" {class: terminal}
+ start -> fast
+ fast -> run: "Yes"
+ fast -> sys: "No"
+ sys -> login
+ login -> syslogin: "Yes"
+ login -> hasrc: "No"
+ syslogin -> hasrc
+ hasrc -> rc: "Yes"
+ hasrc -> fallback: "No"
+ rc -> login2
+ fallback -> login2
+ login2 -> history: "Yes"
+ history -> userlogin -> dirs -> run
+ login2 -> run: "No"
+ run -> logout
+ logout -> sysout: "Yes (if enabled)"
+ sysout -> userout -> finish
+ logout -> finish: "No"

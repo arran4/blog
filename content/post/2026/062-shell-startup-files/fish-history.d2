@@ -1,6 +1,7 @@
 # References for this diagram (see article for scope and evidence limitations):
 # Fish 2.0: https://fishshell.com/docs/2.0/index.html
 # Fish 2.1: https://fishshell.com/docs/2.1/index.html
+# Fish 2.2: https://www.typeerror.org/docs/fish~2.2
 # Fish 2.3: https://fishshell.com/docs/2.3/index.html
 # Fish 2.7: https://fishshell.com/docs/2.7/index.html
 # Fish 3.0: https://fishshell.com/docs/3.0/index.html
@@ -9,39 +10,13 @@
 # Fish 4.9.3 reference: https://fishshell.com/docs/current/language.html
 style.fill: "#FFFFFF"
 ...@includes/styles
+grid-rows: 1
 grid-columns: 4
-fish_early: "Fish 2.0–2.1\nEarliest verified manuals" {
- direction: down
- start: "Start" {class: entry}
- sys: "System config.fish" {class: action}
- user: "User config.fish" {class: action}
- end: "Ready" {class: terminal}
- start -> sys -> user -> end
-}
-fish_old: "Fish 2.3–3.0\nVerified manuals" {
- direction: down
- start: "Start" {class: entry}
- sys: "System config.fish" {class: action}
- snip: "Configuration snippets\n(introduced in 2.3)" {class: [action; historical_change]}
- user: "User config.fish" {class: action}
- end: "Ready" {class: terminal}
- start -> sys -> snip -> user -> end
-
-}
-fish_mid: "Fish 3.1–3.2\nNew ordering" {
- direction: down
- start: "Start" {class: entry}
- snip: "Configuration snippets\n(now before system config)" {class: [action; historical_change]}
- sys: "System config.fish" {class: action}
- user: "User config.fish" {class: action}
- end: "Ready" {class: terminal}
- start -> snip -> sys -> user -> end
-
-}
+grid-gap: 50
 fish_new: "Fish 3.3–4.9.3\nmodern reference" {
  direction: down
  start: "Start" {class: entry}
- skip: "--no-config?\\nAdded in 3.3" {class: [decision; historical_change]}
+ skip: "--no-config?\nAdded in 3.3" {class: decision; style.fill: "#FFDA8C"; style.stroke-width: 3}
  snip: "Configuration snippets" {class: action}
  sys: "System config.fish" {class: action}
  user: "User config.fish" {class: action}
@@ -52,4 +27,37 @@ fish_new: "Fish 3.3–4.9.3\nmodern reference" {
  skip -> snip: "No"
  snip -> sys -> user -> end2
 
+}
+
+fish_mid: "Fish 3.1–3.2\nNew ordering" {
+ direction: down
+ start: "Start" {class: entry}
+ snip: "Configuration snippets\n(now before system config)" {class: action; style.fill: "#FFDA8C"; style.stroke-width: 3}
+ sys: "System config.fish" {class: action}
+ user: "User config.fish" {class: action}
+ end: "Ready" {class: terminal}
+ start -> snip -> sys -> user -> end
+
+}
+
+fish_old: "Fish 2.3–3.0\nVerified manuals" {
+ direction: down
+ start: "Start" {class: entry}
+ shipped: "Shipped config.fish" {class: action}
+ sys: "System config.fish" {class: action}
+ snip: "Configuration snippets\n(introduced in 2.3)" {class: action; style.fill: "#FFDA8C"; style.stroke-width: 3}
+ user: "User config.fish" {class: action}
+ end: "Ready" {class: terminal}
+ start -> shipped -> sys -> snip -> user -> end
+
+}
+
+fish_early: "Fish 2.0–2.2\nEarliest verified manuals" {
+ direction: down
+ start: "Start" {class: entry}
+ shipped: "Shipped config.fish" {class: action}
+ sys: "System config.fish" {class: action}
+ user: "User config.fish" {class: action}
+ end: "Ready" {class: terminal}
+ start -> shipped -> sys -> user -> end
 }

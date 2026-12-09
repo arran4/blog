@@ -10,46 +10,9 @@
 # pwsh invocation: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6
 style.fill: "#FFFFFF"
 ...@includes/styles
-grid-columns: 3
-login: "How Bash, dash, ash,\\nmksh and Zsh detect login" {
- direction: down
- start: "Invocation" {class: entry}
- flag: "-l (or supported --login)?" {class: decision}
- argv: "Initial argv[0]\\nstarts with '-'?" {class: decision}
- yes: "Login" {class: terminal}
- no: "Non-login" {class: terminal}
- start -> flag
- flag -> yes: "Yes"
- flag -> argv: "No"
- argv -> yes: "Yes"
- argv -> no: "No"
-
-}
-fishlogin: "How Fish detects login" {
- direction: down
- start: "Invocation" {class: entry}
- flag: "-l / --login?" {class: decision}
- argv: "Initial argv[0]\\nstarts with '-'?" {class: decision}
- yes: "Login" {class: terminal}
- no: "Non-login" {class: terminal}
- start -> flag
- flag -> yes: "Yes"
- flag -> argv: "No"
- argv -> yes: "Yes"
- argv -> no: "No"
-
-}
-pwlogin: "How pwsh requests login" {
- direction: down
- start: "Invocation" {class: entry}
- flag: "-Login / -l?" {class: decision}
- yes: "Login" {class: terminal}
- no: "Non-login" {class: terminal}
- start -> flag
- flag -> yes: "Yes"
- flag -> no: "No"
-
-}
+grid-rows: 1
+grid-columns: 8
+grid-gap: 40
 interactive: "How Bash detects\ninteractive mode" {
   direction: down
   start: "Invocation" {class: entry}
@@ -72,7 +35,8 @@ interactive: "How Bash detects\ninteractive mode" {
   ttyerr -> yes: "Yes"
   ttyerr -> no: "No"
 }
-ash_i: "How BusyBox ash 1.37\\ndetects interactive mode" {
+
+ash_i: "How BusyBox ash 1.37\ndetects interactive mode" {
  direction: down
  start: "Invocation" {class: entry}
  force: "-i supplied?" {class: decision}
@@ -89,7 +53,8 @@ ash_i: "How BusyBox ash 1.37\\ndetects interactive mode" {
  tty -> no: "No"
 
 }
-dash_i: "How dash detects\\ninteractive mode" {
+
+dash_i: "How dash detects\ninteractive mode" {
  direction: down
  start: "Invocation" {class: entry}
  force: "-i supplied?" {class: decision}
@@ -106,7 +71,8 @@ dash_i: "How dash detects\\ninteractive mode" {
  tty -> no: "No"
 
 }
-mksh_i: "How mksh detects\\ninteractive mode" {
+
+mksh_i: "How mksh detects\ninteractive mode" {
  direction: down
  start: "Invocation" {class: entry}
  force: "-i supplied?" {class: decision}
@@ -123,7 +89,8 @@ mksh_i: "How mksh detects\\ninteractive mode" {
  tty -> no: "No"
 
 }
-zsh_i: "How Zsh detects\\ninteractive mode" {
+
+zsh_i: "How Zsh detects\ninteractive mode" {
  direction: down
  start: "Invocation" {class: entry}
  force: "-i supplied?" {class: decision}
@@ -140,7 +107,8 @@ zsh_i: "How Zsh detects\\ninteractive mode" {
  tty -> no: "No"
 
 }
-fish_i: "How Fish detects\\ninteractive mode" {
+
+fish_i: "How Fish detects\ninteractive mode" {
  direction: down
  start: "Invocation" {class: entry}
  force: "-i / --interactive?" {class: decision}
@@ -157,21 +125,8 @@ fish_i: "How Fish detects\\ninteractive mode" {
  tty -> no: "No"
 
 }
-csh_login: "How csh / tcsh detect login" {
- direction: down
- start: "Invocation" {class: entry}
- flag: "-l (where accepted)?" {class: decision}
- argv: "Initial argv[0]\\nstarts with '-'?" {class: decision}
- yes: "Login" {class: terminal}
- no: "Non-login" {class: terminal}
- start -> flag
- flag -> yes: "Yes"
- flag -> argv: "No"
- argv -> yes: "Yes"
- argv -> no: "No"
 
-}
-csh_i: "How csh / tcsh detect\\ninteractive mode" {
+csh_i: "How csh / tcsh detect\ninteractive mode" {
  direction: down
  start: "Invocation" {class: entry}
  force: "-i supplied?" {class: decision}
@@ -188,12 +143,13 @@ csh_i: "How csh / tcsh detect\\ninteractive mode" {
  tty -> no: "No"
 
 }
-pw_interactive: "How pwsh controls\\ninteraction" {
+
+pw_interactive: "How pwsh controls\ninteraction" {
  direction: down
  start: "Invocation" {class: entry}
  no: "-NonInteractive?" {class: decision}
  a: "Host prompts forbidden" {class: terminal}
- b: "Host interaction permitted\\n(not necessarily a TTY)" {class: terminal}
+ b: "Host interaction permitted\n(not necessarily a TTY)" {class: terminal}
  start -> no
  no -> a: "Yes"
  no -> b: "No"
