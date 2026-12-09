@@ -5,6 +5,7 @@ draft: false
 guidance: ["agent-management"]
 tags: ["agents", "automation", "chatgpt", "ci", "codex", "github", "orchestration", "workflow"]
 categories: ["Software Development", "LLM Instructions", "Automation"]
+discussion: "https://github.com/arran4/blog/discussions/313"
 ---
 
 <!-- cspell:words agy Codex dogfood handoff handoffs inspectable librsvg rsvg workstream workstreams -->

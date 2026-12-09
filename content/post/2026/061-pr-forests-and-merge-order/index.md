@@ -5,6 +5,7 @@ draft: false
 guidance: ["agent-management"]
 tags: ["agents", "git", "github", "pull-requests", "workflow", "architecture", "testing"]
 categories: ["Software Development", "LLM Instructions", "Automation"]
+discussion: "https://github.com/arran4/blog/discussions/314"
 ---
 
 <!-- cspell:words DAG retarget retargeted retargeting worktree worktrees workstream workstreams dogfood Antigravity -->
