@@ -7,7 +7,7 @@ categories: ["tools"]
 author: "Arran Ubels"
 discussion: "https://github.com/arran4/blog/discussions/301"
 ---
-<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec NON_INTERACTIVE_LOGIN_SHELLS SSH_SOURCE_BASHRC zsh30 Zshenv Zprofile Zshrc Zlogin Zlogout umask CVS baselayout Zshrc -->
+<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec NON_INTERACTIVE_LOGIN_SHELLS SSH_SOURCE_BASHRC zsh30 Zshenv Zprofile Zshrc Zlogin Zlogout umask CVS baselayout Zshrc noninteractive basename basenames read_init sysconf XDG_DATA_HOME XDG_DATA_DIRS glob globs -->
 A login can start a command interpreter, a remote command, an X11 desktop
 or a Wayland session. Those are related but different startup paths. This
 article maps the common Linux entry points first, then expands the
@@ -111,7 +111,7 @@ execution can change the paths.
 Fish normally reads its configuration for login and non-login, interactive
 and non-interactive invocations alike. In the 4.9.3 reference, user, system
 and vendor snippets are considered together; the first matching basename
-wins, and selected files execute in natural filename order. Then the system
+wins, and selected files execute in directory/glob order. Then the system
 config.fish and the user config.fish run, in that order. The user config
 directory defaults to ~/.config/fish; the system directory typically is
 /etc/fish. Built-in initialization and function autoloading are separate
@@ -355,79 +355,99 @@ Sources: [startx manual](https://manpages.debian.org/trixie/xinit/startx.1.en.ht
 
 ## Historical evolution
 
-Read each comparison from the most recent version on the left to the oldest verified version on the right. The paths are execution flows, not a timeline pretending that releases execute one another. A range means the documented core behaviour matches; intermediate unexamined releases are not guaranteed. Amber marks a documented historical change.
+Use this section to select a startup flow for the shell version you have installed. A version range describes the ordinary startup behaviour shown, not every change to the interpreter. Identical flows are shown once. Amber decisions or actions identify the version-dependent part, and common stages rejoin instead of repeating the entire flow.
+
+There are two evidence levels: **release boundary** means tagged source and/or release notes establish the transition; **sampled range** means the listed checkpoints match, but the intervening releases have not all been inspected. The latter is a useful reference, not a guarantee about an unexamined version. Earlier or later versions outside the displayed bounds are not classified.
+
+| Shell | Version range | Flow and evidence |
+| --- | --- | --- |
+| Bash | 2.05a–5.3 | [Shared core](#bash-history); sampled range |
+| Zsh | 3.0.8–5.9.2 | [Shared core](#zsh-history); sampled range |
+| Fish | 3.5–4.9.3 | [Fish flow](#fish-history); user data vendor path added in 3.5 |
+| Fish | 3.3–3.4.x | Same flow; --no-config available, XDG_DATA_DIRS vendor lookup |
+| Fish | 3.1–3.2.x | Same order; no --no-config, expanded vendor lookup |
+| Fish | 2.3–3.0.x | Same order; compiled vendor path, no --no-config |
+| Fish | 2.0–2.2.x | No snippet stage |
+| dash | 0.5.8–0.5.12 | [Shared core](#dash-busybox-ash-mksh-and-tcsh-history); sampled range |
+| BusyBox ash | 1.22–1.37 | [Home-relative profile](#dash-busybox-ash-mksh-and-tcsh-history); transition checked at 1.22.0 |
+| BusyBox ash | 1.20–1.21.x | Same pipeline, relative .profile |
+| mksh | R40+CVS–R59c | [Shared core](#dash-busybox-ash-mksh-and-tcsh-history); sampled range |
+| tcsh | 6.20.00–6.24.13 | [Shared core](#dash-busybox-ash-mksh-and-tcsh-history); sampled range |
 
 ### Bash history
 
-[![Bash startup flow across modern and archived reference versions](bash-history.svg)](bash-history.png)
+[![Shared ordinary Bash startup flow across sampled releases](bash-history.svg)](bash-history.png)
 
 [Editable D2 source](bash-history.d2)
 
-The ordinary native Bash core file selection is documented in [5.2/5.3](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html), [4.3](https://sources.debian.org/src/bash/4.3-11/doc/bashref.texi) and [2.05a](https://www.faqs.org/docs/bashman/bashref_63.html). The panels compare those checkpoints, not every historical flag, build option or distribution extension. No change in the core login-file search, interactive rc or noninteractive environment file is established between those checkpoints. The [Bash 2.05a compatibility notes](https://sources.debian.org/src/bash/2.05a-11/COMPAT/) explicitly describe startup-rule changes since 1.14, including native non-interactive BASH_ENV and interactive POSIX-mode ENV behaviour; the complete 1.14 flow is not reconstructed from those notes alone. Earlier releases and the precise boundaries of exceptional invocation behaviour remain unverified.
+The login-file search, ordinary interactive rc and native noninteractive BASH_ENV mechanisms match at the documented [2.05a](https://www.faqs.org/docs/bashman/bashref_63.html), [4.3](https://sources.debian.org/src/bash/4.3-11/doc/bashref.texi), [5.0](https://www.bashcookbook.com/bashinfo/source/bash-5.0/doc/bashref.html) and [5.2/5.3](https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html) checkpoints. One flow covers that shared core. The [2.05a compatibility notes](https://sources.debian.org/src/bash/2.05a-11/COMPAT/) explicitly record changes from 1.14 to 2.0 involving native noninteractive BASH_ENV and POSIX-mode ENV rules. Those notes do not establish the complete older flow. Remote exceptions, noninteractive login invocation and compilation flags are not verified across every release. The 2.0–2.05 interval and releases before 2.0 remain outside the sampled range.
 
 ### Zsh history
 
-[![Modern and archived Zsh startup and logout flow](zsh-history.svg)](zsh-history.png)
+[![Shared ordinary Zsh startup and logout sequence](zsh-history.svg)](zsh-history.png)
 
 [Editable D2 source](zsh-history.d2)
 
-The [current manual](https://zsh.sourceforge.io/Doc/Release/Files.html) and [3.0.8 archived Debian manual](https://carta.tech/man/zsh30all) describe the same ordinary core startup sequence. The historical panel normalizes the global directory (the archived Debian package actually used /etc/zsh30). Differences in RCS options, emulation and build configuration are outside this core comparison. Earlier releases and intervening release boundaries remain unverified; the two panels do not establish that every release was identical.
+The [3.0.8 archived manual](https://carta.tech/man/zsh30all), tagged initialization source at [4.0.9](https://github.com/zsh-users/zsh/blob/zsh-4.0.9/Src/init.c), [5.0.8](https://github.com/zsh-users/zsh/blob/zsh-5.0.8/Src/init.c), [5.4.2](https://github.com/zsh-users/zsh/blob/zsh-5.4.2/Src/init.c) and [current manual](https://zsh.sourceforge.io/Doc/Release/Files.html) agree on the ordinary initialization file sequence. Global paths are normalized to upstream defaults; Debian 3.0.8 used /etc/zsh30. Build-specific paths, RCS options and emulation are not covered by the shared range. The intervening release tags and earlier releases have not all been examined.
 
 ### Fish history
 
-[![Fish configuration startup newest to oldest](fish-history.svg)](fish-history.png)
+[![One Fish startup flow with version-dependent branches](fish-history.svg)](fish-history.png)
 
 [Editable D2 source](fish-history.d2)
 
-| Versions | Documented change | Reference |
-| --- | --- | --- |
-| 3.3–4.9.3 | Added --no-config; modern snippets before system configuration | [3.3 release notes](https://fishshell.com/docs/3.3/relnotes.html), [current manual](https://fishshell.com/docs/current/language.html#configuration-files) |
-| 3.1–3.2 | Snippets before system configuration | [3.1 manual](https://fishshell.com/docs/3.1/index.html), [3.2 manual](https://fishshell.com/docs/3.2/index) |
-| 2.3–3.0 | Shipped setup, system configuration, snippets, user configuration | [2.3 manual](https://fishshell.com/docs/2.3/index.html), [2.7 manual](https://fishshell.com/docs/2.7/index.html), [3.0 manual](https://fishshell.com/docs/3.0/index.html) |
-| 2.0–2.2 | Shipped setup, system and user configuration; no snippet stage documented | [2.0 manual](https://fishshell.com/docs/2.0/index.html), [2.1 manual](https://fishshell.com/docs/2.1/index.html), [2.2 archived manual](https://www.typeerror.org/docs/fish~2.2) |
+The earlier documentation listed the system config before snippets. Tagged executable source contradicts that order: read_init sources the shipped config, then system config, then user config; the shipped config itself sources snippets starting in 2.3. Thus the snippets precede the system config in the examined 2.3, 2.7 and 3.0 releases as well as modern releases. The 3.1 documentation reflects the actual ordering rather than establishing an implementation reorder.
 
-The internal bootstrap is not intended to be edited and is omitted from modern panels. The user's main configuration follows any snippets. The earliest Fish releases before 2.0 have not been verified.
+| Transition | Evidence |
+| --- | --- |
+| 2.0–2.2 | [2.0 startup source](https://github.com/fish-shell/fish-shell/blob/2.0.0/fish.cpp), [2.2 shipped config](https://github.com/fish-shell/fish-shell/blob/2.2.0/share/config.fish) |
+| 2.3.0 | [Shipped config adds snippet sourcing](https://github.com/fish-shell/fish-shell/blob/2.3.0/share/config.fish), [release notes](https://fishshell.com/docs/2.3/index.html) |
+| 2.7.1 and 3.0.0/3.0.2 | [2.7.1 shipped config](https://github.com/fish-shell/fish-shell/blob/2.7.1/share/config.fish), [3.0.0 shipped config](https://github.com/fish-shell/fish-shell/blob/3.0.0/share/config.fish), [3.0.2 startup source](https://github.com/fish-shell/fish-shell/blob/3.0.2/src/fish.cpp) |
+| 3.1.0 | [XDG_DATA_DIRS vendor lookup](https://github.com/fish-shell/fish-shell/blob/3.1.0/share/config.fish), [manual](https://fishshell.com/docs/3.1/index.html) |
+| 3.3.0 | [Startup skip condition](https://github.com/fish-shell/fish-shell/blob/3.3.0/src/fish.cpp), [release notes](https://fishshell.com/docs/3.3/relnotes.html) |
+| 3.5.0 | [User-data vendor directory added](https://github.com/fish-shell/fish-shell/blob/3.5.0/share/config.fish), [release notes](https://fishshell.com/docs/current/relnotes.html) |
+| 4.0.0 and 4.9.3 | [4.0.0 shipped config](https://github.com/fish-shell/fish-shell/blob/4.0.0/share/config.fish), [4.9.3 shipped config](https://github.com/fish-shell/fish-shell/blob/4.9.3/share/config.fish) |
+
+The examined source loops through user, system and vendor directory glob results in that order and skips duplicate basenames. The figure does not imply a global sort across all directories. The shipped/internal config is not intended for user editing. The version-qualified decisions describe available configuration features, not version comparisons performed by Fish itself. The chart covers normal invocation (not syntax-check-only mode); releases before 2.0 and individual patch changes remain outside this source survey.
 
 ### dash, BusyBox ash, mksh and tcsh history
 
-**dash — newest to oldest**
+**dash — shared sampled range**
 
-[![dash — newest to oldest](dash-history.svg)](dash-history.png)
+[![dash ordinary startup](dash-history.svg)](dash-history.png)
 
 [Editable D2 source](dash-history.d2)
 
-**BusyBox ash — newest to oldest**
+**BusyBox ash — version-dependent profile location**
 
-[![BusyBox ash — newest to oldest](busybox-history.svg)](busybox-history.png)
+[![BusyBox ash version-aware startup](busybox-history.svg)](busybox-history.png)
 
 [Editable D2 source](busybox-history.d2)
 
-**mksh — newest to oldest**
+**mksh — shared sampled range**
 
-[![mksh — newest to oldest](mksh-history.svg)](mksh-history.png)
+[![mksh ordinary startup](mksh-history.svg)](mksh-history.png)
 
 [Editable D2 source](mksh-history.d2)
 
-**tcsh — newest to oldest**
+**tcsh — shared sampled range**
 
-[![tcsh — newest to oldest](tcsh-history.svg)](tcsh-history.png)
+[![tcsh ordinary startup](tcsh-history.svg)](tcsh-history.png)
 
 [Editable D2 source](tcsh-history.d2)
 
-The following are unchanged **core startup sequences at the examined checkpoints**, not claims about every intervening patch release or build option.
+| Shell | Evidence |
+| --- | --- |
+| dash | [0.5.8](https://manpages.debian.org/stretch/dash/dash.1.en.html), [0.5.11](https://manpages.debian.org/bullseye/dash/dash.1.en.html), [0.5.12](https://manpages.debian.org/bookworm/dash/dash.1.en.html) |
+| BusyBox ash | [1.20.0](https://github.com/mirror/busybox/blob/1_20_0/shell/ash.c), [1.21.1](https://github.com/mirror/busybox/blob/1_21_1/shell/ash.c), [1.22.0](https://github.com/mirror/busybox/blob/1_22_0/shell/ash.c), [1.23.0](https://github.com/mirror/busybox/blob/1_23_0/shell/ash.c), [1.25.0](https://github.com/mirror/busybox/blob/1_25_0/shell/ash.c), [1.30.0](https://github.com/mirror/busybox/blob/1_30_0/shell/ash.c), [1.35.0](https://github.com/mirror/busybox/blob/1_35_0/shell/ash.c), [1.37 package](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/) |
+| mksh | [R40+CVS](https://manpages.debian.org/wheezy/mksh/mksh.1.en.html), [R54](https://manpages.debian.org/stretch/mksh/mksh.1.en.html), [R59c](https://manpages.debian.org/trixie/mksh/mksh.1.en.html) |
+| tcsh | [6.20](https://manpages.debian.org/stretch/tcsh/tcsh.1.en.html), [6.24](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html) |
 
-| Shell | Current reference | Older verified checkpoint |
-| --- | --- | --- |
-| dash | [0.5.12](https://manpages.debian.org/bookworm/dash/dash.1.en.html) | [0.5.8](https://manpages.debian.org/stretch/dash/dash.1.en.html) |
-| BusyBox ash | [1.37 source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/) | [1.20 source](https://sources.debian.org/src/busybox/1:1.20.0-7/shell/ash.c/) |
-| mksh | [R59c](https://manpages.debian.org/trixie/mksh/mksh.1.en.html) | [R40+CVS](https://manpages.debian.org/wheezy/mksh/mksh.1.en.html) |
-| tcsh | [6.24.13](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html) | [6.20.00](https://manpages.debian.org/stretch/tcsh/tcsh.1.en.html) |
-
-Both examined ash implementations use login profiles then interactive ENV; the BusyBox source uses the relative .profile path in its login stage, so the chart shows the ordinary case where login starts in the home directory. Privileged invocation and build-dependent differences are outside this comparison. Both mksh manuals describe the non-privileged profile and ENV/default mkshrc choices. Both tcsh manuals document the usual startup order and note that compile-time choices may change it.
+BusyBox ash changed the user login profile from a current-directory-relative .profile to a HOME-relative path between the 1.21.1 and 1.22.0 stable tags. The [original patch discussion](https://www.mail-archive.com/busybox%40busybox.net/msg18025.html) also identifies the change. Only that branch differs in the ordinary startup sequence shown. dash, mksh and tcsh have matching sampled core startup orders, so their previous duplicate pipelines have been removed. Privileged invocation, compile-time variations and individual patches remain outside the comparison.
 
 ### Historical coverage limits
 
-The main chart also documents current ksh93, traditional csh and PowerShell references. Their historical startup flows and release boundaries are not yet established here. They are not marked unchanged merely because no historical change has been found. The [GNU source archive](https://ftp.gnu.org/pub/gnu/bash/) and [Zsh archive](https://www.zsh.org/pub/) provide further release sources.
+The main chart also documents ksh93, traditional csh and PowerShell. Their historical release boundaries have not yet been established here. They are not marked unchanged merely because no change has been found. Further release-tag and runtime checking is necessary for a comprehensive history of all supported versions.
 
 ## Distribution-specific differences
 

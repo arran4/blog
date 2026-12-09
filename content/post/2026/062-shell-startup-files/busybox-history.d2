@@ -1,25 +1,36 @@
 style.fill: "#FFFFFF"
 ...@includes/styles
-# https://manpages.debian.org/bookworm/dash/dash.1.en.html
-# https://manpages.debian.org/stretch/dash/dash.1.en.html
+direction: down
+# https://github.com/mirror/busybox/blob/1_20_0/shell/ash.c
+# https://github.com/mirror/busybox/blob/1_21_1/shell/ash.c
+# https://github.com/mirror/busybox/blob/1_22_0/shell/ash.c
+# https://github.com/mirror/busybox/blob/1_30_0/shell/ash.c
+# https://github.com/mirror/busybox/blob/1_35_0/shell/ash.c
 # https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/
-# https://sources.debian.org/src/busybox/1:1.20.0-7/shell/ash.c/
-# https://manpages.debian.org/trixie/mksh/mksh.1.en.html
-# https://manpages.debian.org/wheezy/mksh/mksh.1.en.html
-# https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html
-# https://manpages.debian.org/stretch/tcsh/tcsh.1.en.html
-# BusyBox ash — ordinary startup
-grid-rows: 1
-grid-columns: 2
-grid-gap: 50
-modern: "BusyBox 1.37" {
- direction: down
- ...@includes/sh-standard-flow
-
-}
-
-archived: "BusyBox 1.20 (2012 package)" {
- direction: down
- ...@includes/sh-standard-flow
-
-}
+start: "BusyBox ash 1.20–1.37\nOrdinary startup" {class: entry}
+login: "Login shell?" {class: decision}
+sys: "/etc/profile" {class: action}
+version: "Version 1.22 or later?" {class: decision; style.fill: "#FFDA8C"; style.stroke-width: 3}
+home: "HOME set?" {class: decision}
+profile: "$HOME/.profile" {class: action; style.fill: "#FFDA8C"; style.stroke-width: 3}
+relative: "1.20–1.21.x: .profile\nRelative to current directory" {class: action; style.fill: "#FFDA8C"; style.stroke-width: 3}
+interactive: "Interactive?" {class: decision}
+envset: "ENV nonempty and permitted?" {class: decision}
+env: "Source file named by ENV" {class: action}
+run: "Run commands" {class: action}
+finish: "Exited" {class: terminal}
+start -> login
+login -> sys: "Yes"
+login -> interactive: "No"
+sys -> version
+version -> home: "Yes"
+version -> relative: "No"
+home -> profile: "Yes"
+home -> interactive: "No"
+profile -> interactive
+relative -> interactive
+interactive -> envset: "Yes"
+interactive -> run: "No"
+envset -> env: "Yes"
+envset -> run: "No"
+env -> run -> finish
