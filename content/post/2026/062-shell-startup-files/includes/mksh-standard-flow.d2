@@ -1,0 +1,22 @@
+# Ordinary non-privileged mksh; see historical comparison sources.
+ start: "mksh" {class: entry}
+ login: "Login shell?" {class: decision}
+ sys: "/etc/profile" {class: action}
+ user: "~/.profile" {class: action}
+ interactive: "Interactive?" {class: decision}
+ envset: "ENV non-empty?" {class: decision}
+ env: "Source expanded ENV" {class: action}
+ rc: "~/.mkshrc (build-dependent path)" {class: action}
+ run: "Run shell commands" {class: action}
+ finish: "Exited" {class: terminal}
+ start -> login
+ login -> sys: "Yes"
+ sys -> user -> interactive
+ login -> interactive: "No"
+ interactive -> envset: "Yes"
+ interactive -> run: "No"
+ envset -> env: "Yes"
+ envset -> rc: "No"
+ env -> run
+ rc -> run
+ run -> finish

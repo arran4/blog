@@ -1,0 +1,40 @@
+# Native Bash core flow; default flags and ordinary matching real/effective IDs.
+# https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+  ...@bash-login-files
+  start: "bash" {class: entry}
+  login: "Login shell?" {class: decision}
+  sysprofile: "/etc/profile" {class: action}
+  logininteractive: "Interactive?" {class: decision}
+  nonlogininteractive: "Interactive?" {class: decision}
+  remote: "Remote-command startup\nexception applies?" {class: decision}
+  sysrc: "System bashrc\nif compiled/configured" {class: action}
+  rc: "~/.bashrc\n(or --rcfile)" {class: action}
+  envset: "BASH_ENV set and\npermitted?" {class: decision}
+  env: "Source file named\nby $BASH_ENV" {class: action}
+  run: "Run shell commands" {class: action}
+  logout: "Interactive login exit\nor login shell calls exit?" {class: decision}
+  logoutfile: "~/.bash_logout\n(system logout if configured)" {class: action}
+  finish: "Exited" {class: terminal}
+  start -> login
+  login -> sysprofile: "Yes"
+  sysprofile -> has_bp
+  has_profile -> logininteractive: "No"
+  bp -> logininteractive
+  bl -> logininteractive
+  profile -> logininteractive
+  logininteractive -> run: "Yes"
+  logininteractive -> envset: "No"
+  login -> nonlogininteractive: "No"
+  nonlogininteractive -> sysrc: "Yes"
+  nonlogininteractive -> remote: "No"
+  remote -> sysrc: "Yes"
+  remote -> envset: "No"
+  sysrc -> rc
+  rc -> run
+  envset -> env: "Yes"
+  envset -> run: "No"
+  env -> run
+  run -> logout
+  logout -> logoutfile: "Yes"
+  logout -> finish: "No"
+  logoutfile -> finish

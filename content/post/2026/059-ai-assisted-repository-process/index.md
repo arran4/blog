@@ -5,6 +5,7 @@ draft: false
 guidance: ["agent-management"]
 tags: ["agents", "automation", "chatgpt", "ci", "codex", "github", "orchestration", "workflow"]
 categories: ["Software Development", "LLM Instructions", "Automation"]
+discussion: "https://github.com/arran4/blog/discussions/313"
 ---
 
 <!-- cspell:words agy Codex dogfood handoff handoffs inspectable librsvg rsvg workstream workstreams -->
@@ -14,6 +15,8 @@ My repository development process is neither a rigid waterfall nor a collection 
 **This is the current process reference.** It is designed for both human readers and a fresh Chat LLM that needs to determine where a workstream stands, what evidence is missing, what action it can take, and what to do next. The diagram is one canonical, editable workflow, with an optional design detail within the same SVG, not competing process versions. It models decision points, alternative routes, revisiting earlier work, and explicit endings.
 
 Normally I maintain **one conversation per coherent workstream**. That conversation can manage several related issues and a dependency tree of pull requests; other conversations can manage other projects or branches at the same time. Conversation is part of the working design discussion, while GitHub issues, PRs, commits and the supporting project repositories preserve durable decisions and observable outcomes.
+
+The workflow describes both current practice and the direction I am working towards. Actual work may revisit, overlap or defer activities; record the real state and evidence rather than reporting that an ideal step has occurred when it has not.
 
 ## Main process diagram
 
@@ -52,13 +55,13 @@ The six circular entry points are grouped inside a **START HERE** frame. Choose 
 
 The diagram includes a **large framed legend** with actual example nodes for each actor, circle/rectangle/diamond/oval samples, and miniature arrows showing the exact five connector styles. The legend examples are visual documentation only, with no links to workflow nodes. Phase names remain in this catalogue and the source comments; the large nested phase frames were removed because they increased whitespace and forced lengthy connector routes. Each node retains its stable ID and actor colour. **Shared responsibility does not imply shared approval authority:** a Chat LLM may classify complexity, select a repair path or recommend a release, but cannot make a human-owned merge, visibility, history-rewrite or release decision without the required approval.
 
-The actual connector determines caption placement. Prefer the centre of a short usable route and place captions near both ends of long routes (1,800 SVG units of routed length, a readability heuristic rather than a semantic threshold). Long departures name the outcome and destination; arrivals repeat the outcome with the originating checkpoint. Aim for a consistent offset of about 170 SVG units along the connector from either endpoint, adjusting for clearance; long START routes follow the same rule. Where narrow routing lanes leave no side space, use a compact caption aligned with the connector itself. CL05 uses a shared, arrowed collector with clickable source and outcome badges. Labels must be closer to their own route than to unrelated lines, outside decision and action shapes, and separated from other labels. Route colours and dash styles communicate the kind of transition, not its individual identity. Preserve full conditions and clickable forward/reverse links in the embedded model. Captions draw above continuous connectors with a narrow white glyph knockout, not large backing plates. At well-separated orthogonal crossings, small decorative white-gap bridges carry one continuous coloured foreground stroke over the other route; they indicate crossing without merging, whereas the CL05 collector uses explicit arrowed junctions. Bridges avoid captions, nodes and elbows and never change the underlying route geometry or link target. Keep independent short sequences adjacent, align natural handoff rows, and prefer adjusting routes or moving nodes to widening tangled corridors. Merge only connectors sharing the same destination, with visible arrowed junctions and source identities. The validator checks route proximity, competing connectors, duplicated captions, long-route coverage, graph semantics and links; full SVG/PNG visual review remains necessary for crossings and actual font rendering.
+The actual connector determines caption placement. Prefer the centre of a short usable route and place captions near both ends of long routes (1,800 SVG units of routed length, a readability heuristic rather than a semantic threshold). Long departures name the outcome and destination; arrivals repeat the outcome with the originating checkpoint. Aim for a consistent offset of about 170 SVG units along the connector from either endpoint, adjusting for clearance; long START routes follow the same rule. Where narrow routing lanes leave no side space, use a compact caption aligned with the connector itself. CL05 uses a shared, arrowed collector with clickable source and outcome badges immediately below each incoming arrow; its trunk is straight. Feeder elbows must not overshoot their assigned lane and reverse. Keep separate routing lanes clear of the parking node and final outcomes. Labels must be closer to their own route than to unrelated lines, outside decision and action shapes, and separated from other labels. Route colours and dash styles communicate the kind of transition, not its individual identity. Preserve full conditions and clickable forward/reverse links in the embedded model. Captions draw above continuous connectors with a narrow white glyph knockout, not large backing plates. At well-separated orthogonal crossings, small decorative white-gap bridges carry one continuous coloured foreground stroke over the other route; they indicate crossing without merging, whereas the CL05 collector uses explicit arrowed junctions. Bridges avoid captions, nodes and elbows and never change the underlying route geometry or link target. Keep independent short sequences adjacent, align natural handoff rows, and prefer adjusting routes or moving nodes to widening tangled corridors. Merge only connectors sharing the same destination, with visible arrowed junctions and source identities. The validator checks route proximity, competing connectors, duplicated captions, long-route coverage, graph semantics and links; full SVG/PNG visual review remains necessary for crossings and actual font rendering.
 
 ## How different work enters the shared pipeline
 
 A **new repository or first release** starts at [ST01](#node-st01), generally involves substantial [intent and Q&A](#node-pl01), explicit [repository bootstrap](#node-tr05), an initial roadmap, and a later [public opening audit](#node-rl04) if publishing the code publicly.
 
-A **feature, major improvement or minor improvement** shares [ST02](#node-st02). These are overlapping classifications, not separate implementation engines. A bounded additive feature may move from baseline inspection directly to [issue reconciliation](#node-sp01); a major architectural change normally takes multiple rounds of questioning, contradiction detection and a [PR dependency tree](#node-tr02).
+A **feature, major improvement or minor improvement** shares [ST02](#node-st02). These are overlapping classifications, not separate implementation engines. A bounded additive feature may move from baseline inspection directly to [issue reconciliation](#node-sp01); a major architectural change normally takes multiple rounds of questioning, contradiction detection and a [PR forest](#node-tr02).
 
 A **bug** starts at [ST03](#node-st03). It may be a straightforward fix after analysis, or a longer investigation. For interactive UI problems, particularly Flutter, I may reproduce the issue directly and supply debugger output, screenshots and observations to the Chat LLM. The [debugging decision](#node-bg02) can instead delegate analysis to chat or a coding model. Once the root cause is credible, the ordinary issue, PR and review cycle applies.
 
@@ -84,12 +87,12 @@ At [PL01](#node-pl01), distinguish the current application, the immediate target
 
 The prototype and backend design need not follow a fixed sequence. Frontend design may establish the backend requirements, an existing backend may shape a new interface, or both may proceed independently and exchange constraints as needed. At [PL05](#node-pl05), judge whether enough is known for the selected next step, not whether the entire application has been designed.
 
-The result has two broad uses:
+The result has two broad, compatible uses:
 
 - **Derive specifications:** use the prototype to clarify requirements, acceptance scenarios, issues and later implementation prompts without preserving its code.
 - **Use the prototype directly:** use it to generate a prompt, provide an exact reference in chat or on a temporary branch for a coding agent, or transform and integrate suitable prototype code where authorised. A design PR may be useful, but neither committing the prototype nor merging it into permanent history is compulsory.
 
-The relevant approved requirements still pass through [SP01–SP04](#node-sp01). The chosen output informs [EX02](#node-ex02) for a coding agent or [EX05](#node-ex05) for a suitable direct Chat LLM change. Neither use bypasses issue ownership, implementation boundaries or human merge authority. The design detail in the main diagram expands these existing checkpoints rather than adding compulsory stages to every workstream.
+For the selected implementation milestone, the relevant approved requirements pass through [SP01–SP04](#node-sp01). The chosen output informs [EX02](#node-ex02) for a coding agent or [EX05](#node-ex05) for a suitable direct Chat LLM change. Neither use bypasses issue ownership, implementation boundaries or human merge authority. The design detail in the main diagram expands these existing checkpoints rather than adding compulsory stages to every workstream.
 
 ## Issues, PRs, conversations and a dependency tree
 
@@ -97,13 +100,19 @@ The relevant approved requirements still pass through [SP01–SP04](#node-sp01).
 
 At [SP01](#node-sp01), search the current issue register before adding anything. At [SP02](#node-sp02), verify that an existing issue actually matches the work; update it with implementation details or clarify changed scope. Creation of an issue or major change to a human-owned issue requires the appropriate [human decision](#node-sp03). Keep PR descriptions and closing keywords consistent so GitHub can resolve the *correct* issues, rather than merely checking for the presence of "Fixes #..." text.
 
-For large work, [TR02](#node-tr02) produces a **PR tree**: a dependency and conflict graph, not necessarily a linear stack. Two siblings may be independently mergeable, while a child PR waits on a parent. Agents can develop as much of the tree as feasible within a selected **dogfood, testable or completion milestone**. [TR03](#node-tr03) chooses a branch whose prerequisites are satisfied; when one branch is blocked by a conflict or review, an independent sibling can progress. After each merge, reassess descendants against updated bases and tests. Never assume a graphically nearby PR is safe to merge.
+For substantial work, use a PR forest: independent roots and stacked dependencies, with one accountable resolving PR for each issue and one or more issues resolved per PR as a guideline. Review the actual base and prerequisite commits; merge to the default branch in dependency order unless a deliberate integration branch was explicitly agreed. Keep the human-facing action table limited to actions the maintainer can execute or approve next. [TR02](#node-tr02) plans the forest and [TR03](#node-tr03) selects an unblocked node. For branch selection, merge order, issue ownership and the action-table format, see [PR forests: issue ownership, dependency branches and action tables](/blog/post/2026/061-pr-forests-and-merge-order/).
+
+### Repository mutation scope
+
+Explicit human authorisation is required for mutations outside the repository or repositories authorised for the current task. Read-only search, inspection and preparation of proposals may proceed without that extra approval. Outside-scope comments, issue or PR creation, edits, closure, reopening and other writes require permission even if the operator owns the other repository, regardless of its popularity or star count. An authorised multi-repository task permits only its specified scope and operations; it is not blanket permission. Respect third-party human conversations and separate approval requirements for new issues, merges, releases and irreversible actions. The established project handoff policy permits its defined routine coordination updates; it does not authorise unrelated changes in the project information repository or other repositories.
 
 ## Implementation and continuous review
 
-At [EX01](#node-ex01), ask whether the Chat LLM can safely implement a **small, well-understood change directly**, given its tools and test access. Otherwise the Chat LLM creates a concrete [coding prompt](#node-ex02) for Codex, Agy or another capable worker. The coding agent may run in a container with broad permission to build, test and generate a complete PR tree. This is distinct from authorising merges, releases, history rewrites or unrelated scope changes.
+At [EX01](#node-ex01), ask whether the Chat LLM can safely implement a **small, well-understood change directly**, given its tools and test access. Otherwise the Chat LLM creates a concrete [coding prompt](#node-ex02) for Codex, Agy or another capable worker. The coding agent may run in a container with broad permission to build, test and generate a complete PR forest. This is distinct from authorising merges, releases, history rewrites or unrelated scope changes.
 
-The coding agent publishes real branches, commits and PRs with tests and links. At [RV01](#node-rv01), the Chat LLM independently inspects the actual cumulative diff, relevant PR head, issue requirements, PR dependency bases, review comments and CI. It must not treat an agent's completion message as proof. At [RV07](#node-rv07), I also review the direction and test the result where appropriate.
+The coding agent publishes real branches, commits and PRs with tests and links. At [RV01](#node-rv01), the Chat LLM independently inspects the actual cumulative diff, relevant PR head, issue requirements, PR dependency bases, review comments and CI. It must not treat an agent's completion message as proof.
+
+A coding-agent question, blocker or request for clarification is not a completion handoff. Respond to it in the appropriate agent channel, preserving the distinction between chat instructions and GitHub review comments. For local coding agents such as Codex CLI or Agy, provide a focused copy-and-paste continuation prompt or read-only diagnostic commands in chat; do not assume a GitHub mention invokes the worker. A published branch or PR is the durable handoff: inspect the actual head, cumulative diff, issue requirements, dependencies, and current CI/test evidence before accepting completion or preparing the next correction. If the agent reports completion without publishing the expected work, diagnose whether the changes are still local, a push failed, or the PR was not opened. Request the missing evidence or publication when appropriate; never infer that the task is complete from the report alone. Keep routine management in the current chat, and post GitHub comments only when useful and authorised, not merely to duplicate the conversation. At [RV07](#node-rv07), I also review the direction and test the result where appropriate.
 
 A **simple merge conflict or minor fix** can be handled by me or directly by the Chat LLM where its tools permit; publish and review again. A complex bug, conflict or code defect should get a focused coding-agent prompt. A disagreement with the design goes back to the Q&A loop; a mismatch against the issue register goes back to issue reconciliation. Each review pass asks what is actually wrong and selects the earliest useful stage to revisit.
 
@@ -128,16 +137,16 @@ After a completed or deferred milestone, reconcile trackers and any needed annou
 | Actor | Responsible for | Limitations and controls |
 | --- | --- | --- |
 | **Human** | Goals, voice descriptions, design answers and challenges, interactive debugging, PR direction, merge, publicity and exceptional release/rewrite consent | May defer or abandon; not expected to manually maintain routine labels or metadata |
-| **Human or Chat LLM** | Shared analysis/routing decisions: discovery depth, debugging strategy, issue sufficiency, PR-tree selection, implementation route, evidence review, next branch, and release recommendation | Either may decide within accepted scope and available tools; only the human can exercise the reserved merge/publication/irreversible authority |
-| **Chat LLM** | Research, Q&A, interactive prototypes, contradictions, issue/PR specification, prompt creation, PR-tree selection, review, CI interpretation, GitHub administration, closeout and trackers | May lack repository or terminal access; state must be checked with tools. Small direct fixes are conditional on capability and verification. Never claim a tool action or a passing check without evidence |
-| **Coding LLM** | Container-based implementation, debugging, tests, commits, PR tree creation, complex corrections | No independent authority over human-owned decisions; existing issue and PR specifications govern scope. A completed run is not a reviewed result |
+| **Human or Chat LLM** | Shared analysis/routing decisions: discovery depth, debugging strategy, issue sufficiency, PR-forest selection, implementation route, evidence review, next branch, and release recommendation | Either may decide within accepted scope and available tools; only the human can exercise the reserved merge/publication/irreversible authority |
+| **Chat LLM** | Research, Q&A, interactive prototypes, contradictions, issue/PR specification, prompt creation, PR-forest selection, review, CI interpretation, GitHub administration, closeout and trackers | May lack repository or terminal access; state must be checked with tools. Small direct fixes are conditional on capability and verification. Never claim a tool action or a passing check without evidence |
+| **Coding LLM** | Container-based implementation, debugging, tests, commits, PR forest creation, complex corrections | No independent authority over human-owned decisions; existing issue and PR specifications govern scope. A completed run is not a reviewed result |
 | **GitHub / CI** | Durable issues and PRs, current commits and branches, checks, release workflows, labels, publication and merge results | A failed, pending or absent check is not approval; branches and bot messages may be stale; repository policies must be respected |
 
 Repository-specific developer instructions, [blog guidance](/blog/guidance/) and applicable agent skills can inform implementation, but they are **inputs to a node**, not a separate compulsory stage in this diagram.
 
 ## Instructions to a fresh management LLM
 
-Read the raw `workflow.svg` metadata and checkpoint descriptions alongside live repository state. At intake, read the current project information record and, when a conversation link is supplied, maintain a minimal handoff pointer. Do not duplicate formal issue or PR records or assume an old handoff is current. Use a suitably restricted Git repository for project information to retain conversational, exploratory, personal and cross-project information that is unsuitable for public history. Respect public/private boundaries and inspect the owning issue record. For bug work, specify regression and visible scenario evidence and verify the diagnosis with the human after the PR when needed. Treat each node ID as a **checkpoint, not a mandatory sequential checklist**. First inspect the target repository, PRs/issues and the latest conversation context. Report the current node, concrete evidence, unresolved decisions, and the permitted next node(s). If the work is already at review, do not restart planning without reason. If a major design conflict appears, do not force a superficial patch: return to clarification and reconcile the issues. For design, use an interactive prototype when useful, in any suitable form. A single HTML page preview in chat is a convenient approximation for a graphical interface; a command-line application may need a different prototype. Iterate with recorded human feedback until the design direction is accepted, with explicit deferrals where necessary. This is distinct from implementation approval. Frontend and backend design may proceed independently or in either order. Derive specifications from the prototype or use it directly as prompt input, reference or transformation material; committing it is optional. Synchronise authorised issue records during design and keep unsuitable public details in the restricted project information repository.
+Read the raw `workflow.svg` metadata and checkpoint descriptions alongside live repository state. At intake, read the current project information record and, when a conversation link is supplied, maintain a minimal handoff pointer. Do not duplicate formal issue or PR records or assume an old handoff is current. Use a suitably restricted Git repository for project information to retain conversational, exploratory, personal and cross-project information that is unsuitable for public history. Respect public/private boundaries and inspect the owning issue record. For bug work, specify regression and visible scenario evidence and verify the diagnosis with the human after the PR when needed. Where feasible, demonstrate that the regression test fails on the unfixed baseline for the reported reason and passes after the fix; record why a baseline reproduction is impractical if necessary. Distinguish required pre-merge verification of the current PR (including a dogfood run where appropriate) from the intermediate integrated milestone check at TR07 → TR04. The latter must not defer evidence required to accept the current PR. Treat each node ID as a **checkpoint, not a mandatory sequential checklist**. First inspect the target repository, PRs/issues and the latest conversation context. Report the current node, concrete evidence, unresolved decisions, and the permitted next node(s). If the work is already at review, do not restart planning without reason. If a major design conflict appears, do not force a superficial patch: return to clarification and reconcile the issues. For design, use an interactive prototype when useful, in any suitable form. A single HTML page preview in chat is a convenient approximation for a graphical interface; a command-line application may need a different prototype. Iterate with recorded human feedback until the design direction is accepted, with explicit deferrals where necessary. This is distinct from implementation approval. Frontend and backend design may proceed independently or in either order. Derive specifications from the prototype or use it directly as prompt input, reference or transformation material; committing it is optional. Synchronise authorised issue records during design and keep unsuitable public details in the restricted project information repository.
 
 At each checkpoint: identify the workstream, inspect actual GitHub state, find the current actor and action, distinguish automatic routing from human approval, perform authorised work, verify tool results, then record the transition and any blocker. A Chat LLM without GitHub capabilities must say so and prepare an actionable prompt or human step instead of pretending it updated a PR. Conversely, when it *can* maintain an issue, PR description or merge-readiness state, it should not bounce routine administration to the coding worker.
 
@@ -148,7 +157,7 @@ Use these compact status fields when resuming a conversation:
 | Workstream | Repository, objective, conversation context and milestone |
 | Current node | One of the IDs linked below, plus actual GitHub refs |
 | Specification | Canonical issues, PRs and accepted decisions |
-| PR tree | Parent/child/sibling relationships, blockers and mergeable leaves |
+| PR forest | Parent/child/sibling relationships, blockers and mergeable leaves |
 | Verification | Tests, current head, CI classification and gaps |
 | Next action | Exact action, responsible actor, and any human approval required |
 | Exit | Completed, deferred with trigger, or abandoned |
@@ -165,13 +174,13 @@ When I supply a conversation URL, inspect the relevant project information and o
 
 For a defect, Chat first gathers reproduction evidence at [BG01](#node-bg01). At [BG02](#node-bg02), the owner chooses **Chat diagnosis**, **a coding agent** (Chat prepares a focused prompt for the human to hand off), or **human investigation** (Chat supplies steps, rationale, flow, expected outcomes and specific questions). [BG05](#node-bg05) is a decision: a plausible cause proceeds to [BG09](#node-bg09) to specify a regression test, while contradictory results return to reproduction or design. If Chat can safely make a small fix, [EX05](#node-ex05) explicitly takes the **Chat direct fix** route.
 
-Tests are not limited to unit tests. A good PR should update the original bug's regression test where practical, add or refine unit/integration checks, and include broad behavior-proving **TXTAR/txtar-style** or equivalent scenario tests and example output visible in the PR. [QA01](#node-qa01) evaluates that evidence before the review decision. No automated test suite is assumed to prove a UI is correct just because it passes.
+Tests are not limited to unit tests. A good PR should update the original bug's regression test where practical, add or refine unit/integration checks, and include broad behavior-proving **TXTAR/txtar-style** or equivalent scenario tests and example output visible in the PR. [QA01](#node-qa01) evaluates that evidence before the review decision. Where feasible, demonstrate that the regression test fails on the unfixed baseline for the reported reason and passes after the fix; record why a baseline reproduction is impractical if necessary. No automated test suite is assumed to prove a UI is correct just because it passes.
 
 After the PR exists, [RV12](#node-rv12) decides if the diagnosis or UI needs an additional human check. [RV15](#node-rv15) chooses a Playwright/other reliable visual harness where it exists, or gives the human a build, run, steps and evidence request. Screenshots, videos or scenario captures should be attached to the PR or made available in chat. [RV14](#node-rv14) routes wrong diagnoses **back to bug investigation**, faulty implementations back to correction, and only confirmed outcomes toward human merge approval.
 
 ## Layout and exceptional outcomes
 
-A **circle** at the top represents a starting request; the bottom completion node represents successful finish. Exceptional outcomes such as a blocked check, pending approval or abandoned work do not need to be at the absolute bottom. [TR04](#node-tr04) is now reachable via [RV10](#node-rv10) → [TR07](#node-tr07), so intermediate dogfood verification is a real checkpoint rather than an orphaned node. [RL04](#node-rl04) is an audit process followed by [RL09](#node-rl09), the safety decision; [RL08](#node-rl08) is a release-verification decision.
+A **circle** at the top represents a starting request; the bottom completion node represents successful finish. Exceptional outcomes such as a blocked check, pending approval or abandoned work do not need to be at the absolute bottom. [TR04](#node-tr04) is now reachable via [RV10](#node-rv10) → [TR07](#node-tr07), so intermediate dogfood verification is a real checkpoint rather than an orphaned node. Distinguish required pre-merge verification of the current PR (including a dogfood run where appropriate) from the intermediate integrated milestone check at TR07 → TR04. The latter must not defer evidence required to accept the current PR. [RL04](#node-rl04) is an audit process followed by [RL09](#node-rl09), the safety decision; [RL08](#node-rl08) is a release-verification decision.
 
 ## Example scenario runs to validate the process
 
@@ -207,17 +216,17 @@ These are **proposed examples for review**, not claims that a particular histori
 
 **Review question:** Is the proposed issue approval a standard gate for minor features, or should an already authorised workstream permit routine issue updates without interrupting me?
 
-### Scenario D — Major change, iterative clarification and a branching PR tree
+### Scenario D — Major change, iterative clarification and a branching PR forest
 
-**Situation:** A long voice brief initiates a substantial redesign. Chat inspects the code and finds contradictions. Several rounds of questions are needed; the roadmap produces multiple issues and a PR dependency tree with independent siblings.
+**Situation:** A long voice brief initiates a substantial redesign. Chat inspects the code and finds contradictions. Several rounds of questions are needed; the roadmap produces multiple issues and a PR forest with independent siblings.
 
 **Trace:** [ST02](#node-st02) → [WS01–WS03](#node-ws01) → [PL01](#node-pl01) → [PL02](#node-pl02) → [PL03](#node-pl03) → [PL04](#node-pl04) → [PL02](#node-pl02) (repeat as needed) → [PL05](#node-pl05) → [SP01–SP04](#node-sp01) → [TR01](#node-tr01) → [TR02](#node-tr02) → [TR03](#node-tr03).
 
-**PR-tree loop:** [EX01–EX04](#node-ex01) → [RV01–RV09](#node-rv01) → [RV10](#node-rv10) → [TR03](#node-tr03). If one PR's required parent is blocked, work on a different independent sibling. Review can take [RV04](#node-rv04) → [SP01](#node-sp01) when issues need correction, or [RV04](#node-rv04) → [PL01](#node-pl01) when the architectural intent changes. Human testing can target an intermediate dogfood milestone.
+**PR-forest loop:** [EX01–EX04](#node-ex01) → [RV01–RV09](#node-rv01) → [RV10](#node-rv10) → [TR03](#node-tr03). If one PR's required parent is blocked, work on a different independent sibling. Review can take [RV04](#node-rv04) → [SP01](#node-sp01) when issues need correction, or [RV04](#node-rv04) → [PL01](#node-pl01) when the architectural intent changes. Human testing can target an intermediate dogfood milestone.
 
 **Evidence:** Durable issue tree and cross-links, explicit parent dependencies, stack bases, reviews and milestones. After the chosen milestone, complete the issue/PR audit and consider a major or minor release based on the actual compatibility changes.
 
-**Review question:** Is [RV10](#node-rv10) → [TR07](#node-tr07) → [TR04](#node-tr04) the right place for the dogfood checkpoint, or should it precede more PR merges?
+**Review question:** Is the selected integrated dogfood milestone at [RV10](#node-rv10) → [TR07](#node-tr07) → [TR04](#node-tr04) useful, and which dogfood evidence is necessary before each individual PR can merge?
 
 ### Scenario E — Automated update plus CI quota limitation
 
@@ -292,7 +301,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### ST05 — Existing work {#node-st05}
 
-**Actor:** Human. **State:** Resume an issue, PR or stalled task. Resume an existing issue, PR tree or review checkpoint.
+**Actor:** Human. **State:** Resume an issue, PR or stalled task. Resume an existing issue, PR forest or review checkpoint.
 
 **Enter from:** Pick this circle in the framed **START HERE** group.
 
@@ -528,7 +537,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 **Move to:** [TR01 Work size and dependency?](#node-tr01) **when existing repository**; [TR05 Bootstrap repository](#node-tr05) **when new approved repo**.
 
-### PR-tree planning and dogfood checkpoints
+### PR-forest planning and dogfood checkpoints
 
 #### TR01 — Work size and dependency? {#node-tr01}
 
@@ -536,9 +545,9 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 **Enter from:** [TR05 Bootstrap repository](#node-tr05) (repository ready); [SP06 Repository already exists?](#node-sp06) (existing repository).
 
-**Move to:** [TR02 Plan PR dependency tree](#node-tr02) **when complex / dependent**; [EX01 Who implements?](#node-ex01) **when single PR**.
+**Move to:** [TR02 Plan PR forest](#node-tr02) **when complex / dependent**; [EX01 Who implements?](#node-ex01) **when single PR**.
 
-#### TR02 — Plan PR dependency tree {#node-tr02}
+#### TR02 — Plan PR forest {#node-tr02}
 
 **Actor:** Chat LLM. **State:** Map PR dependencies and merge order. Map sibling PRs that can merge independently and dependent children that must wait.
 
@@ -550,7 +559,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 **Actor:** Human or Chat LLM. **State:** Pick work that is ready and unblocked. Choose a ready node; if one branch blocks, advance an independent sibling.
 
-**Enter from:** [TR02 Plan PR dependency tree](#node-tr02) (tree dependencies); [RV10 More work in PR tree?](#node-rv10) (next sibling / child); [TR07 Dogfood milestone needed?](#node-tr07) (more work first).
+**Enter from:** [TR02 Plan PR forest](#node-tr02) (tree dependencies); [RV10 More work in PR forest?](#node-rv10) (next sibling / child); [TR07 Dogfood milestone needed?](#node-tr07) (more work first).
 
 **Move to:** [TR06 Runnable branch available?](#node-tr06) **when check dependency status**.
 
@@ -580,9 +589,9 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### TR07 — Dogfood milestone needed? {#node-tr07}
 
-**Actor:** Human or Chat LLM. **State:** Decide whether to test the milestone. After a PR-tree checkpoint, decide if a runnable milestone needs human testing before closeout.
+**Actor:** Human or Chat LLM. **State:** Decide whether to test the milestone. After a PR-forest checkpoint, decide if a runnable milestone needs human testing before closeout.
 
-**Enter from:** [RV10 More work in PR tree?](#node-rv10) (milestone reached).
+**Enter from:** [RV10 More work in PR forest?](#node-rv10) (milestone reached).
 
 **Move to:** [TR04 Dogfood checkpoint](#node-tr04) **when dogfood required**; [CL01 Audit issues and PRs](#node-cl01) **when no more testing**; [TR03 Select runnable node](#node-tr03) **when more work first**.
 
@@ -610,9 +619,9 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 **Enter from:** [EX02 Prepare implementation](#node-ex02) (prompt approved).
 
-**Move to:** [EX04 Publish PR tree](#node-ex04) **when tests and code**.
+**Move to:** [EX04 Publish PR forest](#node-ex04) **when tests and code**.
 
-#### EX04 — Publish PR tree {#node-ex04}
+#### EX04 — Publish PR forest {#node-ex04}
 
 **Actor:** Coding LLM. **State:** Push code and open linked pull requests. Push real commits and create the promised PRs, with explicit dependent bases and linked issues.
 
@@ -642,7 +651,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 **Actor:** Chat LLM. **State:** Inspect what the PR actually contains. Verify published commits, comments, PR metadata, dependencies and fresh tests.
 
-**Enter from:** [TR04 Dogfood checkpoint](#node-tr04) (test milestone); [EX04 Publish PR tree](#node-ex04) (published); [EX05 Chat direct fix](#node-ex05) (published); [RV05 Small repair](#node-rv05) (republished); [WS04 Choose the starting route?](#node-ws04) (resume PR).
+**Enter from:** [TR04 Dogfood checkpoint](#node-tr04) (test milestone); [EX04 Publish PR forest](#node-ex04) (published); [EX05 Chat direct fix](#node-ex05) (published); [RV05 Small repair](#node-rv05) (republished); [WS04 Choose the starting route?](#node-ws04) (resume PR).
 
 **Move to:** [RV02 Inspect CI evidence](#node-rv02) **when current head**.
 
@@ -708,9 +717,9 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 **Enter from:** [RV08 Merge approved?](#node-rv08) (approved).
 
-**Move to:** [RV10 More work in PR tree?](#node-rv10) **when merged**.
+**Move to:** [RV10 More work in PR forest?](#node-rv10) **when merged**.
 
-#### RV10 — More work in PR tree? {#node-rv10}
+#### RV10 — More work in PR forest? {#node-rv10}
 
 **Actor:** Human or Chat LLM. **State:** Continue another PR or close the milestone. Update bases and conflicts; choose another ready sibling or pause dependent branch.
 
@@ -786,7 +795,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 #### CL03 — Refresh project handoff {#node-cl03}
 
-**Actor:** Chat LLM. **State:** Keep only current links and next steps. Update the project information repository with roadmap, workstream and current milestone.
+**Actor:** Chat LLM. **State:** Refresh coordination information. Update the project information repository with the roadmap, current milestone and resumption links; preserve appropriate private exploration and avoid duplicating formal specifications.
 
 **Enter from:** [CL02 Notify dependencies](#node-cl02) (notify).
 
@@ -804,7 +813,7 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 **Actor:** Chat LLM. **State:** Save the blocker and resumption link. When pausing, update the project information repository with current chat link, blocker, next action and relevant issue/PR, not duplicate task details.
 
-**Enter from:** [PL05 Enough specified?](#node-pl05) (defer); [RV08 Merge approved?](#node-rv08) (hold); [RV10 More work in PR tree?](#node-rv10) (remaining work blocked); [RL02 Publish now?](#node-rl02) (defer release); [RL05 History rewrite needed?](#node-rl05) (rewrite consent pending); [RL08 Release verified?](#node-rl08) (publishing failed); [SP05 Issue approval received?](#node-sp05) (not approved); [TR06 Runnable branch available?](#node-tr06) (all blocked); [RV17 Required CI available?](#node-rv17) (required checks blocked).
+**Enter from:** [PL05 Enough specified?](#node-pl05) (defer); [RV08 Merge approved?](#node-rv08) (hold); [RV10 More work in PR forest?](#node-rv10) (remaining work blocked); [RL02 Publish now?](#node-rl02) (defer release); [RL05 History rewrite needed?](#node-rl05) (rewrite consent pending); [RL08 Release verified?](#node-rl08) (publishing failed); [SP05 Issue approval received?](#node-sp05) (not approved); [TR06 Runnable branch available?](#node-tr06) (all blocked); [RV17 Required CI available?](#node-rv17) (required checks blocked).
 
 **Move to:** [EN02 Deferred / blocked](#node-en02) **when handoff parked**.
 
@@ -918,9 +927,9 @@ The ID is stable across the blog and the raw SVG's per-node machine-readable des
 
 ## Notes
 
-This process intentionally leaves choices reversible. A human may change the scope, abandon a line of development, park work for later, or take a different ready branch in a PR tree. A CI quota failure, coding-agent exit, or conflict does not automatically mean the specification failed. The diagram describes **how decisions are made and persisted**, not a guarantee that every path always runs.
+This process intentionally leaves choices reversible. A human may change the scope, abandon a line of development, park work for later, or take a different ready branch in a PR forest. A CI quota failure, coding-agent exit, or conflict does not automatically mean the specification failed. The diagram describes **how decisions are made and persisted**, not a guarantee that every path always runs.
 
-The current workstream can span several coding sessions and PRs. An issue may outlive one implementation attempt and a PR tree may serve one milestone without exhausting the roadmap. If the workflow has changed while work is in progress, reconcile the durable records and continue from the correct node; do not silently apply obsolete plans.
+The current workstream can span several coding sessions and PRs. An issue may outlive one implementation attempt and a PR forest may serve one milestone without exhausting the roadmap. If the workflow has changed while work is in progress, reconcile the durable records and continue from the correct node; do not silently apply obsolete plans.
 
 ### Editing and exporting the native SVG
 

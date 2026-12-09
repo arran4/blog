@@ -1,0 +1,71 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Bash invocation: https://www.gnu.org/software/bash/manual/html_node/Invoking-Bash.html
+# dash invocation: https://manpages.debian.org/bookworm/dash/dash.1.en.html
+# ash source: https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/
+# Zsh invocation: https://zsh.sourceforge.io/Doc/Release/Invocation.html
+# Fish invocation: https://fishshell.com/docs/current/cmds/fish.html
+# Fish runtime status: https://fishshell.com/docs/current/cmds/status.html
+# mksh invocation: https://manpages.debian.org/trixie/mksh/mksh.1.en.html
+# tcsh invocation: https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html
+# pwsh invocation: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.6
+style.fill: "#FFFFFF"
+...@includes/styles
+grid-rows: 1
+grid-columns: 4
+grid-gap: 40
+login: "How Bash, dash, ash,\nmksh and Zsh detect login" {
+ direction: down
+ start: "Invocation" {class: entry}
+ flag: "-l (or supported --login)?" {class: decision}
+ argv: "Initial argv[0]\nstarts with '-'?" {class: decision}
+ yes: "Login" {class: terminal}
+ no: "Non-login" {class: terminal}
+ start -> flag
+ flag -> yes: "Yes"
+ flag -> argv: "No"
+ argv -> yes: "Yes"
+ argv -> no: "No"
+
+}
+
+fishlogin: "How Fish detects login" {
+ direction: down
+ start: "Invocation" {class: entry}
+ flag: "-l / --login?" {class: decision}
+ argv: "Initial argv[0]\nstarts with '-'?" {class: decision}
+ yes: "Login" {class: terminal}
+ no: "Non-login" {class: terminal}
+ start -> flag
+ flag -> yes: "Yes"
+ flag -> argv: "No"
+ argv -> yes: "Yes"
+ argv -> no: "No"
+
+}
+
+csh_login: "How csh / tcsh detect login" {
+ direction: down
+ start: "Invocation" {class: entry}
+ flag: "-l (where accepted)?" {class: decision}
+ argv: "Initial argv[0]\nstarts with '-'?" {class: decision}
+ yes: "Login" {class: terminal}
+ no: "Non-login" {class: terminal}
+ start -> flag
+ flag -> yes: "Yes"
+ flag -> argv: "No"
+ argv -> yes: "Yes"
+ argv -> no: "No"
+
+}
+
+pwlogin: "How pwsh requests login" {
+ direction: down
+ start: "Invocation" {class: entry}
+ flag: "-Login / -l?" {class: decision}
+ yes: "Login" {class: terminal}
+ no: "Non-login" {class: terminal}
+ start -> flag
+ flag -> yes: "Yes"
+ flag -> no: "No"
+
+}

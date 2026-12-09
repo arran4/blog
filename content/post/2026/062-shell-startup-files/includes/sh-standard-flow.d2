@@ -1,0 +1,21 @@
+# Ordinary sh-family core; see source references in other-shell-history.d2.
+  start: "sh / ash" {class: entry}
+  login: "Login shell?" {class: decision}
+  sysprofile: "/etc/profile" {class: action}
+  profile: "~/.profile" {class: action}
+  interactive: "Interactive?" {class: decision}
+  envset: "ENV set and\npermitted?" {class: decision}
+  env: "Source file named\nby $ENV" {class: action}
+  run: "Run shell commands" {class: action}
+  finish: "Exited" {class: terminal}
+  start -> login
+  login -> sysprofile: "Yes"
+  sysprofile -> profile
+  profile -> interactive
+  login -> interactive: "No"
+  interactive -> envset: "Yes"
+  interactive -> run: "No"
+  envset -> env: "Yes"
+  envset -> run: "No"
+  env -> run
+  run -> finish

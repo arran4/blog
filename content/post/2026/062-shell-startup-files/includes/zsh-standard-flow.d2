@@ -1,0 +1,39 @@
+# Shared ordinary Zsh startup and shutdown; default RCS/GLOBAL_RCS, optional files.
+# https://zsh.sourceforge.io/Doc/Release/Files.html
+  start: "zsh" {class: entry}
+  sysenv: "/etc/zshenv" {class: action}
+  userenv: "$ZDOTDIR/.zshenv" {class: action}
+  login: "Login shell?" {class: decision}
+  sysprofile: "/etc/zprofile" {class: action}
+  profile: "$ZDOTDIR/.zprofile" {class: action}
+  interactive: "Interactive?" {class: decision}
+  sysrc: "/etc/zshrc" {class: action}
+  rc: "$ZDOTDIR/.zshrc" {class: action}
+  login2: "Login shell?" {class: decision}
+  syslogin: "/etc/zlogin" {class: action}
+  userlogin: "$ZDOTDIR/.zlogin" {class: action}
+  run: "Run shell commands" {class: action}
+  logout: "Normal login\nshell exit?" {class: decision}
+  userlogout: "$ZDOTDIR/.zlogout" {class: action}
+  syslogout: "/etc/zlogout" {class: action}
+  finish: "Exited" {class: terminal}
+  start -> sysenv
+  sysenv -> userenv
+  userenv -> login
+  login -> sysprofile: "Yes"
+  sysprofile -> profile
+  profile -> interactive
+  login -> interactive: "No"
+  interactive -> sysrc: "Yes"
+  sysrc -> rc
+  rc -> login2
+  interactive -> login2: "No"
+  login2 -> syslogin: "Yes"
+  syslogin -> userlogin
+  userlogin -> run
+  login2 -> run: "No"
+  run -> logout
+  logout -> userlogout: "Yes"
+  userlogout -> syslogout
+  syslogout -> finish
+  logout -> finish: "No"

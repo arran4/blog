@@ -1,0 +1,35 @@
+# References for this diagram (see article for scope and evidence limitations):
+# Upstream Bash: https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html
+# Gentoo ebuild: https://github.com/gentoo/gentoo/blob/master/app-shells/bash/bash-5.3_p20-r1.ebuild
+# Gentoo profile: https://github.com/gentoo/baselayout/blob/master/etc/profile
+# Gentoo bashrc: https://github.com/gentoo/gentoo/blob/master/app-shells/bash/files/bashrc-r2
+# Debian build patch: https://sources.debian.org/patches/bash/5.3-4/deb-bash-config.diff/
+# Debian shell environment: https://www.debian.org/doc/manuals/debian-handbook/sect.shell-environment.html
+# Fedora configuration example (not release-specific proof): https://fedoramagazine.org/customizing-bash/
+# Arch package file list: https://archlinux.org/packages/core/x86_64/bash/files/
+# Arch Bash configuration: https://wiki.archlinux.org/title/Bash
+# Zsh upstream: https://zsh.sourceforge.io/Doc/Release/Files.html
+# Debian: https://manpages.debian.org/unstable/zsh-common/zsh.1.en.html
+# Arch: https://wiki.archlinux.org/title/Zsh
+# Gentoo: https://github.com/gentoo/gentoo/blob/master/app-shells/zsh/files/zprofile-6
+style.fill: "#FFFFFF"
+...@includes/styles
+# BusyBox ash — distribution login script
+grid-rows: 1
+grid-columns: 2
+grid-gap: 50
+upstream: "Upstream ash 1.37" {
+ direction: down
+ ...@includes/sh-standard-flow
+
+}
+alpine: "Alpine baselayout 3.8.0" {
+ direction: down
+ ...@includes/sh-standard-flow
+ sysprofile.label: "/etc/profile\nADDED: PATH, PAGER, umask, prompt;\nsource readable /etc/profile.d/*.sh"
+ sysprofile.style.fill: "#B8D9EC"
+ sysprofile.style.stroke-width: 3
+
+}
+
+

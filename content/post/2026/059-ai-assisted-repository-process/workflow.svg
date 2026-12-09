@@ -21,7 +21,7 @@
   "nodeDescriptionSelector": "g[data-workflow-node] &gt; desc",
   "nodeCount": 80,
   "transitionCount": 124,
-  "managementInstructions": "Read this standalone SVG's metadata workflow-model and each checkpoint's &lt;desc&gt; instructions. No other files are required for the workflow. At intake, read the current project information record and, when a conversation link is supplied, maintain a minimal handoff pointer. Do not duplicate formal issue or PR records or assume an old handoff is current. Use a suitably restricted Git repository for project information to retain conversational, exploratory, personal and cross-project information that is unsuitable for public history. Respect public/private boundaries and inspect the owning issue record. For bug work, specify regression and visible scenario evidence and verify the diagnosis with the human after the PR when needed. Treat each node ID as a **checkpoint, not a mandatory sequential checklist**. First inspect the target repository, PRs/issues and the latest conversation context. Report the current node, concrete evidence, unresolved decisions, and the permitted next node(s). If the work is already at review, do not restart planning without reason. If a major design conflict appears, do not force a superficial patch: return to clarification and reconcile the issues. For design, use an interactive prototype when useful, in any suitable form. A single HTML page preview in chat is a convenient approximation for a graphical interface; a command-line application may need a different prototype. Iterate with recorded human feedback until the design direction is accepted, with explicit deferrals where necessary. This is distinct from implementation approval. Frontend and backend design may proceed independently or in either order. Derive specifications from the prototype or use it directly as prompt input, reference or transformation material; committing it is optional. Synchronise authorised issue records during design and keep unsuitable public details in the restricted project information repository.\n\nAt each checkpoint: identify the workstream, inspect actual GitHub state, find the current actor and action, distinguish automatic routing from human approval, perform authorised work, verify tool results, then record the transition and any blocker. A Chat LLM without GitHub capabilities must say so and prepare an actionable prompt or human step instead of pretending it updated a PR. Conversely, when it *can* maintain an issue, PR description or merge-readiness state, it should not bounce routine administration to the coding worker.\n\nUse these compact status fields when resuming a conversation:\n\n| Field | Expected content |\n| --- | --- |\n| Workstream | Repository, objective, conversation context and milestone |\n| Current node | One of the IDs linked below, plus actual GitHub refs |\n| Specification | Canonical issues, PRs and accepted decisions |\n| PR tree | Parent/child/sibling relationships, blockers and mergeable leaves |\n| Verification | Tests, current head, CI classification and gaps |\n| Next action | Exact action, responsible actor, and any human approval required |\n| Exit | Completed, deferred with trigger, or abandoned |",
+  "managementInstructions": "Read this standalone SVG's metadata workflow-model and each checkpoint's &lt;desc&gt; instructions. No other files are required for the workflow. At intake, read the current project information record and, when a conversation link is supplied, maintain a minimal handoff pointer. Do not duplicate formal issue or PR records or assume an old handoff is current. Use a suitably restricted Git repository for project information to retain conversational, exploratory, personal and cross-project information that is unsuitable for public history. Respect public/private boundaries and inspect the owning issue record. For bug work, specify regression and visible scenario evidence and verify the diagnosis with the human after the PR when needed. Where feasible, demonstrate that the regression test fails on the unfixed baseline for the reported reason and passes after the fix; record why a baseline reproduction is impractical if necessary. Distinguish required pre-merge verification of the current PR (including a dogfood run where appropriate) from the intermediate integrated milestone check at TR07 → TR04. The latter must not defer evidence required to accept the current PR. Treat each node ID as a **checkpoint, not a mandatory sequential checklist**. First inspect the target repository, PRs/issues and the latest conversation context. Report the current node, concrete evidence, unresolved decisions, and the permitted next node(s). If the work is already at review, do not restart planning without reason. If a major design conflict appears, do not force a superficial patch: return to clarification and reconcile the issues. For design, use an interactive prototype when useful, in any suitable form. A single HTML page preview in chat is a convenient approximation for a graphical interface; a command-line application may need a different prototype. Iterate with recorded human feedback until the design direction is accepted, with explicit deferrals where necessary. This is distinct from implementation approval. Frontend and backend design may proceed independently or in either order. Derive specifications from the prototype or use it directly as prompt input, reference or transformation material; committing it is optional. Synchronise authorised issue records during design and keep unsuitable public details in the restricted project information repository.\n\nA coding-agent question, blocker or request for clarification is not a completion handoff. Respond to it in the appropriate agent channel, preserving the distinction between chat instructions and GitHub review comments. For local coding agents such as Codex CLI or Agy, provide a focused copy-and-paste continuation prompt or read-only diagnostic commands in chat; do not assume a GitHub mention invokes the worker. A published branch or PR is the durable handoff: inspect the actual head, cumulative diff, issue requirements, dependencies, and current CI/test evidence before accepting completion or preparing the next correction. If the agent reports completion without publishing the expected work, diagnose whether the changes are still local, a push failed, or the PR was not opened. Request the missing evidence or publication when appropriate; never infer that the task is complete from the report alone. Keep routine management in the current chat, and post GitHub comments only when useful and authorised, not merely to duplicate the conversation.\n\nExplicit human authorisation is required for mutations outside the repository or repositories authorised for the current task. Read-only search, inspection and preparation of proposals may proceed without that extra approval. Outside-scope comments, issue or PR creation, edits, closure, reopening and other writes require permission even if the operator owns the other repository, regardless of its popularity or star count. An authorised multi-repository task permits only its specified scope and operations; it is not blanket permission. Respect third-party human conversations and separate approval requirements for new issues, merges, releases and irreversible actions. The established project handoff policy permits its defined routine coordination updates; it does not authorise unrelated changes in the project information repository or other repositories.\n\nFor substantial work, use a PR forest: independent roots and stacked dependencies, with one accountable resolving PR for each issue and one or more issues resolved per PR as a guideline. Review the actual base and prerequisite commits; merge to the default branch in dependency order unless a deliberate integration branch was explicitly agreed. Keep the human-facing action table limited to actions the maintainer can execute or approve next.\n\nAt each checkpoint: identify the workstream, inspect actual GitHub state, find the current actor and action, distinguish automatic routing from human approval, perform authorised work, verify tool results, then record the transition and any blocker. A Chat LLM without GitHub capabilities must say so and prepare an actionable prompt or human step instead of pretending it updated a PR. Conversely, when it *can* maintain an issue, PR description or merge-readiness state, it should not bounce routine administration to the coding worker.\n\nUse these compact status fields when resuming a conversation:\n\n| Field | Expected content |\n| --- | --- |\n| Workstream | Repository, objective, conversation context and milestone |\n| Current node | One of the IDs linked below, plus actual GitHub refs |\n| Specification | Canonical issues, PRs and accepted decisions |\n| PR forest | Parent/child/sibling relationships, blockers and mergeable leaves |\n| Verification | Tests, current head, CI classification and gaps |\n| Next action | Exact action, responsible actor, and any human approval required |\n| Exit | Completed, deferred with trigger, or abandoned |\n\nThis is a reference process, not a claim that every ideal step has happened. Report actual evidence and distinguish the current state from the intended direction.",
   "nodes": {
     "WS01": {
       "phase": "intake",
@@ -221,7 +221,7 @@
     },
     "TR02": {
       "phase": "tree",
-      "title": "Plan PR dependency tree",
+      "title": "Plan PR forest",
       "actor": "Chat LLM",
       "kind": "action",
       "descId": "agent-node-tr02"
@@ -284,7 +284,7 @@
     },
     "EX04": {
       "phase": "execution",
-      "title": "Publish PR tree",
+      "title": "Publish PR forest",
       "actor": "Coding LLM",
       "kind": "action",
       "descId": "agent-node-ex04"
@@ -361,7 +361,7 @@
     },
     "RV10": {
       "phase": "review",
-      "title": "More work in PR tree?",
+      "title": "More work in PR forest?",
       "actor": "Human or Chat LLM",
       "kind": "decision",
       "descId": "agent-node-rv10"
@@ -1486,7 +1486,9 @@
       "SP04",
       "EX02",
       "EX05"
-    ]
+    ],
+    "useMode": "One or both uses may apply, depending on the milestone.",
+    "handoffPolicy": "Authorised issue updates may occur throughout design; the exact scheduling and promotion rules are open for review."
   }
 }
   </metadata>
@@ -1495,8 +1497,8 @@
     <rect x="-90" y="-91" width="21200" height="10250" rx="0" fill="#FFFFFF" class=" fill-N7" stroke-width="0" />
 <!--WORKFLOW: OUTCOMES / three terminal states share one bottom frame -->
     <g id="outcomes-frame" aria-label="Finish here: three workflow outcomes">
-      <rect x="6790" y="9260" width="7200" height="740" rx="24" stroke="#365C92" stroke-width="5" fill="#F2F7FF" />
-      <text x="10390" y="9325" font-family="sans-serif" font-size="34px" fill="#16395B" text-anchor="middle">FINISH HERE · COMPLETED / DEFERRED / ABANDONED</text>
+      <rect x="6790" y="9280" width="7200" height="720" rx="24" stroke="#365C92" stroke-width="5" fill="#F2F7FF" />
+      <text x="10390" y="9870" font-family="sans-serif" font-size="34px" fill="#16395B" text-anchor="middle">FINISH HERE · COMPLETED / DEFERRED / ABANDONED</text>
     </g>
     <style type="text/css">
 .appendix-icon {
@@ -2078,7 +2080,7 @@ Actor: Human or Chat LLM. State: Decide whether one PR is enough. Choose scope f
 
 Enter from: TR05 Bootstrap repository (repository ready); SP06 Repository already exists? (existing repository).
 
-Move to: TR02 Plan PR dependency tree when complex / dependent; EX01 Who implements? when single PR.</desc>
+Move to: TR02 Plan PR forest when complex / dependent; EX01 Who implements? when single PR.</desc>
         <g class="shape">
           <path d="M 8982 5687 C 8978 5687 8975 5687 8972 5686 L 8410 5605 C 8404 5604 8404 5603 8410 5602 L 8972 5520 C 8978 5519 8987 5519 8993 5520 L 9554 5602 C 9560 5603 9560 5604 9554 5605 L 8992 5686 C 8989 5687 8986 5687 8982 5687 Z" stroke="#11837F" fill="#DDF6F5" style="stroke-width:2;" />
         </g>
@@ -2087,10 +2089,10 @@ Move to: TR02 Plan PR dependency tree when complex / dependent; EX01 Who impleme
       </g>
     </a>
 
-<!--WORKFLOW: NODE / TR02 — Plan PR dependency tree-->
+<!--WORKFLOW: NODE / TR02 — Plan PR forest-->
     <a href="#node-tr02" xlink:href="#node-tr02" data-article-href="./#node-tr02">
       <g class="VFIwMg== chat" data-workflow-node="TR02" id="node-tr02" transform="translate(-2042 266)">
-        <desc id="agent-node-tr02" xml:lang="en">TR02 — Plan PR dependency tree
+        <desc id="agent-node-tr02" xml:lang="en">TR02 — Plan PR forest
 Actor: Chat LLM. State: Map PR dependencies and merge order. Map sibling PRs that can merge independently and dependent children that must wait.
 
 Enter from: TR01 Work size and dependency? (complex / dependent).
@@ -2099,7 +2101,7 @@ Move to: TR03 Select runnable node when tree dependencies.</desc>
         <g class="shape">
           <rect x="9959" y="5899" width="666" height="104" stroke="#2375B0" fill="#E1F0FE" style="stroke-width:2;" />
         </g>
-        <text x="10292" y="5947.5" fill="#153B5C" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="10292" dy="0">TR02 · PLAN PR DEPENDENCY TREE</tspan><tspan x="10292" dy="29.5">MAP PR DEPENDENCIES AND MERGE ORDER.</tspan></text>
+        <text x="10292" y="5947.5" fill="#153B5C" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="10292" dy="0">TR02 · PLAN PR FOREST</tspan><tspan x="10292" dy="29.5">MAP PR DEPENDENCIES AND MERGE ORDER.</tspan></text>
         <title>Chat LLM: Map sibling PRs that can merge independently and dependent children that must wait</title>
       </g>
     </a>
@@ -2110,7 +2112,7 @@ Move to: TR03 Select runnable node when tree dependencies.</desc>
         <desc id="agent-node-tr03" xml:lang="en">TR03 — Select runnable node
 Actor: Human or Chat LLM. State: Pick work that is ready and unblocked. Choose a ready node; if one branch blocks, advance an independent sibling.
 
-Enter from: TR02 Plan PR dependency tree (tree dependencies); RV10 More work in PR tree? (next sibling / child); TR07 Dogfood milestone needed? (more work first).
+Enter from: TR02 Plan PR forest (tree dependencies); RV10 More work in PR forest? (next sibling / child); TR07 Dogfood milestone needed? (more work first).
 
 Move to: TR06 Runnable branch available? when check dependency status.</desc>
         <g class="shape">
@@ -2176,16 +2178,16 @@ Move to: EX01 Who implements? when unblocked node; CL05 Park project handoff whe
     <a href="#node-tr07" xlink:href="#node-tr07" data-article-href="./#node-tr07">
       <g class="VFIwNw== joint" data-workflow-node="TR07" id="node-tr07">
         <desc id="agent-node-tr07" xml:lang="en">TR07 — Dogfood milestone needed?
-Actor: Human or Chat LLM. State: Decide whether to test the milestone. After a PR-tree checkpoint, decide if a runnable milestone needs human testing before closeout.
+Actor: Human or Chat LLM. State: Decide whether to test the milestone. After a PR-forest checkpoint, decide if a runnable milestone needs human testing before closeout.
 
-Enter from: RV10 More work in PR tree? (milestone reached).
+Enter from: RV10 More work in PR forest? (milestone reached).
 
 Move to: TR04 Dogfood checkpoint when dogfood required; CL01 Audit issues and PRs when no more testing; TR03 Select runnable node when more work first.</desc>
         <g class="shape">
           <path d="M 11375 1541 C 11370 1541 11367 1541 11363 1540 L 10728 1459 C 10721 1458 10721 1457 10728 1456 L 11363 1374 C 11370 1373 11380 1373 11387 1374 L 12022 1456 C 12029 1457 12029 1458 12022 1459 L 11387 1540 C 11383 1541 11380 1541 11375 1541 Z" stroke="#11837F" fill="#DDF6F5" style="stroke-width:2;" />
         </g>
         <text x="11375" y="1453.5" fill="#084E4B" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="11375" dy="0">TR07 · DOGFOOD MILESTONE NEEDED?</tspan><tspan x="11375" dy="29.5">DECIDE WHETHER TO TEST THE MILESTONE.</tspan></text>
-        <title>Human or Chat LLM: After a PR-tree checkpoint, decide if a runnable milestone needs human testing before closeout</title>
+        <title>Human or Chat LLM: After a PR-forest checkpoint, decide if a runnable milestone needs human testing before closeout</title>
       </g>
     </a>
 
@@ -2233,7 +2235,7 @@ Actor: Coding LLM. State: Build the change and run real tests. Use agent in inte
 
 Enter from: EX02 Prepare implementation (prompt approved).
 
-Move to: EX04 Publish PR tree when tests and code.</desc>
+Move to: EX04 Publish PR forest when tests and code.</desc>
         <g class="shape">
           <rect x="1909" y="7388" width="665" height="104" stroke="#7851B3" fill="#EFE5FC" style="stroke-width:2;" />
         </g>
@@ -2242,10 +2244,10 @@ Move to: EX04 Publish PR tree when tests and code.</desc>
       </g>
     </a>
 
-<!--WORKFLOW: NODE / EX04 — Publish PR tree-->
+<!--WORKFLOW: NODE / EX04 — Publish PR forest-->
     <a href="#node-ex04" xlink:href="#node-ex04" data-article-href="./#node-ex04">
       <g class="RVgwNA== coding" data-workflow-node="EX04" id="node-ex04">
-        <desc id="agent-node-ex04" xml:lang="en">EX04 — Publish PR tree
+        <desc id="agent-node-ex04" xml:lang="en">EX04 — Publish PR forest
 Actor: Coding LLM. State: Push code and open linked pull requests. Push real commits and create the promised PRs, with explicit dependent bases and linked issues.
 
 Enter from: EX03 Code and test locally (tests and code).
@@ -2254,7 +2256,7 @@ Move to: RV01 Inspect actual PR state when published.</desc>
         <g class="shape">
           <rect x="1878" y="7641" width="728" height="104" stroke="#7851B3" fill="#EFE5FC" style="stroke-width:2;" />
         </g>
-        <text x="2242" y="7689.5" fill="#3D2367" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="2242" dy="0">EX04 · PUBLISH PR TREE</tspan><tspan x="2242" dy="29.5">PUSH CODE AND OPEN LINKED PULL REQUESTS.</tspan></text>
+        <text x="2242" y="7689.5" fill="#3D2367" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="2242" dy="0">EX04 · PUBLISH PR FOREST</tspan><tspan x="2242" dy="29.5">PUSH CODE AND OPEN LINKED PULL REQUESTS.</tspan></text>
         <title>Coding LLM (Codex/Agy): Push real commits and create the promised PRs, with explicit dependent bases and linked issues</title>
       </g>
     </a>
@@ -2284,7 +2286,7 @@ Move to: RV01 Inspect actual PR state when published.</desc>
         <desc id="agent-node-rv01" xml:lang="en">RV01 — Inspect actual PR state
 Actor: Chat LLM. State: Inspect what the PR actually contains. Verify published commits, comments, PR metadata, dependencies and fresh tests.
 
-Enter from: TR04 Dogfood checkpoint (test milestone); EX04 Publish PR tree (published); EX05 Chat direct fix (published); RV05 Small repair (republished); WS04 Choose the starting route? (resume PR).
+Enter from: TR04 Dogfood checkpoint (test milestone); EX04 Publish PR forest (published); EX05 Chat direct fix (published); RV05 Small repair (republished); WS04 Choose the starting route? (resume PR).
 
 Move to: RV02 Inspect CI evidence when current head.</desc>
         <g class="shape">
@@ -2422,7 +2424,7 @@ Actor: GitHub / CI. State: Merge a reviewed, eligible pull request. Merge only v
 
 Enter from: RV08 Merge approved? (approved).
 
-Move to: RV10 More work in PR tree? when merged.</desc>
+Move to: RV10 More work in PR forest? when merged.</desc>
         <g class="shape">
           <rect x="9578" y="5551" width="728" height="104" stroke="#47836D" fill="#E9F3EF" style="stroke-width:2;" />
         </g>
@@ -2431,10 +2433,10 @@ Move to: RV10 More work in PR tree? when merged.</desc>
       </g>
     </a>
 
-<!--WORKFLOW: NODE / RV10 — More work in PR tree?-->
+<!--WORKFLOW: NODE / RV10 — More work in PR forest?-->
     <a href="#node-rv10" xlink:href="#node-rv10" data-article-href="./#node-rv10">
       <g class="UlYxMA== joint" data-workflow-node="RV10" id="node-rv10">
-        <desc id="agent-node-rv10" xml:lang="en">RV10 — More work in PR tree?
+        <desc id="agent-node-rv10" xml:lang="en">RV10 — More work in PR forest?
 Actor: Human or Chat LLM. State: Continue another PR or close the milestone. Update bases and conflicts; choose another ready sibling or pause dependent branch.
 
 Enter from: RV09 Merge eligible node (merged).
@@ -2443,7 +2445,7 @@ Move to: TR03 Select runnable node when next sibling / child; CL05 Park project 
         <g class="shape">
           <path d="M 9195 6035 C 9189 6035 9185 6035 9181 6034 L 8457 5953 C 8449 5952 8449 5951 8457 5950 L 9181 5868 C 9189 5867 9200 5867 9208 5868 L 9933 5950 C 9941 5951 9941 5952 9933 5953 L 9209 6034 C 9205 6035 9201 6035 9195 6035 Z" stroke="#11837F" fill="#DDF6F5" style="stroke-width:2;" />
         </g>
-        <text x="9195" y="5947.5" fill="#084E4B" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="9195" dy="0">RV10 · MORE WORK IN PR TREE?</tspan><tspan x="9195" dy="29.5">CONTINUE ANOTHER PR OR CLOSE THE MILESTONE.</tspan></text>
+        <text x="9195" y="5947.5" fill="#084E4B" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="9195" dy="0">RV10 · MORE WORK IN PR FOREST?</tspan><tspan x="9195" dy="29.5">CONTINUE ANOTHER PR OR CLOSE THE MILESTONE.</tspan></text>
         <title>Human or Chat LLM: Update bases and conflicts; choose another ready sibling or pause dependent branch</title>
       </g>
     </a>
@@ -2607,7 +2609,7 @@ Move to: CL03 Refresh project handoff when notify.</desc>
     <a href="#node-cl03" xlink:href="#node-cl03" data-article-href="./#node-cl03">
       <g class="Q0wwMw== chat" data-workflow-node="CL03" id="node-cl03">
         <desc id="agent-node-cl03" xml:lang="en">CL03 — Refresh project handoff
-Actor: Chat LLM. State: Keep only current links and next steps. Update the project information repository with roadmap, workstream and current milestone.
+Actor: Chat LLM. State: Refresh coordination information. Update the project information repository with the roadmap, current milestone and resumption links; preserve appropriate private exploration and avoid duplicating formal specifications.
 
 Enter from: CL02 Notify dependencies (notify).
 
@@ -2615,7 +2617,7 @@ Move to: CL04 Update PR repository when tracker current.</desc>
         <g class="shape">
           <rect x="15341" y="2317" width="712" height="104" stroke="#2375B0" fill="#E1F0FE" style="stroke-width:2;" />
         </g>
-        <text x="15697" y="2365.5" fill="#153B5C" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="15697" dy="0">CL03 · REFRESH PROJECT HANDOFF</tspan><tspan x="15697" dy="29.5">KEEP ONLY CURRENT LINKS AND NEXT STEPS.</tspan></text>
+        <text x="15697" y="2365.5" fill="#153B5C" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="15697" dy="0">CL03 · REFRESH PROJECT HANDOFF</tspan><tspan x="15697" dy="29.5">REFRESH LINKS AND MILESTONE.</tspan></text>
         <title>Chat LLM: Update the project information repository with roadmap, workstream and current milestone</title>
       </g>
     </a>
@@ -2643,7 +2645,7 @@ Move to: RL01 Recommend release intent when evaluate version.</desc>
         <desc id="agent-node-cl05" xml:lang="en">CL05 — Park project handoff
 Actor: Chat LLM. State: Save the blocker and resumption link. When pausing, update the project information repository with current chat link, blocker, next action and relevant issue/PR, not duplicate task details.
 
-Enter from: PL05 Enough specified? (defer); RV08 Merge approved? (hold); RV10 More work in PR tree? (remaining work blocked); RL02 Publish now? (defer release); RL05 History rewrite needed? (rewrite consent pending); RL08 Release verified? (publishing failed); SP05 Issue approval received? (not approved); TR06 Runnable branch available? (all blocked); RV17 Required CI available? (required checks blocked).
+Enter from: PL05 Enough specified? (defer); RV08 Merge approved? (hold); RV10 More work in PR forest? (remaining work blocked); RL02 Publish now? (defer release); RL05 History rewrite needed? (rewrite consent pending); RL08 Release verified? (publishing failed); SP05 Issue approval received? (not approved); TR06 Runnable branch available? (all blocked); RV17 Required CI available? (required checks blocked).
 
 Move to: EN02 Deferred / blocked when handoff parked.</desc>
         <g class="shape">
@@ -2974,7 +2976,7 @@ Move to: WS01 Open one workstream when maintenance / audit.</desc>
     <a href="#node-st05" xlink:href="#node-st05" data-article-href="./#node-st05">
       <g class="c3RhcnQuU1QwNQ== human" data-workflow-node="ST05" id="node-st05">
         <desc id="agent-node-st05" xml:lang="en">ST05 — Existing work
-Actor: Human. State: Resume an issue, PR or stalled task. Resume an existing issue, PR tree or review checkpoint.
+Actor: Human. State: Resume an issue, PR or stalled task. Resume an existing issue, PR forest or review checkpoint.
 
 Enter from: Pick this circle in the framed START HERE group.
 
@@ -2983,7 +2985,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
           <ellipse rx="462" ry="462" cx="6448" cy="576" stroke="#9C6813" fill="#FFF1C8" class="shape" style="stroke-width:2;" />
         </g>
         <text x="6448" y="572.5" fill="#4D350E" class="text-mono-bold" style="text-anchor:middle;font-size:29px"><tspan x="6448" dy="0">ST05 · EXISTING WORK</tspan><tspan x="6448" dy="29.5">RESUME AN ISSUE, PR OR STALLED TASK.</tspan></text>
-        <title>Human: Resume an existing issue, PR tree or review checkpoint</title>
+        <title>Human: Resume an existing issue, PR forest or review checkpoint</title>
       </g>
     </a>
 
@@ -3260,7 +3262,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / PL05 -> CL05-->
     <g class="KFBMMDUgLSZndDsgQ0wwNSlbMF0=" data-from="PL05" data-to="CL05" data-transition-id="pl05-cl05" id="transition-pl05-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 12550.998321 3071 L 12550.950195 3157 S 12550.950195 3157 12550.950195 3157 L 19457.033203 3157 S 19457.033203 3157 19457.033203 3157 L 19457.033203 8681 S 19457.033203 8681 19457.033203 8681 L 10500.616211 8681 S 10500.616211 8681 10500.616211 8681 L 10980 8681 L 10980 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 12550.998321 3071 L 12550.950195 3157 S 12550.950195 3157 12550.950195 3157 L 19457.033203 3157 S 19457.033203 3157 19457.033203 3157 L 19457.033203 8735 S 19457.033203 8735 19457.033203 8735 L 10980 8735 L 10980 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / PL05 -> CL06-->
@@ -3405,7 +3407,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / RV08 -> CL05-->
     <g class="KFJWMDggLSZndDsgQ0wwNSlbMF0=" data-from="RV08" data-to="CL05" data-transition-id="rv08-cl05" id="transition-rv08-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 7782.001845 5116.999999 L 7782.049805 5195 S 7782.049805 5195 7782.049805 5195 L 6551.125 5195 S 6551.125 5195 6551.125 5195 L 6551.125 8581 S 6551.125 8581 6551.125 8581 L 10023.916016 8581 S 10023.916016 8581 10023.916016 8581 L 9650 8581 L 9650 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 7782.001845 5116.999999 L 7782.049805 5195 S 7782.049805 5195 7782.049805 5195 L 6551.125 5195 S 6551.125 5195 6551.125 5195 L 6551.125 8575 S 6551.125 8575 6551.125 8575 L 9650 8575 L 9650 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / RV08 -> CL06-->
@@ -3430,7 +3432,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / RV10 -> CL05-->
     <g class="KFJWMTAgLSZndDsgQ0wwNSlbMF0=" data-from="RV10" data-to="CL05" data-transition-id="rv10-cl05" id="transition-rv10-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 8947.977962 6010.999919 L 8947.507812 6075 S 8947.507812 6075 8947.507812 6075 L 6965.225098 6075 S 6965.225098 6075 6965.225098 6075 L 6965.225098 8481 S 6965.225098 8481 6965.225098 8481 L 10160.116211 8481 S 10160.116211 8481 10160.116211 8481 L 10030 8481 L 10030 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 8947.977962 6010.999919 L 8947.507812 6075 S 8947.507812 6075 8947.507812 6075 L 6965.225098 6075 S 6965.225098 6075 6965.225098 6075 L 6965.225098 8415 S 6965.225098 8415 6965.225098 8415 L 10030 8415 L 10030 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / CL01 -> CL02-->
@@ -3460,12 +3462,12 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / RL02 -> EN01-->
     <g class="KFJMMDIgLSZndDsgRU4wMSlbMF0=" data-from="RL02" data-to="EN01" data-transition-id="rl02-en01" id="transition-rl02-en01">
-      <a href="#node-en01"><path d="M 13512.64236 3761.099241 L 14430 3761 L 14430 9130 L 7550 9130 L 7550 9440" stroke="#436B90" fill="none" class="connection" style="stroke-width:3;" marker-end="url(#mk-d2-3217221700-1839913497)" /></a>
+      <a href="#node-en01"><path d="M 13512.64236 3761.099241 L 14430 3761 L 14430 9195 L 7550 9195 L 7550 9440" stroke="#436B90" fill="none" class="connection" style="stroke-width:3;" marker-end="url(#mk-d2-3217221700-1839913497)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / RL02 -> CL05-->
     <g class="KFJMMDIgLSZndDsgQ0wwNSlbMF0=" data-from="RL02" data-to="CL05" data-transition-id="rl02-cl05" id="transition-rl02-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 13347.999257 3741 L 13347.983398 3805 S 13347.983398 3805 13347.983398 3805 L 12423.182617 3805 S 12423.182617 3805 12423.182617 3805 L 12423.182617 8531 S 12423.182617 8531 12423.182617 8531 L 10296.316406 8531 S 10296.316406 8531 10296.316406 8531 L 10410 8531 L 10410 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 13347.999257 3741 L 13347.983398 3805 S 13347.983398 3805 13347.983398 3805 L 12423.182617 3805 S 12423.182617 3805 12423.182617 3805 L 12423.182617 8495 S 12423.182617 8495 12423.182617 8495 L 10410 8495 L 10410 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / RL02 -> RL03-->
@@ -3490,7 +3492,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / RL05 -> CL05-->
     <g class="KFJMMDUgLSZndDsgQ0wwNSlbMF0=" data-from="RL05" data-to="CL05" data-transition-id="rl05-cl05" id="transition-rl05-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 17958.999986 4833 L 17958.982422 8581 S 17958.982422 8581 17958.982422 8581 L 10364.416016 8581 S 10364.416016 8581 10364.416016 8581 L 10600 8581 L 10600 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 17958.999986 4833 L 17958.982422 8575 S 17958.982422 8575 17958.982422 8575 L 10600 8575 L 10600 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / RL06 -> RL07-->
@@ -3505,12 +3507,12 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / RL08 -> EN01-->
     <g class="KFJMMDggLSZndDsgRU4wMSlbMF0=" data-from="RL08" data-to="EN01" data-transition-id="rl08-en01" id="transition-rl08-en01">
-      <a href="#node-en01"><path d="M 18632.256252 5669.213196 L 18920 5669 L 18920 9080 L 7480 9080 L 7480 9440" stroke="#278352" fill="none" class="connection" style="stroke-width:4;" marker-end="url(#mk-d2-3217221700-3730402113)" /></a>
+      <a href="#node-en01"><path d="M 18632.256252 5669.213196 L 18920 5669 L 18920 9250 L 7480 9250 L 7480 9440" stroke="#278352" fill="none" class="connection" style="stroke-width:4;" marker-end="url(#mk-d2-3217221700-3730402113)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / RL08 -> CL05-->
     <g class="KFJMMDggLSZndDsgQ0wwNSlbMF0=" data-from="RL08" data-to="CL05" data-transition-id="rl08-cl05" id="transition-rl08-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 18782.000034 5690 L 18782.033203 8631 S 18782.033203 8631 18782.033203 8631 L 10432.515625 8631 S 10432.515625 8631 10432.515625 8631 L 10790 8631 L 10790 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 18782.000034 5690 L 18782.033203 8655 S 18782.033203 8655 18782.033203 8655 L 10790 8655 L 10790 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / ST03 -> WS01-->
@@ -3645,7 +3647,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / SP05 -> CL05-->
     <g class="KFNQMDUgLSZndDsgQ0wwNSlbMF0=" data-from="SP05" data-to="CL05" data-transition-id="sp05-cl05" id="transition-sp05-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 8870.022387 4484.999916 L 8870.5 4549 S 8870.5 4549 8870.5 4549 L 6590.674805 4549 S 6590.674805 4549 6590.674805 4549 L 6590.674805 8531 S 6590.674805 8531 6590.674805 8531 L 10092.015625 8531 S 10092.015625 8531 10092.015625 8531 L 9840 8531 L 9840 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 8870.022387 4484.999916 L 8870.5 4549 S 8870.5 4549 8870.5 4549 L 6590.674805 4549 S 6590.674805 4549 6590.674805 4549 L 6590.674805 8495 S 6590.674805 8495 6590.674805 8495 L 9840 8495 L 9840 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / SP04 -> SP06-->
@@ -3675,7 +3677,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / TR06 -> CL05-->
     <g class="KFRSMDYgLSZndDsgQ0wwNSlbMF0=" data-from="TR06" data-to="CL05" data-transition-id="tr06-cl05" id="transition-tr06-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 10475.000739 6454 L 10475.5 8481 S 10475.5 8481 10475.5 8481 L 10228.21582 8481 S 10228.21582 8481 10228.21582 8481 L 10220 8481 L 10220 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 10475.000739 6454 L 10475.5 8415 S 10475.5 8415 10475.5 8415 L 10220 8415 L 10220 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / TR06 -> CL06-->
@@ -3695,7 +3697,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / RV17 -> CL05-->
     <g class="KFJWMTcgLSZndDsgQ0wwNSlbMF0=" data-from="RV17" data-to="CL05" data-transition-id="rv17-cl05" id="transition-rv17-cl05" data-merged-into="cl05-collector">
-      <a href="#node-cl05"><path d="M 1527.006678 8416.999993 L 1527.483032 8631 S 1527.483032 8631 1527.483032 8631 L 9955.816406 8631 S 9955.816406 8631 9955.816406 8631 L 9460 8631 L 9460 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-cl05"><path d="M 1527.006678 8416.999993 L 1527.483032 8655 S 1527.483032 8655 1527.483032 8655 L 9460 8655 L 9460 8790" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / QA01 -> RV03-->
@@ -3800,7 +3802,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 
 <!--WORKFLOW: ROUTE / CL05 -> EN02-->
     <g class="KENMMDUgLSZndDsgRU4wMilbMF0=" data-from="CL05" data-to="EN02" data-transition-id="cl05-en02" id="transition-cl05-en02">
-      <a href="#node-en02"><path d="M 10227.5 9092 L 9630 9092 L 9630 9365 L 10200 9365 L 10200 9404" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
+      <a href="#node-en02"><path d="M 10200 9092 L 10200 9404" stroke="#85919C" fill="none" class="connection" style="stroke-width:4;stroke-dasharray:16.000000,15.310511;" marker-end="url(#mk-d2-3217221700-1349562461)" /></a>
     </g>
 
 <!--WORKFLOW: ROUTE / CL06 -> EN03-->
@@ -4799,7 +4801,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
       </svg>
     </g>
     <g transform="translate(11711 1398)" class="appendix-icon">
-      <title>Human or Chat LLM: After a PR-tree checkpoint, decide if a runnable milestone needs human testing before closeout</title>
+      <title>Human or Chat LLM: After a PR-forest checkpoint, decide if a runnable milestone needs human testing before closeout</title>
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
         <g clip-path="url(#clip0_3427_35082111-d2-3217221700-KRJDANY)">
           <path d="M16 31.1109C24.3456 31.1109 31.1111 24.3454 31.1111 15.9998C31.1111 7.65415 24.3456 0.888672 16 0.888672C7.65436 0.888672 0.888885 7.65415 0.888885 15.9998C0.888885 24.3454 7.65436 31.1109 16 31.1109Z" fill="white" stroke="#DEE1EB" />
@@ -6149,7 +6151,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
       </svg>
     </g>
     <g transform="translate(6779 222)" class="appendix-icon">
-      <title>Human: Resume an existing issue, PR tree or review checkpoint</title>
+      <title>Human: Resume an existing issue, PR forest or review checkpoint</title>
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
         <g clip-path="url(#clip0_3427_35082111-d2-3217221700-ON2GC4TUFZJVIMBV)">
           <path d="M16 31.1109C24.3456 31.1109 31.1111 24.3454 31.1111 15.9998C31.1111 7.65415 24.3456 0.888672 16 0.888672C7.65436 0.888672 0.888885 7.65415 0.888885 15.9998C0.888885 24.3454 7.65436 31.1109 16 31.1109Z" fill="white" stroke="#DEE1EB" />
@@ -6535,35 +6537,23 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
       <circle cx="4646.29" cy="6995.00" r="9" fill="#ffffff" />
       <path d="M 4646.29 6982.00 V 7008.00" stroke="#436B90" stroke-width="3" stroke-linecap="butt" fill="none" />
     </g>
-    <g data-crossing-between="rl05-cl05 cl06-en03" data-over-route="cl06-en03" aria-hidden="true">
-      <circle cx="14100.00" cy="8581.00" r="9" fill="#ffffff" />
-      <path d="M 14100.00 8568.00 V 8594.00" stroke="#C53D48" stroke-width="4" stroke-linecap="butt" fill="none" />
-    </g>
-    <g data-crossing-between="rl02-en01 rl05-cl05" data-over-route="rl02-en01" aria-hidden="true">
-      <circle cx="14430.00" cy="8581.00" r="9" fill="#ffffff" />
-      <path d="M 14430.00 8568.00 V 8594.00" stroke="#436B90" stroke-width="3" stroke-linecap="butt" fill="none" />
-    </g>
-    <g data-crossing-between="pl05-cl05 cl06-en03" data-over-route="cl06-en03" aria-hidden="true">
-      <circle cx="14100.00" cy="8681.00" r="9" fill="#ffffff" />
-      <path d="M 14100.00 8668.00 V 8694.00" stroke="#C53D48" stroke-width="4" stroke-linecap="butt" fill="none" />
-    </g>
-    <g data-crossing-between="pl05-cl05 rl02-en01" data-over-route="rl02-en01" aria-hidden="true">
-      <circle cx="14430.00" cy="8681.00" r="9" fill="#ffffff" />
-      <path d="M 14430.00 8668.00 V 8694.00" stroke="#436B90" stroke-width="3" stroke-linecap="butt" fill="none" />
-    </g>
-    <g data-crossing-between="pl05-cl05 rl08-en01" data-over-route="rl08-en01" aria-hidden="true">
-      <circle cx="18920.00" cy="8681.00" r="9" fill="#ffffff" />
-      <path d="M 18920.00 8668.00 V 8694.00" stroke="#278352" stroke-width="4" stroke-linecap="butt" fill="none" />
-    </g>
-    <g data-crossing-between="rl08-en01 cl06-en03" data-over-route="rl08-en01" aria-hidden="true">
-      <circle cx="14100.00" cy="9080.00" r="9" fill="#ffffff" />
-      <path d="M 14087.00 9080.00 H 14113.00" stroke="#278352" stroke-width="4" stroke-linecap="butt" fill="none" />
-    </g>
-    <g data-crossing-between="rl02-en01 cl05-en02" data-over-route="rl02-en01" aria-hidden="true">
-      <circle cx="9630.00" cy="9130.00" r="9" fill="#ffffff" />
-      <path d="M 9617.00 9130.00 H 9643.00" stroke="#436B90" stroke-width="3" stroke-linecap="butt" fill="none" />
-    </g>
-  </g>
+    
+    
+    
+    
+    
+    
+    
+  <g data-crossing-between="rl02-en01 cl05-en02" data-over-route="rl02-en01" aria-hidden="true"><circle cx="10200" cy="9195" r="9" fill="#ffffff"/><path d="M 10187 9195 H 10213" stroke="#436B90" stroke-width="3" stroke-linecap="butt" fill="none"/></g>
+<g data-crossing-between="rl02-en01 cl06-en03" data-over-route="rl02-en01" aria-hidden="true"><circle cx="12850" cy="9195" r="9" fill="#ffffff"/><path d="M 12837 9195 H 12863" stroke="#436B90" stroke-width="3" stroke-linecap="butt" fill="none"/></g>
+<g data-crossing-between="rl08-en01 cl05-en02" data-over-route="rl08-en01" aria-hidden="true"><circle cx="10200" cy="9250" r="9" fill="#ffffff"/><path d="M 10187 9250 H 10213" stroke="#278352" stroke-width="4" stroke-linecap="butt" fill="none"/></g>
+<g data-crossing-between="rl08-en01 cl06-en03" data-over-route="rl08-en01" aria-hidden="true"><circle cx="12850" cy="9250" r="9" fill="#ffffff"/><path d="M 12837 9250 H 12863" stroke="#278352" stroke-width="4" stroke-linecap="butt" fill="none"/></g>
+<g data-crossing-between="cl06-en03 rl05-cl05" data-over-route="cl06-en03" aria-hidden="true"><circle cx="14100" cy="8575" r="9" fill="#ffffff"/><path d="M 14100 8562 V 8588" stroke="#C53D48" stroke-width="4" stroke-linecap="butt" fill="none"/></g>
+<g data-crossing-between="rl02-en01 rl05-cl05" data-over-route="rl02-en01" aria-hidden="true"><circle cx="14430" cy="8575" r="9" fill="#ffffff"/><path d="M 14430 8562 V 8588" stroke="#436B90" stroke-width="3" stroke-linecap="butt" fill="none"/></g>
+<g data-crossing-between="cl06-en03 pl05-cl05" data-over-route="cl06-en03" aria-hidden="true"><circle cx="14100" cy="8735" r="9" fill="#ffffff"/><path d="M 14100 8722 V 8748" stroke="#C53D48" stroke-width="4" stroke-linecap="butt" fill="none"/></g>
+<g data-crossing-between="rl02-en01 pl05-cl05" data-over-route="rl02-en01" aria-hidden="true"><circle cx="14430" cy="8735" r="9" fill="#ffffff"/><path d="M 14430 8722 V 8748" stroke="#436B90" stroke-width="3" stroke-linecap="butt" fill="none"/></g>
+<g data-crossing-between="rl08-en01 pl05-cl05" data-over-route="rl08-en01" aria-hidden="true"><circle cx="18920" cy="8735" r="9" fill="#ffffff"/><path d="M 18920 8722 V 8748" stroke="#278352" stroke-width="4" stroke-linecap="butt" fill="none"/></g>
+</g>
   <g id="workflow-edge-label-overlay" aria-label="Route-relative connector labels" transform="translate(90 91)">
 
 
@@ -6768,7 +6758,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
 <!--WORKFLOW: CAPTION / RL08 -> RL07 / retry → RL07-->
     <a href="#node-rl07"><text x="18927.83" y="5494.25" fill="#000410" class="text-italic fill-N1" style="text-anchor:start;font-size:28px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="RL08" data-to="RL07">retry → RL07</text></a>
 <!--WORKFLOW: CAPTION / CL05 -> EN02 / PARKED → EN02-->
-    <a href="#node-en02"><text x="9616.00" y="9240.50" fill="#0000B8" class="text-mono-italic fill-N2" style="text-anchor:end;font-size:28px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="CL05" data-to="EN02">PARKED → EN02</text></a>
+    <a href="#node-en02"><text x="10214.00" y="9150.00" fill="#0000B8" class="text-mono-italic fill-N2" style="text-anchor:start;font-size:28px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="CL05" data-to="EN02">PARKED → EN02</text></a>
 <!--WORKFLOW: CAPTION / CL06 -> EN03 / STOPPED → EN03-->
     
     <!--WORKFLOW: ROUTE END LABELS / long connectors and distinct entry origins -->
@@ -6817,27 +6807,28 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
     <g id="cl05-collector" data-route-collector="CL05" aria-label="Nine incoming routes merge here, continue to CL05">
       <title>CL05 incoming-route collector: arrowhead on each feeder and on the shared trunk; source labels below each feeder link back</title>
       <desc>Sources: RV17, RV08, SP05, RV10, TR06, RL02, RL05, RL08, PL05. Each incoming arrow terminates at the collector; the joined trunk points to CL05. Click a source ID to return to that checkpoint.</desc>
-      <path d="M 9460 8790 H 11140 V 8950 H 10227.5 V 8974" stroke="#718399" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#mk-d2-3217221700-1349562461)" />
       <rect x="9360" y="8812" width="1760" height="66" rx="10" fill="#f7faff" stroke="#b7c6d8" stroke-width="1" />
+      <path d="M 10125 8790 V 8974" stroke="#718399" stroke-width="5" fill="none" stroke-linejoin="round" marker-end="url(#mk-d2-3217221700-1349562461)" />
+      <path d="M 9460 8790 H 10980" stroke="#718399" stroke-width="5" fill="none"/>
     <!--WORKFLOW: CL05 INPUT / RV17 to CL05; click source ID to trace back -->
-    <a href="#node-rv17" aria-label="Back to RV17: CI blocked"><title>RV17 → CL05 · CI blocked</title><rect x="9372" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="9460" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">RV17</text><text x="9460" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">CI blocked</text></a>
+    <a href="#node-rv17" aria-label="Back to RV17: CI blocked"><title>RV17 → CL05 · CI blocked</title><rect x="9372" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="9460" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">RV17</text><text x="9460" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">CI blocked</text></a>
     <!--WORKFLOW: CL05 INPUT / RV08 to CL05; click source ID to trace back -->
-    <a href="#node-rv08" aria-label="Back to RV08: hold"><title>RV08 → CL05 · hold</title><rect x="9562" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="9650" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">RV08</text><text x="9650" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">hold</text></a>
+    <a href="#node-rv08" aria-label="Back to RV08: hold"><title>RV08 → CL05 · hold</title><rect x="9562" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="9650" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">RV08</text><text x="9650" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">hold</text></a>
     <!--WORKFLOW: CL05 INPUT / SP05 to CL05; click source ID to trace back -->
-    <a href="#node-sp05" aria-label="Back to SP05: rejected"><title>SP05 → CL05 · rejected</title><rect x="9752" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="9840" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">SP05</text><text x="9840" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">rejected</text></a>
+    <a href="#node-sp05" aria-label="Back to SP05: rejected"><title>SP05 → CL05 · rejected</title><rect x="9752" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="9840" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">SP05</text><text x="9840" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">rejected</text></a>
     <!--WORKFLOW: CL05 INPUT / RV10 to CL05; click source ID to trace back -->
-    <a href="#node-rv10" aria-label="Back to RV10: blocked"><title>RV10 → CL05 · blocked</title><rect x="9942" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10030" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">RV10</text><text x="10030" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">blocked</text></a>
+    <a href="#node-rv10" aria-label="Back to RV10: blocked"><title>RV10 → CL05 · blocked</title><rect x="9942" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10030" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">RV10</text><text x="10030" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">blocked</text></a>
     <!--WORKFLOW: CL05 INPUT / TR06 to CL05; click source ID to trace back -->
-    <a href="#node-tr06" aria-label="Back to TR06: all blocked"><title>TR06 → CL05 · all blocked</title><rect x="10132" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10220" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">TR06</text><text x="10220" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">blocked</text></a>
+    <a href="#node-tr06" aria-label="Back to TR06: all blocked"><title>TR06 → CL05 · all blocked</title><rect x="10132" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10220" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">TR06</text><text x="10220" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">blocked</text></a>
     <!--WORKFLOW: CL05 INPUT / RL02 to CL05; click source ID to trace back -->
-    <a href="#node-rl02" aria-label="Back to RL02: defer release"><title>RL02 → CL05 · defer release</title><rect x="10322" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10410" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">RL02</text><text x="10410" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">defer</text></a>
+    <a href="#node-rl02" aria-label="Back to RL02: defer release"><title>RL02 → CL05 · defer release</title><rect x="10322" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10410" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">RL02</text><text x="10410" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">defer</text></a>
     <!--WORKFLOW: CL05 INPUT / RL05 to CL05; click source ID to trace back -->
-    <a href="#node-rl05" aria-label="Back to RL05: consent pending"><title>RL05 → CL05 · consent pending</title><rect x="10512" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10600" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">RL05</text><text x="10600" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">consent</text></a>
+    <a href="#node-rl05" aria-label="Back to RL05: consent pending"><title>RL05 → CL05 · consent pending</title><rect x="10512" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10600" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">RL05</text><text x="10600" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">consent</text></a>
     <!--WORKFLOW: CL05 INPUT / RL08 to CL05; click source ID to trace back -->
-    <a href="#node-rl08" aria-label="Back to RL08: publish failed"><title>RL08 → CL05 · publish failed</title><rect x="10702" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10790" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">RL08</text><text x="10790" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">publish fail</text></a>
+    <a href="#node-rl08" aria-label="Back to RL08: publish failed"><title>RL08 → CL05 · publish failed</title><rect x="10702" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10790" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">RL08</text><text x="10790" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">publish fail</text></a>
     <!--WORKFLOW: CL05 INPUT / PL05 to CL05; click source ID to trace back -->
-    <a href="#node-pl05" aria-label="Back to PL05: defer"><title>PL05 → CL05 · defer</title><rect x="10892" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10980" y="8839" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">PL05</text><text x="10980" y="8862" font-size="19px" font-family="sans-serif" fill="#184563" text-anchor="middle">defer</text></a>
-      <text x="10220" y="8920" font-size="24px" font-family="sans-serif" fill="#184563" text-anchor="middle">INCOMING ROUTES → CL05 · click a source ID to trace back</text>
+    <a href="#node-pl05" aria-label="Back to PL05: defer"><title>PL05 → CL05 · defer</title><rect x="10892" y="8818" width="176" height="54" rx="8" fill="#eef3f8" stroke="#9AA8B8" stroke-width="1.5"/><text x="10980" y="8839" font-size="26px" font-family="sans-serif" fill="#184563" text-anchor="middle">PL05</text><text x="10980" y="8862" font-size="22px" font-family="sans-serif" fill="#184563" text-anchor="middle">defer</text></a>
+      <text x="11200" y="8910" font-size="24px" font-family="sans-serif" fill="#184563" text-anchor="start">CL05 · click a source ID to trace back</text>
     </g>
     <!--WORKFLOW: LONG ROUTES / reversible arrivals: clicking traces to origin -->
     <!--WORKFLOW: ARRIVAL / WS03 to PL01; click to trace source -->
@@ -6921,7 +6912,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
     <!--WORKFLOW: CAPTION / CL04 -> RL01 / departure-->
     <a href="#node-rl01" aria-label="CL04 to RL01"><title>CL04 → RL01: evaluate version</title><text x="15711.70" y="2822.25" fill="#000410" class="text-mono-italic" style="text-anchor:start;font-size:26px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="CL04" data-to="RL01" data-route-end="departure">evaluate version → RL01</text></a>
     <!--WORKFLOW: CAPTION / CL06 -> EN03 / arrival-->
-    <a href="#node-cl06" aria-label="Trace route back to CL06"><title>CL06 → EN03: closure recorded</title><text x="12836.00" y="9290.75" fill="#22557c" class="text-mono-italic" style="text-anchor:end;font-size:26px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="CL06" data-to="EN03" data-route-end="arrival">CL06 · stopped</text></a>
+    <a href="#node-cl06" aria-label="Trace route back to CL06"><title>CL06 → EN03: closure recorded</title><text x="12836.00" y="9350.00" fill="#22557c" class="text-mono-italic" style="text-anchor:end;font-size:26px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="CL06" data-to="EN03" data-route-end="arrival">CL06 · stopped</text></a>
     <!--WORKFLOW: CAPTION / CL06 -> EN03 / departure-->
     <a href="#node-en03" aria-label="CL06 to EN03"><title>CL06 → EN03: closure recorded</title><text x="10020.48" y="6897.00" fill="#000410" class="text-mono-italic" style="text-anchor:middle;font-size:26px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="CL06" data-to="EN03">stopped → EN03</text></a>
     <!--WORKFLOW: CAPTION / EX01 -> EX02 / arrival-->
@@ -6985,7 +6976,7 @@ Move to: WS01 Open one workstream when enter workstream.</desc>
     <!--WORKFLOW: CAPTION / RL08 -> CL05 / departure-->
     <a href="#node-cl05" aria-label="RL08 to CL05"><title>RL08 → CL05: publishing failed</title><text x="18768.00" y="5872.75" fill="#000410" class="text-mono-italic" style="text-anchor:end;font-size:26px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="RL08" data-to="CL05">publish fail → CL05</text></a>
     <!--WORKFLOW: CAPTION / RL08 -> EN01 / arrival-->
-    <a href="#node-rl08" aria-label="Trace route back to RL08"><title>RL08 → EN01: confirmed</title><text x="7466.00" y="9280.75" fill="#22557c" class="text-mono-italic" style="text-anchor:end;font-size:26px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="RL08" data-to="EN01" data-route-end="arrival">RL08 · confirmed</text></a>
+    <a href="#node-rl08" aria-label="Trace route back to RL08"><title>RL08 → EN01: confirmed</title><text x="7466.00" y="9340.00" fill="#22557c" class="text-mono-italic" style="text-anchor:end;font-size:26px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="RL08" data-to="EN01" data-route-end="arrival">RL08 · confirmed</text></a>
     <!--WORKFLOW: CAPTION / RL08 -> EN01 / departure-->
     <a href="#node-en01" aria-label="RL08 to EN01"><title>RL08 → EN01: confirmed</title><text x="18934.00" y="5728.75" fill="#000410" class="text-mono-italic" style="text-anchor:start;font-size:26px;paint-order:stroke fill;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round" data-from="RL08" data-to="EN01">confirmed → EN01</text></a>
     <!--WORKFLOW: CAPTION / RL09 -> RL05 / arrival-->
