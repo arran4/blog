@@ -934,3 +934,4 @@ The entry points intentionally share the common workstream-intake step WS01, whi
 
 - [Canonical CI/CD workflow and release safety](/blog/guidance/ci-cd/)
 - [Public Relations planning and announcements](https://github.com/arran4/public-relations)
+- [Microsoft FreeHand](https://microsoft.github.io/FreeHand/) — a contrasting approach to agent orchestration, using a minimal coding-agent harness and model-directed execution.
