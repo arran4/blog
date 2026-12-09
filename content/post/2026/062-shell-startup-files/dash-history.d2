@@ -1,5 +1,3 @@
-style.fill: "#FFFFFF"
-...@includes/styles
 # https://manpages.debian.org/bookworm/dash/dash.1.en.html
 # https://manpages.debian.org/stretch/dash/dash.1.en.html
 # https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/
@@ -8,18 +6,10 @@ style.fill: "#FFFFFF"
 # https://manpages.debian.org/wheezy/mksh/mksh.1.en.html
 # https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html
 # https://manpages.debian.org/stretch/tcsh/tcsh.1.en.html
-# dash — ordinary startup
-grid-rows: 1
-grid-columns: 2
-grid-gap: 50
-modern: "dash 0.5.12" {
+style.fill: "#FFFFFF"
+...@includes/styles
+direction: down
+flow: "dash 0.5.8–0.5.12\nShared ordinary core (sampled releases)" {
  direction: down
  ...@includes/sh-standard-flow
-
-}
-
-archived: "dash 0.5.8 (2017 package)" {
- direction: down
- ...@includes/sh-standard-flow
-
 }
