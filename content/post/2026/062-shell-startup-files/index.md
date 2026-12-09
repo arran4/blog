@@ -7,7 +7,7 @@ categories: ["tools"]
 author: "Arran Ubels"
 discussion: "https://github.com/arran4/blog/discussions/301"
 ---
-<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec NON_INTERACTIVE_LOGIN_SHELLS SSH_SOURCE_BASHRC zsh30 Zshenv Zprofile Zshrc Zlogin Zlogout umask CVS baselayout Zshrc noninteractive basename basenames read_init sysconf XDG_DATA_HOME XDG_DATA_DIRS glob globs noexec sysconf XDG_DATA_DIRS mkshrc no_config no_exec -->
+<!-- cspell:words bashrc bashenv bashprofile zshenv zprofile zshrc zlogin zlogout ZDOTDIR dash argv Zsh zsh rsh sshd rcfile POSIX SemVer fishrc confdirs sysconf config PTY basename basenames ZDOTDIR noprofile norc readlink rsvg getty sshd xinit xinitrc xserverrc Xsession xsessionrc xsession xsessions Xresources xwayland Xwayland Wayland SDDM GDM LightDM XDM PAM pam_systemd pam_env loginctl autostart freedesktop hyprland Hyprland compositor mksh mkshrc kshrc tcsh tcshrc cshrc cshdirs csh posh oksh yash Nushell Elvish Xonsh PowerShell OpenRC baselayout envd skel GLOBSORT p20 Portage gentoo prefixify equery confdirs sysconf XDG argv ZDOTDIR noprofile norc readlink rsvg noninteractive symlink TTY PTY startx BusyBox pwsh noshell ash ksh93u mkshrc cshrc tcshrc libexec GoCDM confdirs sysconf PSHOME xprofile XDG greeter basename basenames tty stdin stdout stderr TTY fedora Fedora Rawhide no-config PowerShell ttyerr ttyin p20 configfiles sha256sum checksum pwsh agetty Xclients xinitrc xprofile xmodmap Xmodmap Xkbmap xterm dbus Xsession agetty reexec NON_INTERACTIVE_LOGIN_SHELLS SSH_SOURCE_BASHRC zsh30 Zshenv Zprofile Zshrc Zlogin Zlogout umask CVS baselayout Zshrc noninteractive basename basenames read_init sysconf XDG_DATA_HOME XDG_DATA_DIRS glob globs noexec sysconf XDG_DATA_DIRS mkshrc no_config no_exec ASH_EXPAND_PRMT backports -->
 A login can start a command interpreter, a remote command, an X11 desktop
 or a Wayland session. Those are related but different startup paths. This
 article maps the common Linux entry points first, then expands the
@@ -369,7 +369,9 @@ There are two evidence levels: **release boundary** means the before/after trans
 | Fish | 2.3–3.0.x | Same order; compiled vendor path, no --no-config |
 | Fish | 2.0–2.2.x | No snippet stage |
 | dash | 0.5.8–0.5.12 | [Shared core](#dash-busybox-ash-mksh-and-tcsh-history); sampled range |
-| BusyBox ash | 1.22–1.37 | [Home-relative profile](#dash-busybox-ash-mksh-and-tcsh-history); transition checked at 1.21.1 and 1.22.0 |
+| BusyBox ash | 1.27–1.37 | [HOME-relative profile and expanded ENV](#dash-busybox-ash-mksh-and-tcsh-history); sampled continuity |
+| BusyBox ash | 1.26.0–1.26.2 | HOME-relative profile and ENV expansion, except builds with ASH_EXPAND_PRMT disabled |
+| BusyBox ash | 1.22–1.25.x | HOME-relative profile; ENV path used without expansion; transition checked at 1.21.1 and 1.22.0 |
 | BusyBox ash | 1.20–1.21.x | Same pipeline, relative .profile |
 | mksh | R40+CVS–R59c | [Shared core](#dash-busybox-ash-mksh-and-tcsh-history); sampled range |
 | tcsh | 6.20.00–6.24.13 | [Shared core](#dash-busybox-ash-mksh-and-tcsh-history); sampled range |
@@ -443,7 +445,7 @@ The examined source loops through user, system and vendor directory glob results
 | mksh | [R40+CVS](https://manpages.debian.org/wheezy/mksh/mksh.1.en.html), [R54](https://manpages.debian.org/stretch/mksh/mksh.1.en.html), [R59c](https://manpages.debian.org/trixie/mksh/mksh.1.en.html) |
 | tcsh | [6.20](https://manpages.debian.org/stretch/tcsh/tcsh.1.en.html), [6.24](https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html) |
 
-BusyBox ash changed the user login profile from a current-directory-relative .profile to a HOME-relative path between the 1.21.1 and 1.22.0 stable tags. The [original patch discussion](https://www.mail-archive.com/busybox%40busybox.net/msg18025.html) also identifies the change. Only that branch differs in the ordinary startup sequence shown. dash, mksh and tcsh have matching sampled core startup orders, so their previous duplicate pipelines have been removed. Privileged invocation, compile-time variations and individual patches remain outside the comparison.
+BusyBox ash changed the user login profile from a current-directory-relative .profile to a HOME-relative path between the 1.21.1 and 1.22.0 stable tags. The [original patch discussion](https://www.mail-archive.com/busybox%40busybox.net/msg18025.html) also identifies the change. Later changes also affect ENV expansion and the 1.26 build-dependent profile path; see the original upstream changes below. dash, mksh and tcsh have matching sampled core startup orders, so their previous duplicate pipelines have been removed. Privileged invocation, compile-time variations and individual patches remain outside the comparison.
 
 ### Version verification record
 
@@ -495,7 +497,28 @@ Transition evidence: [2.2.0 to 2.3.0 shipped config](https://github.com/fish-she
 | 1.35.0 | [shell/ash.c](https://github.com/mirror/busybox/blob/1_35_0/shell/ash.c#L14651-L14667) | Same HOME-based choice. |
 | 1.37.0-6 | [Debian package source](https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/) | Reference package; not a separate verification of every upstream 1.37 release. |
 
-The relative-to-HOME transition is demonstrated by adjacent stable releases 1.21.1 and 1.22.0. Later tags listed above support continuity at those points only.
+The relative-to-HOME transition is demonstrated by adjacent stable releases 1.21.1 and 1.22.0. Later tags listed above support continuity at those points only, with the 1.26 expansion exception documented below.
+
+#### Original upstream changes
+
+The release checkpoints establish what shipped. The following original commits explain the changes. Dates are commit author dates, not release dates. Each linked diff was inspected on 2026-12-10.
+
+| First affected release | Change | Original commit and discussion |
+| --- | --- | --- |
+| Fish 2.3.0 | Configuration snippet hierarchy and precedence; snippets before system configuration | [c1b384e](https://github.com/fish-shell/fish-shell/commit/c1b384e5d3f2f46e7d7a1b41e31c7aadc1d9ce28), 2015-10-20; [issue #1956](https://github.com/fish-shell/fish-shell/issues/1956). The original diff explicitly documents the order. |
+| Fish 2.3.0 | Build-configurable vendor directories | [484c148](https://github.com/fish-shell/fish-shell/commit/484c1484c9ae01354b1910bae5ed8a729e00b3be), 2016-04-04; [issue #2113](https://github.com/fish-shell/fish-shell/issues/2113) |
+| Fish 3.1.0 | XDG_DATA_DIRS vendor lookup | [e378260](https://github.com/fish-shell/fish-shell/commit/e3782603ec4695bec6544b40817e66db006d0627), 2019-12-12; [PR #6428](https://github.com/fish-shell/fish-shell/pull/6428), [issue #5029](https://github.com/fish-shell/fish-shell/issues/5029); [fallback correction d972623](https://github.com/fish-shell/fish-shell/commit/d972623191e9e55fa8cbdaaafe288370cdbbad7c), 2020-01-19 |
+| Fish 3.3.0 | --no-config bypasses initialization | [52f56e2](https://github.com/fish-shell/fish-shell/commit/52f56e2119c41864054c211350cef6dd8299d8a4), 2021-02-15; [merged PR #7921](https://github.com/fish-shell/fish-shell/pull/7921) |
+| Fish 3.5.0 | User-data vendor directory | [55f0f2d](https://github.com/fish-shell/fish-shell/commit/55f0f2de4ca34a53b8f5559e6a5f35bd4f5dc5d4), 2022-04-19; [merged PR #8887](https://github.com/fish-shell/fish-shell/pull/8887) |
+| BusyBox 1.22.0 | HOME-relative login profile | [4ef1439](https://github.com/mirror/busybox/commit/4ef1439c593daadeffb3f00eaaf49e190a3039e1), 2013-03-15; [original mailing-list patch](https://www.mail-archive.com/busybox%40busybox.net/msg18025.html) |
+| BusyBox 1.26.0 | Expand ENV and use expansion to resolve the HOME-relative profile | [2eb0a7e](https://github.com/mirror/busybox/commit/2eb0a7e1b9a579ba34e4780c9ed8e74f38bc6b85), 2016-10-27; [1.25.1 before](https://github.com/mirror/busybox/blob/1_25_1/shell/ash.c#L13197-L13205), [1.26.0 after](https://github.com/mirror/busybox/blob/1_26_0/shell/ash.c#L13483-L13488) |
+| BusyBox 1.27.0 | Fix profile expansion when prompt expansion is disabled | [f56ddf2](https://github.com/mirror/busybox/commit/f56ddf2e4ce42d7914d048f42fd952302027e8a3), 2017-06-27; [original commit announcement](https://lists.busybox.net/pipermail/busybox-cvs/2017-June/036856.html), [1.26.2 before](https://github.com/mirror/busybox/blob/1_26_2/shell/ash.c#L2450-L2453), [1.27.0 after](https://github.com/mirror/busybox/blob/1_27_0/shell/ash.c#L2462) |
+
+The Fish snippet introduction originally documented snippets before the system configuration, so the source and introducing commit agree. No implementation reorder in 3.1 has been demonstrated. The precise documentation-only commit responsible for the misleading later wording has not been located.
+
+In the inspected BusyBox 1.26.0, 1.26.1 and 1.26.2 tags, the expansion function is an identity macro if ASH_EXPAND_PRMT is disabled. Those builds attempt to open the literal dollar-prefixed HOME profile path instead of expanding it; ENV is not expanded either. The 1.27.0 tag contains the fix. This is a build-dependent exception, not a return to current-directory-relative .profile. Distribution backports may alter the boundary.
+
+No original change commit is claimed for the shared Bash, Zsh, dash, mksh and tcsh sampled core ranges: these are matching checkpoints rather than demonstrated transitions.
 
 #### Shared core checkpoints
 
