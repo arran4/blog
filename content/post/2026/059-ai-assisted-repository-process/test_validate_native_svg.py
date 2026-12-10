@@ -37,26 +37,6 @@ class NativeSvgTests(unittest.TestCase):
             self.assertIn(edge, edges)
         self.assertTrue("GitHub" in m["managementInstructions"])
 
-    def test_intake_and_review_topology(self):
-        model = native.validate(SOURCE)
-        edges = {(e["from"], e["to"]) for e in model["transitions"]}
-        self.assertEqual(
-            {edge for edge in edges if edge[0] in model["entryPoints"]},
-            {(entry, "WS01") for entry in model["entryPoints"]},
-        )
-        required = {
-            ("WS01", "WS06"), ("WS06", "WS05"), ("WS05", "WS02"),
-            ("BG02", "BG06"), ("BG02", "BG04"), ("BG02", "BG07"),
-            ("BG05", "BG09"), ("BG09", "SP01"),
-            ("EX04", "RV01"), ("EX05", "RV01"),
-            ("RV12", "RV15"), ("RV15", "RV13"), ("RV15", "RV16"),
-            ("RV13", "RV14"), ("RV16", "RV14"),
-            ("RV14", "BG01"), ("RV14", "RV06"), ("RV14", "RV08"),
-            ("RV10", "TR07"), ("TR07", "TR04"), ("TR04", "RV01"),
-            ("RL04", "RL09"), ("CL05", "EN02"), ("CL06", "EN03"),
-        }
-        self.assertFalse(required - edges, sorted(required - edges))
-
     def test_missing_graphics_is_rejected(self):
         def edit(root):
             for group in root.iter():
@@ -287,6 +267,68 @@ class NativeSvgTests(unittest.TestCase):
             overlay.attrib.pop("transform")
         with self.assertRaisesRegex(ValueError, "Visual coordinate frame mismatch"):
             native.validate(edited(edit))
+
+    def test_optional_design_detail(self):
+        model = native.validate(SOURCE)
+        detail = model["designDetail"]
+        self.assertEqual(detail["entry"], "PL01")
+        self.assertEqual(detail["iteration"], "PL02")
+        self.assertEqual(detail["sufficiency"], "PL05")
+        self.assertTrue(detail["prototype"]["optional"])
+        self.assertEqual(detail["backend"]["ordering"], "independent")
+        self.assertEqual({item["id"] for item in detail["use"]},
+                         {"specifications", "direct"})
+        self.assertIn("distinct", detail["prototype"]["approval"])
+        self.assertIn("not a privacy boundary", detail["recordBoundary"])
+        root = ET.fromstring(SOURCE)
+        panel = next(g for g in root.iter(S+"g")
+                     if g.get("id") == "prototype-design-detail")
+        links = {a.get("href") for a in panel.iter(S+"a")}
+        self.assertTrue({"#node-pl01", "#node-pl02", "#node-pl05",
+                         "#node-sp01", "#node-ex02"} <= links)
+
+    def test_intake_and_review_topology(self):
+        model = native.validate(SOURCE)
+        edges = {(e["from"], e["to"]) for e in model["transitions"]}
+        self.assertEqual(
+            {edge for edge in edges if edge[0] in model["entryPoints"]},
+            {(entry, "WS01") for entry in model["entryPoints"]},
+        )
+        required = {
+            ("WS01", "WS06"), ("WS06", "WS05"), ("WS05", "WS02"),
+            ("BG02", "BG06"), ("BG02", "BG04"), ("BG02", "BG07"),
+            ("BG05", "BG09"), ("BG09", "SP01"),
+            ("EX04", "RV01"), ("EX05", "RV01"),
+            ("RV12", "RV15"), ("RV15", "RV13"), ("RV15", "RV16"),
+            ("RV13", "RV14"), ("RV16", "RV14"),
+            ("RV14", "BG01"), ("RV14", "RV06"), ("RV14", "RV08"),
+            ("RV10", "TR07"), ("TR07", "TR04"), ("TR04", "RV01"),
+            ("RL04", "RL09"), ("CL05", "EN02"), ("CL06", "EN03"),
+        }
+        self.assertFalse(required - edges, sorted(required - edges))
+
+
+    def test_cl05_feeder_reversal_rejected(self):
+        def edit(root):
+            route = next(g for g in root.iter(S+"g")
+                         if g.get("data-transition-id") == "rv17-cl05")
+            path = next(p for p in route.iter(S+"path") if "connection" in p.get("class", ""))
+            path.set("d", path.get("d").replace("L 9460 8655 L 9460 8790",
+                                                  "L 9955 8655 L 9460 8655 L 9460 8790"))
+        with self.assertRaisesRegex(ValueError, "CL05 feeder retraces"):
+            native.validate(edited(edit))
+
+    def test_cl05_direct_exit_and_clearance(self):
+        root = ET.fromstring(SOURCE)
+        nodes = {g.get("data-workflow-node"): g for g in root.iter(S+"g")
+                 if g.get("data-workflow-node")}
+        routes = {g.get("data-transition-id"): g for g in root.iter(S+"g")
+                  if g.get("data-transition-id")}
+        self.assertEqual(len(native._route_segments(routes["cl05-en02"])), 1)
+        for eid, route in routes.items():
+            if eid != "cl05-en02":
+                self.assertGreaterEqual(native._route_gap(native._bounds(nodes["CL05"]),
+                                                          native._route_segments(route)), 50)
 
 if __name__ == "__main__":
     unittest.main()
