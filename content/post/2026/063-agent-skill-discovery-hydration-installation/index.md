@@ -6,6 +6,7 @@ guidance: ["coding-standards"]
 tags: ["ai-agents", "agent-skills", "cli", "coding-standards"]
 categories: ["Software Development", "LLM Instructions"]
 author: "Arran Ubels"
+discussion: "https://github.com/arran4/blog/discussions/323"
 ---
 
 
