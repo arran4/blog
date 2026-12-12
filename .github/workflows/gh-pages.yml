@@ -31,6 +31,12 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          # Feed and URL equality is a presentation-only invariant. Article PRs
+          # can intentionally change both; the build and browser checks still run.
+          if git diff --quiet "$BASE_SHA" HEAD -- config.toml config layouts themes assets static data i18n .github/scripts/check_site_presentation.py; then
+            echo "No presentation changes; skipping before/after site comparison."
+            exit 0
+          fi
           git worktree add --detach "$RUNNER_TEMP/blog-before" "$BASE_SHA"
           hugo --source "$RUNNER_TEMP/blog-before" --destination "$RUNNER_TEMP/blog-before-public" --minify
           python3 .github/scripts/check_site_presentation.py "$RUNNER_TEMP/blog-before-public" public
