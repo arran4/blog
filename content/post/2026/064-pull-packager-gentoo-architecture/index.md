@@ -1,13 +1,13 @@
 ---
 title: "From Per-Package Updaters to a Pull-Based Gentoo Overlay"
-date: 2026-12-13T10:24:00+11:00
+date: 2026-12-13T10:28:00+11:00
 draft: false
 tags: ["gentoo", "packaging", "ci-cd", "goreleaser", "pull-packager"]
 categories: ["Software Development", "Linux"]
 author: "Arran Ubels"
 ---
 
-<!-- cspell:words ebuild ebuilds eclass eclasses mvcommon pkgcheck rntocase SRC_URI -->
+<!-- cspell:words distfiles ebuild ebuilds eclass eclasses mvcommon pkgcheck rntocase SRC_URI updaters -->
 
 A package repository should not need a different release pipeline for every application it distributes. A project knows what it builds, which platforms it supports and how the resulting files should be installed. The repository knows its own package policies, existing versions and verification requirements. These responsibilities can be separated without giving a producer permission to write into every repository that distributes its software.
 
