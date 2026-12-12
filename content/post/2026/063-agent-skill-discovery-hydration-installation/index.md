@@ -1,9 +1,9 @@
 ---
-title: "Agent Skills in CLI Tools: Discovery, Hydration and Installation"
+title: "Distributing Agent Skills: Discovery, Hydration and Installation"
 date: 2026-12-12T13:30:00+11:00
 draft: false
 guidance: ["coding-standards"]
-tags: ["ai-agents", "agent-skills", "cli", "go", "coding-standards"]
+tags: ["ai-agents", "agent-skills", "cli", "coding-standards"]
 categories: ["Software Development", "LLM Instructions"]
 author: "Arran Ubels"
 ---
