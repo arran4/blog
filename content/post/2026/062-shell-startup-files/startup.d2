@@ -120,12 +120,12 @@ zsh: "Zsh 5.9–5.9.2" {
   syslogout -> finish
   logout -> finish: "No"
 }
-fish: "Fish 3.3–4.9\n(reference 4.9.3)" {
+fish: "Fish 3.3–4.9.3\nSee Fish history for vendor paths" {
   direction: down
   start: "fish" {class: entry}
   no_config: "-N / --no-config?" {class: decision}
   snippets: "Select *.fish snippets (OS: Fish paths)\nUser > system > vendor\nFirst matching basename wins" {class: action}
-  ordered: "Source selected snippets\nin natural filename order" {class: action}
+  ordered: "Source snippets in directory/glob order\nSee Fish history" {class: action}
   system: "$__fish_sysconf_dir/\nconfig.fish (OS: Fish paths)" {class: action}
   user: "$__fish_config_dir/\nconfig.fish" {class: action}
   run: "Run shell commands" {class: action}

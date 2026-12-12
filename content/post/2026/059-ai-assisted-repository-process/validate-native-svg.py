@@ -291,11 +291,33 @@ def _check_route_readability(root: ET.Element, drawn: dict,
         badge_sources.add(badge)
     if badge_sources != incoming:
         raise ValueError("CL05 collector labels do not cover incoming routes")
+    if trunk.get("d") != "M 10125 8790 V 8974":
+        raise ValueError("CL05 collector trunk must run directly to the parking node")
     for source in incoming:
-        route = drawn_edges[source.lower() + "-cl05"]
+        eid = source.lower() + "-cl05"
+        if not ({"primary", "departure"} & endpoint_labels[eid]):
+            raise ValueError(f"CL05 feeder lacks departure annotation: {source}")
+        route = drawn_edges[eid]
         path = next(p for p in route.iter(Q("path")) if "connection" in p.get("class", "").split())
         if not re.search(r"\s8790$", path.get("d", "")):
             raise ValueError(f"CL05 feeder misses common collector: {source}")
+        segments = route_segments[eid]
+        a, b = segments[-2:]
+        if abs(a[3]-a[1]) > .1 or abs(b[2]-b[0]) > .1 or b[3] <= b[1]:
+            raise ValueError(f"CL05 feeder needs a direct horizontal-to-vertical elbow: {source}")
+        for p, q in zip(segments, segments[1:]):
+            dot = (p[2]-p[0])*(q[2]-q[0]) + (p[3]-p[1])*(q[3]-q[1])
+            cross = (p[2]-p[0])*(q[3]-q[1]) - (p[3]-p[1])*(q[2]-q[0])
+            if dot < -.1 and abs(cross) < .1:
+                raise ValueError(f"CL05 feeder retraces its route: {source}")
+        badge = next(a for a in collector.iter(Q("a")) if a.get("href") == "#node-" + source.lower())
+        if abs(float(badge.find(Q("text")).get("x")) - b[2]) > .1:
+            raise ValueError(f"CL05 feeder arrival badge is not beneath its arrow: {source}")
+    if len(route_segments["cl05-en02"]) != 1:
+        raise ValueError("CL05 must lead directly to the deferred outcome")
+    for eid, segments in route_segments.items():
+        if eid != "cl05-en02" and _route_gap(node_boxes["CL05"], segments) < 50:
+            raise ValueError(f"Unrelated route too close to CL05: {eid}")
 
 def _check_crossing_bridges(root: ET.Element, drawn: dict, drawn_edges: dict) -> None:
     """Ensure decorative line jumps describe real crossings, not semantic junctions."""

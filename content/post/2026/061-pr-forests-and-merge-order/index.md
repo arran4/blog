@@ -56,6 +56,44 @@ Branch from the provider when a consumer needs its unmerged changes to build or 
 
 Where appropriate, use component-specific build registration files to reduce contention on central build files. Do not introduce an extension mechanism solely to avoid a trivial conflict. The objective is coherent architecture and reduced overlap, not zero shared files at any cost.
 
+### The current PR base is not the final merge target
+
+A dependency graph must exist in GitHub itself, not just in a branch diagram or an action table. For an open provider PR and its dependent consumer, distinguish three things:
+
+- **Branch ancestry:** the consumer branch contains the provider's required commits.
+- **Current review base:** the consumer PR targets the provider's head branch, so the reviewer sees only the consumer's contribution.
+- **Final merge target:** normally the default branch, after the provider has landed and the consumer has been retargeted.
+
+For a simple two-PR stack, while both PRs are open:
+
+| PR | Head | Correct current base | Incorrect current base | Final target |
+| --- | --- | --- | --- | --- |
+| Provider | `feature/provider` | `main` | — | `main` |
+| Consumer | `feature/consumer` | `feature/provider` | `main` | `main` |
+
+A third PR that inherits the consumer's work targets `feature/consumer`, not the root provider or `main`. Independent roots still target `main`. A semantic dependency without inherited changes may legitimately have a different review base; record that dependency separately.
+
+A linear list of main-targeted PRs that contain their predecessors is **not a correctly configured PR forest**, even if the branches were created in dependency order, the proposed merge order is correct, and all checks pass. It exposes the provider's changes in every descendant's review. The aim is to avoid requiring the maintainer to synchronise branches merely to see the intended change.
+
+### CI must accommodate the forest
+
+Before opening a stack, inspect workflow triggers and job-level conditions for the proposed PR bases. A `pull_request` workflow limited to `main` or `master` can leave dependent PRs unchecked. Where suitable, allow PR validation on dependency branches and ensure that relevant checks rerun when a PR is retargeted. Keep release, deployment and privileged jobs restricted to their intended events and refs; do not switch to a more privileged event simply to get a check running.
+
+If this requires CI changes, make them a small prerequisite PR and stack the dependent work on it when appropriate. If hosted checks cannot run yet, record that limitation and verify locally or through an approved branch-specific run where possible. **Never retarget a dependent PR to the default branch merely to trigger CI.** A missing check is a validation blocker, not permission to flatten the forest.
+
+### Verify the actual forest before presenting the action table
+
+The coordinating agent should check each open PR's live head and base, compare the remaining changed files and diff against the immediate provider, and verify that inherited provider commits are not presented as the consumer's work. For example:
+
+```bash
+gh pr view 102 --json baseRefName,headRefName,headRefOid
+gh pr diff 102
+```
+
+A correctly named branch or a green workflow is not evidence that the review base is correct. Check the actual dependency edges, not just their proposed names. Keep the full base and dependency record in the management plan, and correct wrong bases before offering review actions. The action table describes the next eligible human actions; it must not determine how PRs are opened or override their real dependencies.
+
+After a provider merges, confirm its reviewed head is contained in the default branch, retarget its direct consumers to that branch when appropriate, and check their new incremental diffs and CI. If the provider was squash-merged or rebased, reconcile rewritten commits before presenting the child for merge. Never delete or retarget unrelated open branches to force the sequence.
+
 ## Action tables: the next executable actions
 
 The graph describes dependencies; an **action table** tells me what to do next. It is a compact, ordered queue of actions that I can perform or invoke now, not a display of the whole dependency graph or a campaign status report. Merging is only one kind of action. A question, coding-agent run, CI run, release, manual test or dogfood review may be the next useful step.
@@ -196,10 +234,10 @@ When asked to plan or review a PR forest:
 
 1. Inspect current issues, PR heads, actual bases, merge state and repository instructions.
 2. Reconcile the goal prompt and issue acceptance criteria. Identify the accountable closing PR for each issue, allowing several issues per PR.
-3. Propose cohesive branches with disjoint ownership where practical. Record provider branches and additional dependencies.
+3. Propose cohesive branches with disjoint ownership where practical. Record provider branches and additional dependencies. Open dependent PRs against their immediate unmerged provider branch; verify actual base and incremental diff independently of the eventual merge order. Never flatten a stack to satisfy CI.
 4. Reuse existing work rather than creating competing PRs. Confirm exact head commits and distinguish agent-reported tests from independently observed evidence.
-5. Present one compact, dependency-aware queue of executable next actions using ID / Action, Where, If blocked, go to, and Review / what to do. Link relevant PRs and evidence. Keep the complete dependency plan, state and prerequisites behind the queue; surface only material review instructions and separate concise blockers. Include coding-agent handoffs, tests, reviews, releases and retirement decisions only when the maintainer must act, initiate or approve them. Ask researched design questions separately; track open issues, automated checks and downstream adoption outside the queue.
-6. Default to a to-main merge order that avoids reviewing the same changes repeatedly. Identify current bases separately from final merge targets. After merging a provider into main, delete its merged branch when safe and verify dependent PRs were retargeted. Explicitly identify and justify any deliberate feature or release integration branch exception. Stop if the actual destination is wrong.
+5. Validate the live forest and CI applicability before presenting one compact, dependency-aware queue of executable next actions using ID / Action, Where, If blocked, go to, and Review / what to do. Link relevant PRs and evidence. Keep the complete dependency plan, state and prerequisites behind the queue; surface only material review instructions and separate concise blockers. Include coding-agent handoffs, tests, reviews, releases and retirement decisions only when the maintainer must act, initiate or approve them. Ask researched design questions separately; track open issues, automated checks and downstream adoption outside the queue.
+6. Default to a to-main merge order that avoids reviewing the same changes repeatedly. The eventual target does not set the initial review base; retarget only after the provider's required work reaches main. Identify current bases separately from final merge targets. After merging a provider into main, delete its merged branch when safe and verify dependent PRs were retargeted. Explicitly identify and justify any deliberate feature or release integration branch exception. Stop if the actual destination is wrong.
 7. Refresh the queue from live evidence after actions complete or fail. Preserve action IDs; remove completed rows and keep skipped or blocked requirements in the management plan, with a short separate summary when useful. Put eligible independent actions before waiting descendants. Preserve useful intermediate manual main and dogfood milestones, final integrated verification, and explicit release and retirement gates.
 8. Do not interpret a merge recommendation or successful test report as permission to merge, publish, archive or delete.
 

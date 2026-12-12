@@ -1,5 +1,3 @@
-style.fill: "#FFFFFF"
-...@includes/styles
 # https://manpages.debian.org/bookworm/dash/dash.1.en.html
 # https://manpages.debian.org/stretch/dash/dash.1.en.html
 # https://sources.debian.org/src/busybox/1:1.37.0-6/shell/ash.c/
@@ -8,18 +6,10 @@ style.fill: "#FFFFFF"
 # https://manpages.debian.org/wheezy/mksh/mksh.1.en.html
 # https://manpages.debian.org/trixie/tcsh/tcsh.1.en.html
 # https://manpages.debian.org/stretch/tcsh/tcsh.1.en.html
-# mksh — non-privileged startup
-grid-rows: 1
-grid-columns: 2
-grid-gap: 50
-modern: "mksh R59c" {
+style.fill: "#FFFFFF"
+...@includes/styles
+direction: down
+flow: "mksh R40+CVS–R59c\nShared non-privileged core (sampled releases)" {
  direction: down
  ...@includes/mksh-standard-flow
-
-}
-
-archived: "mksh R40+CVS (2012 package)" {
- direction: down
- ...@includes/mksh-standard-flow
-
 }
