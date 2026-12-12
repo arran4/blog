@@ -8,7 +8,7 @@ categories: ["devops", "reference", "automation"]
 discussion: "https://github.com/arran4/blog/discussions/132"
 ---
 
-<!-- cspell:words Fastforge flutter_distributor minact pacman MSIX appbundle actionlint AppImage Buildx DBUILD Dockerfiles freedesktop GOPATH GoReleaser jurplel klookup mvcommon myapp nFPM prerelease qmake semver stefanzweifel todate TXTAR typecheck zizmor -->
+<!-- cspell:words fastforgedev Fastforge flutter_distributor minact pacman MSIX appbundle actionlint AppImage Buildx DBUILD Dockerfiles freedesktop GOPATH GoReleaser jurplel klookup mvcommon myapp nFPM prerelease qmake semver stefanzweifel todate TXTAR typecheck zizmor -->
 
 This is the canonical GitHub Actions CI/CD generation reference.
 
