@@ -8,70 +8,115 @@ categories: ["Software Development", "LLM Instructions"]
 author: "Arran Ubels"
 ---
 
-<!-- cspell:words gosubc rntocase XDG -->
 
-A CLI can ship instructions for coding agents alongside its normal user documentation. I want the instructions to be easy to discover, versioned with the tool, and usable without having to install the CLI first. I also want the installation commands to feel familiar across my repositories, rather than requiring an agent to learn a new convention for each tool.
+A software project can distribute an agent skill alongside its ordinary documentation. The skill gives an agent the context needed to use the software correctly: its purpose, common workflows, important constraints and links to more detailed information. It should be possible to discover and read that skill without first installing or executing the software.
 
-This article is a suggested standard for my projects. It reflects the existing skill commands in [Go Subcommand](https://github.com/arran4/go-subcommand), [rntocase](https://github.com/arran4/rntocase) and [G2](https://github.com/arran4/g2). Their current implementations are not identical: in particular, scope defaults and installation safety differ. The common command vocabulary is a useful starting point, not proof that the implementation is already shared or complete.
+The following is a suggested convention for applications, libraries and command-line tools, independent of their implementation language, build system and hosting provider. It is not a requirement that every project implement a complete skill manager.
 
-## One canonical skill
+## Canonical content and discovery
 
-Keep the skill in an ordinary, publicly readable location such as `skills/<name>/SKILL.md`. Follow the [Agent Skills specification](https://agentskills.io/specification) for the name, description and directory structure. Link the file from the README and user documentation. An agent should be able to read it before downloading a binary, running an installer or changing a checkout.
-
-The skill describes using the tool. Repository contributor instructions, such as AGENTS.md, describe developing the tool itself. They can link to each other, but are not interchangeable.
-
-Embed the canonical content when it is useful to distribute the skill with the executable. Do not maintain a second copy of the instructions in Go strings, generated CLI help or a separate documentation page. Keep the skill concise and link to detailed configuration and examples.
-
-## Discovery, hydration and installation
-
-| Operation | Suggested command | Contract |
-| --- | --- | --- |
-| Discover | `tool skill` or `tool skill --help` | Explain the available skill operations without changing files |
-| Export | `tool hydrate skill` | Emit the canonical bundled content, normally to stdout |
-| Export to a directory | `tool hydrate skill --output DIR` | Create a new, explicitly selected directory containing the skill |
-| Install | `tool skill install` | Place the bundled skill in a selected agent's skill location |
-| Inspect / list | `tool skill inspect`, `tool skill list` | Report the installed skill, source and location |
-| Update / remove | `tool skill update`, `tool skill remove` | Manage an explicitly selected installed skill, where supported |
-
-Installing a skill is a form of hydration, but the context differs. A hydration command produces content at a location chosen by the caller. An installation command selects a conventional destination for an agent and scope. It may also need to record ownership and revision metadata for future updates. Keeping those interfaces distinct avoids a command that unexpectedly modifies the user's environment when they only wanted to inspect or export instructions.
-
-Prefer project scope for a new tool unless there is a documented established convention to retain. Make user scope explicit. Reuse the existing `--scope` and `--agent` vocabulary, where supported, rather than inventing flags or paths for each CLI. Resolve agent directories using a reviewed shared implementation and current agent documentation; do not assume every agent supports the same directories. Do not silently install into every agent's configuration.
-
-## A concrete case: Pull Packager
-
-[Pull Packager](https://github.com/arran4/pull-packager) distributes packaging definitions from application releases to independent package repositories. It already has a hydration command for configurations, package templates and complete receiver repositories. The [canonical skill](https://github.com/arran4/pull-packager/blob/main/skills/pull-packager/SKILL.md) is independently discoverable.
-
-The intended command interface (tracked by [issue #62](https://github.com/arran4/pull-packager/issues/62) and [PR #147](https://github.com/arran4/pull-packager/pull/147)) keeps the existing hydration pattern, with a small discovery workaround:
+Keep each skill in a directory containing a `SKILL.md` file, following the [Agent Skills specification](https://agentskills.io/specification). For example:
 
 ~~~text
-$ pull-packager skill
-Please use `pull-packager hydrate skill`
+README.md
+skills/
+  example-tool/
+    SKILL.md
+    references/
+      configuration.md
 ~~~
 
-The bare command is a pointer, not another implementation of export. Normal help should also expose any supported installation subcommands. The proposed export and install commands are:
+A single-skill repository can instead place `SKILL.md` at its root. The skill's name and description belong in its front matter; keep the main instructions concise and put supporting material in relative references where useful.
+
+Link to the canonical file from the README and user documentation. Expose the same content in release artifacts when appropriate. Do not make an executable, an installer or a particular agent the only means of obtaining the instructions. Public projects should offer a publicly readable source; private projects can use their normal authorised distribution channel.
+
+A skill is distinct from repository-wide contributor instructions such as `AGENTS.md`. The former can describe using a product in another project; the latter describes working on the repository itself. They may share references without duplicating their contents.
+
+## Separate content distribution from installation
+
+There are three different operations:
+
+| Operation | Purpose | Side effects |
+| --- | --- | --- |
+| Discovery | Find available skills and learn how to obtain them | None |
+| Hydration or export | Materialise a skill from the canonical source at a caller-selected destination | Stdout or explicitly selected output files |
+| Installation | Place a skill in a location recognised by a selected agent | Files in the selected installation scope |
+
+Installation is a specialised form of hydration. It adds a destination convention, a scope and potentially lifecycle metadata. A caller exporting a skill should not implicitly install it into an agent configuration directory.
+
+These distinctions apply equally to a packaged executable, a library, a web application or a standalone skill repository. Projects without a CLI can expose the same operations through documentation, downloadable files or an existing skill manager instead.
+
+## Suggested command-line convention
+
+For a tool that ships its own skills, use a consistent vocabulary. The executable name `example-tool` in these examples is a placeholder.
+
+| Command | Contract |
+| --- | --- |
+| `example-tool skill` | Discover available operations without changing files |
+| `example-tool skill --help` | Describe supported commands and options |
+| `example-tool hydrate skill` | Export the bundled skill to stdout where a single file is sufficient |
+| `example-tool hydrate skill --output DIR` | Export the complete skill directory to a caller-selected location |
+| `example-tool skill install` | Explicitly install the bundled skill |
+| `example-tool skill list` | List installed or available skills, with the distinction documented |
+| `example-tool skill inspect NAME` | Report the selected skill's location, source and metadata |
+| `example-tool skill update NAME` | Update a managed skill, if supported |
+| `example-tool skill remove NAME` | Remove a managed skill, if supported |
+
+Only advertise operations the tool implements. For multiple bundled skills, support an explicit name or a documented default; do not select an arbitrary skill or install all of them silently. If a skill has supporting files, stdout can expose its entry document, but directory export must preserve the complete relative layout.
+
+For applications that already have a general-purpose hydration namespace, keep export there rather than adding another implementation under `skill`. The bare discovery command can simply point to it:
+
+~~~text
+$ example-tool skill
+Please use `example-tool hydrate skill`
+~~~
+
+This is a lightweight compatibility or discovery convention, not a second exporter. If installation subcommands are available, normal help must also advertise them. In an application without a hydration namespace, a command such as `skill export` is an equally reasonable interface.
+
+## Installation scope and agent selection
+
+An explicit installation command can use a predictable interface:
 
 ~~~sh
-pull-packager hydrate skill
-pull-packager hydrate skill --output ./pull-packager-skill
-pull-packager skill install --scope project
+example-tool skill install
+example-tool skill install --scope project --agent codex
+example-tool skill install --scope user --agent claude
 ~~~
 
-These examples describe the intended CLI while the implementation is under development; consult the released tool's help for what is actually available. Export and installation must use the same bundled content. If the existing shared installer cannot safely install embedded content, implement the missing reusable capability separately rather than copying a complete skill manager into this application.
+Use project scope by default for new tools unless their established convention requires otherwise. Document whether this means the current working directory or a discovered project root. User scope should be an explicit choice because it affects more than the current project.
 
-## Reasonable defaults, safe boundaries
+Support the same `--scope` and `--agent` vocabulary across tools where possible. Resolve the destination according to the chosen agent's documented conventions. A common destination is useful when the selected agents actually recognise it; do not assume all agents share a directory or silently install into every known location. An unknown agent or scope should be a clear error.
 
-Assume a normal local checkout, an explicitly selected installation scope, and a trusted bundled skill. Do not add a remote repository downloader, discovery service, universal agent manager, or recovery framework simply to install one embedded document. Let the ordinary filesystem operations report ordinary errors. Reuse existing hydration and filesystem helpers.
+Report the destination after a successful installation. Installation of bundled content should work offline. An installer that fetches external sources is a different capability: make the source explicit, preserve provenance where appropriate and do not execute the downloaded instructions.
 
-Installation must be deliberate. Do not execute skill contents, overwrite an unrelated skill, silently update local edits or follow paths out of the selected installation directory. A new directory is a reasonable default for export. Updates and removal should require identifiable ownership, and only be implemented if those operations have a real use case and a safe implementation. Unknown ownership can be a clear error rather than another automatic recovery path.
+## Bundled skills versus general skill managers
 
-Use the least complex implementation that satisfies the actual contract. Avoid temporary variables that only rename a value used once, nested conditionals that can be expressed clearly as guard clauses, and elaborate abstractions for a single operation. A variable that names a meaningful concept or prevents duplicate work is valuable; shortening code is not the same as making it clearer.
+An application that distributes one bundled skill generally needs only discovery, export and installation. A general skill manager may need multiple sources, revisions, ownership metadata, inspection, updates and removal.
 
-## Implementation and verification
+Keep those responsibilities separate. A shared installer can accept the canonical content, the destination scope and the agent selection, then return the installed path. It should not need to know how the application builds, generates help, packages releases or retrieves its own documentation.
 
-Where Go Subcommand generates the CLI, define the commands and help in the source annotations and regenerate the output using the project's pinned tooling. Do not maintain a parallel hand-written dispatcher. Prefer ordinary small functions and existing helpers. Pass IO and filesystem dependencies into the logic that needs them, but do not invent abstractions for facilities already provided by the standard library.
+Use an existing shared implementation if it satisfies the contract. If it does not, extend that implementation with the missing reusable capability where practical. A small create-only installer is a reasonable interim solution; copying an entire remote-source and lifecycle manager into each application is not.
 
-Verify the public skill is valid and linked, export matches the canonical bytes, discovery does not write files, and explicit installation resolves the intended agent and scope without overwriting unrelated data. Use temporary directories or injected filesystem boundaries instead of real user homes in tests. Test the CLI through its public interface, including generated help; readable scenario fixtures are preferable to large repetitive setup blocks.
+## Defaults and safety
 
-For related guidance see [Suggested Coding Standards for My Repositories and Coding Agents](/blog/post/2026/055-suggested-coding-standards-for-repositories-and-agents/), [Process state, time and standard IO as dependencies](/blog/post/2026/053-go-tests-treat-process-state-time-and-standard-io-as-dependencies/) and [Document decisions without duplicating code](/blog/post/2026/057-document-decisions-without-duplicating-code/).
+Assume an ordinary trusted local workspace and trusted bundled content. Reuse existing output helpers and standard filesystem operations. A failed operation can report the error rather than introducing an elaborate recovery system.
 
-The goal is not to make every CLI a general skill manager. It is to make the skill easy to discover and distribute, and to make explicit installation predictable across the tools that support it.
+Protect the actual boundaries: explicit scope, valid skill identity, containment within the destination, preservation of existing files and no execution during installation. Reject an existing destination by default. If a tool supports replacement, update or removal, make the operation explicit and ensure it cannot silently discard unrelated content or local changes. Record source and revision information when necessary for that lifecycle.
+
+Do not silently install globally as a side effect of exporting, invoking help, installing the application itself or upgrading its binary. Avoid duplicating a skill across generated files or maintaining separate versions of the instructions for each agent.
+
+## Verification
+
+Test the behaviour rather than the implementation details:
+
+- The canonical skill is valid and discoverable without running the tool.
+- Export and installation preserve the canonical content and supporting file layout.
+- Help and discovery do not modify the filesystem.
+- Installation respects the chosen scope and agent, reports the destination and preserves existing content.
+- Invalid selections fail before writing unrelated files.
+
+Use temporary project and home directories in tests rather than the actual user's environment. If the CLI is generated, regenerate from the command definitions and verify that the committed generated output is current. Use the same test conventions as the rest of the project.
+
+The goal is not to make every application into a general skill manager. It is to make skill discovery, distribution and explicit installation predictable, while keeping each application's implementation proportionate to its needs.
+
+See also [Suggested Coding Standards for My Repositories and Coding Agents](/blog/post/2026/055-suggested-coding-standards-for-repositories-and-agents/) and [Document decisions without duplicating code](/blog/post/2026/057-document-decisions-without-duplicating-code/).
