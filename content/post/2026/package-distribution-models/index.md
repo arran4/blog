@@ -1,11 +1,11 @@
 ---
 title: "Package distribution models: source, binaries, repositories and registries"
-date: 2026-12-13T12:34:00+11:00
+date: 2026-12-13T12:39:00+11:00
 draft: false
 tags: ["packaging", "distribution", "package-managers", "automation"]
 categories: ["software-development"]
 ---
-<!-- cspell:words Copr Flathub GURU namcap Nixpkgs OSTree pacman Repology Snapcraft TXTAR WinGet -->
+<!-- cspell:words Copr eclasses Flathub GURU Lintian namcap Nixpkgs OSTree pacman Repology Snapcraft TXTAR vendored WinGet -->
 
 A package manager is not a distribution architecture. Two ecosystems may both install a binary, yet require completely different work from a publisher. A distribution can build from source, offer a binary cache, accept community recipes and allow private repositories at the same time.
 
@@ -152,36 +152,36 @@ Distinguish the reuse of a recipe from the inheritance of a maintained package, 
 
 This table describes typical publication routes. It separates ecosystem involvement from governance and distinguishes discovery from publication; a particular package may use several routes concurrently.
 
-| Route | Build policy | Binary location | Governance and involvement |
-| --- | --- | --- | --- |
-| Gentoo main tree | Source-oriented | Sources and optional official binary packages | Distribution-governed; default collection |
-| Gentoo GURU | Source-oriented | External assets; build services where available | Distribution-affiliated community |
-| Independent Gentoo overlay | Source-oriented | External assets or independent binary host | Independent; directory registration possible |
-| Nixpkgs | Source-oriented | Nix cache and external assets | Primary ecosystem collection |
-| NUR | Source-oriented | External assets; optional caches | Federation of independent repositories |
-| Homebrew Core formulae | Source-enforced with exceptions | Bottles and source URLs | Primary ecosystem collection |
-| Homebrew Cask | Prebuilt-oriented | Usually external installers | Primary ecosystem collection |
-| Independent Homebrew tap | Formula or cask dependent | External assets or publisher bottles | Independent; curated discovery possible |
-| Scoop official buckets | Prebuilt-oriented | External assets | Primary ecosystem collection |
-| Independent Scoop bucket | Prebuilt-oriented | External assets | Independent; community discovery possible |
-| WinGet community source | Prebuilt-oriented | External installers | Platform-governed community submissions |
-| Independent WinGet source | Publisher-defined packaging | Usually external installers | Independent native source service |
-| Chocolatey Community | Prebuilt-oriented | Registry package, external or embedded installer | Community registry |
-| Arch official repositories | Source-enforced with exceptions | Distribution mirrors | Distribution-governed; default collection |
-| AUR | Source-oriented | Recipes; external sources or binaries | Distribution-affiliated community |
-| Independent pacman repository | Publisher-defined | Publisher-hosted binary packages | Independent; wiki registration possible |
-| Debian and Ubuntu official archives | Source-enforced with exceptions | Distribution mirrors | Distribution-governed; default collections |
-| Ubuntu PPA | Source submission | Launchpad builds and hosts binaries | Hosted personal; distribution-affiliated |
-| Independent APT repository | Publisher-defined | Publisher-hosted binary packages | Independent |
-| Fedora official repositories | Source-enforced with exceptions | Distribution mirrors | Distribution-governed; default collection |
-| Fedora Copr | Source-oriented or configurable | Copr builds and hosts packages | Hosted personal; distribution-affiliated |
-| Independent RPM repository | Publisher-defined | Publisher-hosted binary packages | Independent |
-| Open Build Service (OBS) | Target-dependent source builds | Build service hosts packages | Hosted personal or independently operated |
-| Flathub | Source expectations with exceptions | Flathub remote | Community-governed collection |
-| Independent Flatpak remote | Publisher-defined | OSTree or supported OCI hosting | Independent |
-| Snap Store | Prebuilt-oriented at submission | Store-hosted snaps | Platform-governed registry |
-| npm / PyPI / crates.io | Language-specific | Registry-hosted package archives | Ecosystem registries |
-| Go modules | Source-oriented | VCS and module proxy/cache | Distributed source publication |
+| Route | Build policy | Binary location | Governance | Ecosystem involvement |
+| --- | --- | --- | --- | --- |
+| Gentoo main tree | Source-oriented | Sources and optional official binary packages | Distribution-governed | Default collection |
+| Gentoo GURU | Source-oriented | External assets; build services where available | Community collection | Distribution-affiliated |
+| Independent Gentoo overlay | Source-oriented | External assets or independent binary host | Independent | Directory registration possible |
+| Nixpkgs | Source-oriented | Nix cache and external assets | Primary ecosystem | Default collection |
+| NUR | Source-oriented | External assets; optional caches | Community federation | Opt-in; indexes independent repositories |
+| Homebrew Core formulae | Source-enforced with exceptions | Bottles and source URLs | Primary ecosystem | Default collection |
+| Homebrew Cask | Prebuilt-oriented | Usually external installers | Primary ecosystem | Default collection |
+| Independent Homebrew tap | Formula or cask dependent | External assets or publisher bottles | Independent | Opt-in; curated discovery possible |
+| Scoop official buckets | Prebuilt-oriented | External assets | Primary ecosystem | Recognised official buckets |
+| Independent Scoop bucket | Prebuilt-oriented | External assets | Independent | Opt-in; community discovery possible |
+| WinGet community source | Prebuilt-oriented | External installers | Platform-governed | Default community source |
+| Independent WinGet source | Publisher-defined packaging | Usually external installers | Independent | Opt-in native source |
+| Chocolatey Community | Prebuilt-oriented | Registry package, external or embedded installer | Community registry | Default community feed |
+| Arch official repositories | Source-enforced with exceptions | Distribution mirrors | Distribution-governed | Default collection |
+| AUR | Source-oriented | Recipes; external sources or binaries | Community maintainers | Distribution-affiliated |
+| Independent pacman repository | Publisher-defined | Publisher-hosted binary packages | Independent | Opt-in; wiki registration possible |
+| Debian and Ubuntu official archives | Source-enforced with exceptions | Distribution mirrors | Distribution-governed | Default collections |
+| Ubuntu PPA | Source submission | Launchpad builds and hosts binaries | Hosted personal | Distribution-affiliated; opt-in |
+| Independent APT repository | Publisher-defined | Publisher-hosted binary packages | Independent | Opt-in native feed |
+| Fedora official repositories | Source-enforced with exceptions | Distribution mirrors | Distribution-governed | Default collection |
+| Fedora Copr | Source-oriented or configurable | Copr builds and hosts packages | Hosted personal | Distribution-affiliated; opt-in |
+| Independent RPM repository | Publisher-defined | Publisher-hosted binary packages | Independent | Opt-in native feed |
+| Open Build Service (OBS) | Target-dependent source builds | Build service hosts packages | Hosted personal or independent | Target-dependent; opt-in |
+| Flathub | Source expectations with exceptions | Flathub remote | Community-governed | Configured remote; often preconfigured |
+| Independent Flatpak remote | Publisher-defined | OSTree or supported OCI hosting | Independent | Opt-in remote |
+| Snap Store | Prebuilt-oriented at submission | Store-hosted snaps | Platform-governed | Default store |
+| npm / PyPI / crates.io | Language-specific | Registry-hosted package archives | Ecosystem registries | Default language registry |
+| Go modules | Source-oriented | VCS and module proxy/cache | Distributed | Native module resolution |
 
 | Route family | Publication mechanism | Discovery | Native transport or interface |
 | --- | --- | --- | --- |
