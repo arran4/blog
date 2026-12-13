@@ -1,11 +1,11 @@
 ---
 title: "Package distribution models: source, binaries, repositories and registries"
-date: 2026-12-13T10:31:00+11:00
+date: 2026-12-13T10:40:00+11:00
 draft: false
 tags: ["packaging", "distribution", "package-managers", "automation"]
 categories: ["software-development"]
 ---
-<!-- cspell:words AppStream buildhost binhost Copr dpkg Flathub GoReleaser Nixpkgs nuspec pacman PKGBUILD Repology rpmbuild Snapcraft WinGet -->
+<!-- cspell:words CGO Copr Flathub GoReleaser Nixpkgs OSTree pacman Repology Snapcraft WinGet -->
 
 A package manager is not a distribution architecture. Two ecosystems may both install a binary, yet require completely different work from a publisher. A distribution can build from source, offer a binary cache, accept community recipes and allow private repositories at the same time.
 
@@ -27,88 +27,123 @@ This article defines a vocabulary for comparing these routes without conflating 
 | Binary cache | A store of previously built outputs, not necessarily an independent package admission authority. |
 | Downstream | An ecosystem consuming packages or source from another upstream, potentially with its own modifications. |
 
-## Four classification axes
+## Classification dimensions
 
-Use these labels as shorthand, not as a ranking. Some routes have several applicable labels.
+Use the names directly. The dimensions are independent; no lookup codes are needed.
 
-### A. Build and payload model
+### Build policy and language support
 
-* **S1 — Source-enforced:** software is normally built from source according to the destination's policy, with any exceptions governed by that policy.
-* **S2 — Source-oriented:** source builds are conventional but recipes for prebuilt software are supported.
-* **B1 — Externally hosted binary:** the recipe refers to binaries hosted outside the destination repository.
-* **B2 — Repository-hosted binary:** installable packages are hosted by the repository or a cache associated with it.
-* **H — Hybrid:** several approaches are first-class.
+* **Source-enforced:** a distribution normally requires a build from source under its packaging rules; exceptions are policy-specific.
+* **Source-oriented:** source builds are the conventional model, with explicit accommodation for precompiled binaries. Gentoo and Nix belong here. A Gentoo overlay uses the same packaging system as the main tree, not a different build model.
+* **Prebuilt-oriented:** the publisher normally supplies a binary or installer; the destination describes or repackages it.
+* **Mixed:** different package types have substantially different normal paths. Homebrew formulae and casks, for example, should be distinguished within the same ecosystem.
 
-Source policy and binary hosting are independent: S1 plus B2 describes a distribution that accepts source packages and publishes compiled binaries. A binary cache can coexist with S2. The fact that a package is installed as a binary does not establish where it was built or whether source submission was required.
+Build policy is different from binary hosting. A source-enforced distribution may distribute almost exclusively binary packages to users. A source-oriented system may use binary caches, and a prebuilt-oriented system may use external download URLs.
 
-### B. Governance
+Language integration is another independent dimension: a native build helper that fetches and pins a Go module graph is different from a distribution that expects dependencies to be separately packaged. Flutter additionally requires a compatible SDK, engine, native libraries and a reproducible dependency acquisition strategy. A general template cannot establish that a particular source build is valid.
 
-* **G1 — Official:** governed by the primary platform or distribution.
-* **G2 — Community:** a shared community collection or federation with its own admission policy.
-* **G3 — Hosted personal:** a publisher-controlled namespace on a shared service.
-* **G4 — Independent:** a publisher-controlled repository and publication process.
+### Binary location and native transport
 
-A hosted registry can be official to a platform while the individual packages are maintained by independent publishers. Governance is not a trust rating.
+* **Externally hosted binary:** recipes refer to upstream release assets or other external URLs.
+* **Repository-hosted binary:** the destination serves installable packages using its native repository protocol.
+* **Build-output cache:** a service caches compiled outputs, as with Nix substitutes or Homebrew bottles.
+* **Source or recipe only:** the collection itself need not store binary artifacts.
 
-### C. Publication
+A Git repository or catalogue website is not automatically a native package feed. Static HTTPS hosting can serve APT, RPM or pacman repository files if the layout, metadata, signing and client requirements are met; an OCI registry alone does not implement these protocols. A native transport adapter or HTTP gateway can bridge that gap. For example, [apt-transport-oci](https://github.com/AkihiroSuda/apt-transport-oci) allows compatible APT clients to read a signed repository from an OCI registry. Older clients require compatibility testing or a conventional HTTP endpoint. This approach avoids storing binaries in Git history.
 
-* **P1 — Pull aggregation:** a receiver retrieves package definitions or artifacts from producer releases.
-* **P2 — Git push:** a publisher updates a destination repository directly.
-* **P3 — Reviewed submission:** changes are submitted for another project's approval.
-* **P4 — Registry upload:** an authenticated publisher uploads a package.
-* **P5 — Remote build submission:** a service receives source packages or build definitions and builds them.
-* **P6 — Repository publication:** a publisher creates indexes, signs metadata and publishes artifacts.
-* **P7 — Downstream import:** one distribution imports or adapts packaging from another.
+### Governance and ecosystem integration
 
-Registration of a whole repository in a federation or directory is distinct from publishing packages into that repository.
+* **Official distribution archive:** the distribution maintains admission, build and publication infrastructure.
+* **Distribution-affiliated community collection:** the ecosystem provides a recognised contribution or discovery system, with different review or support expectations from its official archive.
+* **Hosted personal namespace:** a shared service builds or hosts publisher-controlled packages; for example, Ubuntu PPAs or Fedora Copr. The platform's operation does not imply endorsement of individual packages.
+* **Independent repository:** the publisher controls its own repository and publication, whether using its own server or a general-purpose hosting provider.
 
-### D. Discovery
+These are not trust ratings. A Gentoo overlay registered in its repository directory is an independent repository recognised for discovery, not a main-tree or GURU package. A PPA has tightly integrated build and install tooling but is opt-in, outside the official Ubuntu archive.
 
-* **D1 — Default package index:** available through the ecosystem's usual configured source.
-* **D2 — Federated package index:** combines separately maintained repositories.
-* **D3 — Repository directory:** points users to repositories.
-* **D4 — Curated directory:** selectively lists noteworthy repositories.
-* **D5 — Cross-ecosystem index:** aggregates selected repositories from several package managers.
-* **D6 — Independent catalogue:** a searchable or browsable site for one publisher.
+### Publication
 
-Discovery is not endorsement. A catalogue entry does not grant permission to execute its recipe, install its contents or trust the publisher's signing key.
+* **Pull aggregation:** a receiver retrieves approved producer release assets and definitions.
+* **Git push:** a publisher updates a destination repository directly.
+* **Reviewed submission:** another project approves proposed package changes.
+* **Registry upload:** an authenticated publisher uploads a package.
+* **Remote build submission:** a service receives sources or build definitions and builds them.
+* **Repository publication:** a publisher indexes, signs and publishes installable artifacts.
+* **Downstream import:** one distribution imports or adapts packaging from another.
+
+Repository registration is an onboarding/discovery task, not routine package publication. A hosted build service can receive a push directly from a producer, or a receiver can pull artifacts from multiple producers and submit them centrally. Some services can also pull sources themselves.
+
+### Discovery
+
+* **Default package index:** users can search the usual configured source.
+* **Federated package index:** combines packages from independently maintained repositories.
+* **Repository directory:** lists repositories rather than necessarily indexing all packages.
+* **Curated directory:** selectively lists noteworthy repositories.
+* **Independent catalogue:** a site for one publisher or a configured set of publishers.
+* **Cross-ecosystem index:** compares selected repositories from multiple ecosystems.
+
+Discovery is not endorsement or permission to execute untrusted code.
 
 ## Comparing distribution routes
 
-| Route | Build/payload | Governance | Publication | Discovery |
+| Ecosystem and route | Build policy | Binary location | Governance | Publication / discovery |
 | --- | --- | --- | --- | --- |
-| Gentoo main tree | S2; source and binary packages | G1 | P3 | D1 |
-| Independent Gentoo overlay | S2/B1 | G4 | P1/P2 | D3/D6 |
-| Nixpkgs | S2/B2; binary cache | G1 | P3 | D1 |
-| Nix User Repository (NUR) | S2/B1; caches optional | G2 federation of G4 repositories | Registration; P1/P2 inside each repository | D2 |
-| Homebrew Core | S1/B2; bottles | G1 | P3 | D1 |
-| Homebrew Cask | B1, usually | G1 | P3 | D1 |
-| Independent Homebrew tap | H | G4 | P1/P2 | D4/D6 |
-| Scoop official buckets | B1, usually | G1 | P3 | D1 |
-| Independent Scoop bucket | B1, usually | G4 | P1/P2 | D2/D6 |
-| WinGet default community source | B1 | G1 | P3 | D1 |
-| Independent WinGet source | B1 | G4 | Source service publication | D6 |
-| Chocolatey Community Repository | B1/B2 | G2 | P4 | D1 |
-| Arch official repositories | S1/B2, normally | G1 | Maintainer submission | D1 |
-| Arch User Repository (AUR) | S2/B1 | G2 | P2 per package | D1 through AUR tooling |
-| Independent pacman repository | B2 | G4 | P6 | D3/D6 |
-| Debian archive | S1/B2 | G1 | P3/source upload | D1 |
-| Ubuntu archive | S1/B2 | G1 | P3/P7 | D1 |
-| Ubuntu PPA | S1/B2, normally | G3 | P5 | Opt-in |
-| Independent APT repository | B2 | G4 | P6 | D3/D6 |
-| Fedora archive | S1/B2 | G1 | P3/source build | D1 |
-| Fedora Copr | H/B2 | G3 | P5 | Opt-in |
-| Independent RPM repository | B2 | G4 | P6 | D6 |
-| Open Build Service | H/B2 | G3 or G4 | P5 | Opt-in |
-| Flathub | S2/B2, source expectations and exceptions | G2 | P3 | D1 for configured Flathub |
-| Independent Flatpak remote | H/B2 | G4 | P6 | D6 |
-| Snap Store | B2 | G1 platform | P4 | D1 |
-| npm registry | Package archives; H | G1 platform | P4 | D1 |
-| PyPI | Source distributions and wheels; H | G1 platform | P4 | D1 |
-| crates.io | Source archives | G1 platform | P4 | D1 |
-| Go modules | Source archives via VCS/proxy | Distributed | VCS publication | Module proxy/index |
+| Gentoo main tree | Source-oriented | External sources; distribution binary host available | Official archive | Reviewed submission; default index |
+| Gentoo GURU | Source-oriented | External assets; repository-specific build/cache services | Distribution-affiliated community | Reviewed contribution; opt-in |
+| Gentoo overlay | Source-oriented | External assets or optional binary host | Independent | Git/pull; repository directory |
+| Nixpkgs | Source-oriented | Binary cache and external assets | Official collection | Reviewed submission; default index |
+| NUR | Source-oriented | External assets; optional cache | Community federation | Repository registration; federated index |
+| Homebrew Core formulae | Source-enforced with exceptions | Bottles and source URLs | Official collection | Reviewed submission; default index |
+| Homebrew Cask | Prebuilt-oriented | Usually external binaries | Official collection | Reviewed submission; default index |
+| Homebrew tap | Formula or cask policy | External assets or publisher bottles | Independent | Git/pull; curated directory or catalogue |
+| Scoop buckets | Prebuilt-oriented | External assets | Official or independent | Reviewed submission or Git/pull; community discovery |
+| WinGet community source | Prebuilt-oriented | External installers | Official platform collection | Reviewed submission; default index |
+| Independent WinGet source | Prebuilt-oriented | External installers | Independent | Native source service; opt-in |
+| Chocolatey Community | Prebuilt-oriented | Registry packages and external or embedded binaries | Community registry | Registry upload; default index |
+| Arch official repositories | Source-enforced with exceptions | Distribution mirrors | Official archive | Maintainer submission; default index |
+| AUR | Source-oriented | Recipes; external sources or binaries | Distribution-affiliated community | Per-package Git push; AUR index |
+| Independent pacman repository | Prebuilt-oriented at publication | Publisher-hosted packages | Independent | Repository publication; wiki directory |
+| Debian / Ubuntu official | Source-enforced with exceptions | Distribution mirrors | Official archive | Source upload, review, downstream import; default index |
+| Ubuntu PPA | Source submission | Launchpad builds and hosts packages | Hosted personal | Remote build submission; opt-in |
+| Independent APT repository | Prebuilt-oriented at publication | Publisher-hosted packages | Independent | Repository publication; opt-in |
+| Fedora official | Source-enforced with exceptions | Distribution mirrors | Official archive | Source submission and review; default index |
+| Fedora Copr | Source-oriented / configurable | Copr builds and hosts packages | Hosted personal | Remote build submission; opt-in |
+| Independent RPM repository | Prebuilt-oriented at publication | Publisher-hosted packages | Independent | Repository publication; opt-in |
+| Open Build Service | Target-dependent source builds | Build service hosts packages | Hosted personal or independent instance | Build submission or source retrieval; opt-in |
+| Flathub | Source expectations with exceptions | Flathub | Community registry | Reviewed submission; configured remote |
+| Independent Flatpak remote | Publisher-defined builds | Publisher-hosted OCI or OSTree | Independent | Repository publication; opt-in |
+| Snap Store | Prebuilt-oriented at submission | Store-hosted snaps | Official platform registry | Registry upload; default store |
+| npm / PyPI / crates.io | Language-specific source or binary artifacts | Registry-hosted artifacts | Ecosystem registry | Registry upload; default index |
+| Go modules | Source-oriented | VCS and module proxy/cache | Distributed | Versioned source publication; module index |
 
-The table describes typical routes, not immutable admission requirements. Check the destination's current policy for exceptions.
+These are typical routes rather than immutable admission rules. The same native package format may participate in several routes.
+
+## Endpoint map
+
+The following map groups publication destinations by who operates the package distribution service, not by where the source code lives.
+
+```text
+Producer release: sources, recipes, binaries, checksums
+  |
+  +-- Independent repositories (publisher-controlled)
+  |     Git recipes: Gentoo overlay, Nix, Scoop, Homebrew, Arch recipes
+  |     Native feeds: APT, RPM, pacman, Flatpak, WinGet source
+  |     Optional catalogue: one or many repositories
+  |
+  +-- Hosted personal and community services
+  |     Remote builds: Launchpad PPA, Copr, public OBS
+  |     Recipe submission: AUR, Gentoo GURU
+  |     Registry upload: Chocolatey, Snap Store, language registries
+  |     Reviewed build: Flathub
+  |
+  +-- Official distribution collections
+        Debian -> eligible Ubuntu syncs/merges
+        Fedora, Gentoo, Arch, Nixpkgs, Homebrew, Scoop, WinGet
+
+Discovery is a separate path: NUR federates recipes; directories
+list repositories; curated lists select noteworthy projects.
+```
+
+A hosted personal build service is not an independent feed operated by the publisher, even though the publisher controls the namespace. OBS is a build and publication service, not merely a download proxy: it can retrieve source, build in configured target environments, and publish native repositories. It is also available as self-hosted software.
 
 ## Distribution-specific source packages
 
@@ -132,11 +167,15 @@ Producer release metadata, recipe generation and artifact transport can be share
 2. **Repository publication:** a publisher builds indexes, signs metadata and makes binaries available. A recipe collection or website alone is not a native package feed.
 3. **Push submission:** a publisher prepares and submits source packages, registry uploads or reviewed changes to a destination. Destination-specific credentials, permissions, review, idempotency, build status and publication policy matter.
 
-A push tool need not replace a pull tool. They can share metadata and packaging components while keeping authority and credentials separate. Source packaging should not be implemented by simply renaming binary artifacts. Prefer native packaging tools and destination-specific validation.
+A push tool need not replace a pull tool. They can share metadata and packaging components while keeping authority and credentials separate. A package router could accept the same release artifacts either directly from a producer or by pulling them from multiple trusted producers, then invoke native publication tools for selected destinations. It can optionally generate a catalogue, without making site generation a prerequisite. Default configuration should be small, with destination capabilities explicitly opted in. Source packaging should not be implemented by simply renaming binary artifacts. Prefer native packaging tools and destination-specific validation. First-time registration, namespace claims and reviewed contributions require separate approval from repeatable updates.
 
 ## Admission and policy
 
-Before any external submission, verify the destination's terms, contribution and AI policies, licensing, namespace ownership, signing requirements, supported architectures, source policy, security expectations and maintenance obligations. Automated recipe generation and AI-assisted contributions are different concepts. Permission for one is not necessarily permission for the other, and an independent repository's listing does not imply that its packages qualify for the official archive. Unknown policy should remain an unresolved question rather than assumed permission.
+Before any external submission, verify the destination's terms, contribution and AI policies, licensing, namespace ownership, signing requirements, supported architectures, source policy, security expectations and maintenance obligations. Distinguish deterministic recipe generation, AI-assisted authorship, CI execution, and automated external submissions. A destination may accept automated builds yet prohibit unattended contributions or AI-generated material. Permission for one is not necessarily permission for the other, and an independent repository's listing does not imply that its packages qualify for the official archive. Unknown policy should remain an unresolved question rather than assumed permission.
+
+## Language build integration
+
+Nix provides native language builders such as [buildGoModule](https://nixos.org/manual/nixpkgs/stable/#sec-language-go), which pins fetched dependencies with a hash and builds offline from those inputs. This differs from the official Debian Go packaging workflow, which typically expects distribution-packaged dependencies. A Go source recipe for Nix can therefore be simpler than a distribution-compliant Debian package, although CGO, system dependencies, version constraints and build flags still matter. The package metadata and build policy must remain target-specific.
 
 ## Further reading
 
