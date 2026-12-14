@@ -256,11 +256,21 @@ A useful distribution system should have a small initial setup and allow complex
 
 ### Producer and receiver boundaries
 
-[![Repository boundaries, release artifact flow, independent package receivers and proposed central routing](repository-data-flow.svg)](repository-data-flow.png)
+#### Repository state
 
-[Open the full PNG](repository-data-flow.png) · [Open the SVG](repository-data-flow.svg) · [Editable D2 source](repository-data-flow.d2)
+[![Static repository state showing tooling, application repositories, Git trees, release assets, independent receivers and external storage](repository-state.svg)](repository-state.png)
 
-The diagram distinguishes the repositories containing reusable tooling from application and receiver repositories that use that tooling. Repository boundaries contain Git files, workflows and release assets; release assets and registry binaries are not stored in Git history. Solid arrows show data or workflow transitions. Dashed arrows show tooling usage, optional or proposed flows, or access to publication credentials. The examples deliberately include different application build systems and distinguish existing recipe receivers from proposed native publication and routing capabilities.
+[Open the full PNG](repository-state.png) · [Editable SVG](repository-state.svg)
+
+The state diagram describes what exists and where it belongs, without prescribing an execution sequence. Each application repository has its own Git tree and release assets. Package collections are independent repositories, not forks of the packaging tools; external storage and publishing authority are separate. Proposed components are marked with dashed borders.
+
+#### Data flow
+
+[![Release artifact flow through native verification, independent package receivers and proposed central routing](repository-data-flow.svg)](repository-data-flow.png)
+
+[Open the full PNG](repository-data-flow.png) · [Editable SVG](repository-data-flow.svg)
+
+The process diagram shows how those artifacts move between repositories and where verification gates publication. Solid arrows show data or workflow transitions. Dashed arrows show optional or proposed flows or access to publication credentials. Release assets and registry binaries are not stored in Git history.
 
 With public releases, a receiver can often fetch producer artifacts using ordinary public download access, without requiring an additional cross-repository token or a change to every producer. The receiver still needs its own normal permissions to publish to its own repository or registry. Private artifacts, authenticated registries and API rate limits may introduce additional configuration.
 
