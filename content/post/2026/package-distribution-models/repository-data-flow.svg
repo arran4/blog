@@ -16,7 +16,7 @@
 <rect x="356" y="286" width="150" height="48" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
 <text x="370" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Generate</text>
 <rect x="520" y="286" width="158" height="48" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
-<text x="534" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Attach</text>
+<text x="534" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Publish</text>
 <path d="M320 294 H342" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
 <path d="M506 310 H520" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
 <path d="M599 346 V375" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
@@ -203,7 +203,7 @@
 <text x="1676" y="1566" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Reviewed submission</text>
 <rect x="1905" y="1509" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
 <text x="1915" y="1538" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">Flathub</text>
-<text x="1915" y="1566" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Policy / approval gate</text>
+<text x="1915" y="1566" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Excluded in example</text>
 <text x="1415" y="1660" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Availability and permission depend on each destination.</text>
 <text x="32" y="1730" font-size="20" font-weight="400" text-anchor="start" fill="#506478">Solid arrows: data or workflow transitions   •   Dashed: proposed or optional flows / scoped credentials   •   Gold diamonds: decisions</text>
 </g></svg>
