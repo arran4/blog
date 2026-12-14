@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1370" viewBox="0 0 2200 1370" role="img" aria-labelledby="title desc"><title id="title">Package distribution: repository state</title><desc id="desc">Static repository boundaries: reusable software tooling, Go, Flutter and CMake application repositories, independent pull receivers, proposed central routing instance and external storage and destinations. Lines describe references, not execution order.</desc><rect width="2200" height="1370" fill="white"/><g font-family="DejaVu Sans, sans-serif" fill="#172C42">
+<text x="32" y="48" font-size="34" font-weight="700" text-anchor="start" fill="#172C42">Repository state — independent collections and shared tooling</text>
+<text x="32" y="82" font-size="21" font-weight="400" text-anchor="start" fill="#506478">Illustrative instances • repository frames identify ownership • connectors are references, not execution order</text>
+<text x="32" y="116" font-size="18" font-weight="700" text-anchor="start" fill="#506478">REUSABLE TOOLING</text>
+<rect x="32" y="133" width="688" height="122" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="46" y="162" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">pull-packager</text>
+<text x="46" y="189" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Action / CLI / release and receive modes</text>
+<text x="46" y="213" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Templates, hydration, versioned releases</text>
+<rect x="756" y="133" width="688" height="122" rx="10" fill="#FFF3DD" stroke="#A6752D" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="770" y="162" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">route-packager (proposed)</text>
+<text x="770" y="189" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Action / CLI / endpoint adapters</text>
+<text x="770" y="213" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Possible shared generation component</text>
+<rect x="1480" y="133" width="688" height="122" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="1494" y="162" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Independent catalogue tools</text>
+<text x="1494" y="189" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Package-specific site generators</text>
+<text x="1494" y="213" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Reusable actions and versioned releases</text>
+<text x="32" y="294" font-size="18" font-weight="700" text-anchor="start" fill="#506478">APPLICATION REPOSITORIES</text>
+<rect x="32" y="312" width="688" height="278" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="48" y="345" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">owner/application-a</text>
+<rect x="48" y="363" width="319" height="100" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="62" y="392" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Git tree</text>
+<text x="62" y="419" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Go / go.mod</text>
+<text x="62" y="443" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Optional packaging TXTAR</text>
+<rect x="383" y="363" width="321" height="100" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="397" y="392" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Actions</text>
+<text x="397" y="419" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Build / release workflow</text>
+<text x="397" y="443" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Pull Packager release mode</text>
+<rect x="48" y="479" width="656" height="95" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="62" y="508" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Release</text>
+<text x="62" y="535" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Versioned binaries, recipes, index, licence files</text>
+<text x="62" y="559" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Optional native source packages where supported</text>
+<rect x="756" y="312" width="688" height="278" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="772" y="345" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">owner/application-b</text>
+<rect x="772" y="363" width="319" height="100" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="786" y="392" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Git tree</text>
+<text x="786" y="419" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Flutter / pubspec.yaml</text>
+<text x="786" y="443" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Optional packaging TXTAR</text>
+<rect x="1107" y="363" width="321" height="100" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1121" y="392" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Actions</text>
+<text x="1121" y="419" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Build / release workflow</text>
+<text x="1121" y="443" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Pull Packager release mode</text>
+<rect x="772" y="479" width="656" height="95" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="786" y="508" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Release</text>
+<text x="786" y="535" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Versioned binaries, recipes, index, licence files</text>
+<text x="786" y="559" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Optional native source packages where supported</text>
+<rect x="1480" y="312" width="688" height="278" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="1496" y="345" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">owner/application-c</text>
+<rect x="1496" y="363" width="319" height="100" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1510" y="392" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Git tree</text>
+<text x="1510" y="419" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">CMake / other source tree</text>
+<text x="1510" y="443" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Optional packaging TXTAR</text>
+<rect x="1831" y="363" width="321" height="100" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1845" y="392" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Actions</text>
+<text x="1845" y="419" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Build / release workflow</text>
+<text x="1845" y="443" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Pull Packager release mode</text>
+<rect x="1496" y="479" width="656" height="95" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="1510" y="508" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Release</text>
+<text x="1510" y="535" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Versioned binaries, recipes, index, licence files</text>
+<text x="1510" y="559" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Optional native source packages where supported</text>
+<path d="M376 590 V617 H1824 V590" stroke="#687E95" stroke-width="2.5" fill="none"/>
+<path d="M1100 590 V617" stroke="#687E95" stroke-width="2.5" fill="none"/>
+<path d="M376 617 V649 H665 V665" stroke="#687E95" stroke-width="2.5" fill="none"/>
+<path d="M1824 617 V649 H1780 V665" stroke="#687E95" stroke-width="2.5" fill="none"/>
+<text x="1100" y="642" font-size="18" font-weight="400" text-anchor="middle" fill="#506478">References to public producer releases</text>
+<rect x="32" y="665" width="1335" height="470" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="48" y="698" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Independent receiver repositories</text>
+<text x="48" y="724" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Each has its own Git source list, receiver workflow and package collection.</text>
+<rect x="48" y="747" width="417" height="101" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="62" y="776" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">nix-packages</text>
+<text x="62" y="803" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Nix expressions / default.nix</text>
+<rect x="483" y="747" width="417" height="101" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="497" y="776" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">arch-packages</text>
+<text x="497" y="803" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">PKGBUILDs / licence files</text>
+<rect x="918" y="747" width="417" height="101" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="932" y="776" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Gentoo overlay</text>
+<text x="932" y="803" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Ebuilds / Manifests / profiles</text>
+<rect x="48" y="860" width="417" height="101" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="62" y="889" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">scoop-bucket</text>
+<text x="62" y="916" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">JSON manifests</text>
+<rect x="483" y="860" width="417" height="101" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="497" y="889" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">homebrew-tap</text>
+<text x="497" y="916" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Formulae / casks</text>
+<rect x="918" y="860" width="417" height="101" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="932" y="889" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">winget-pkgs</text>
+<text x="932" y="916" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">WinGet manifests</text>
+<rect x="48" y="973" width="417" height="101" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="62" y="1002" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">chocolatey-packages</text>
+<text x="62" y="1029" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Chocolatey recipes</text>
+<rect x="483" y="973" width="417" height="101" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="497" y="1002" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">flatpak-repo</text>
+<text x="497" y="1029" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Manifests / remote</text>
+<rect x="918" y="973" width="417" height="101" rx="10" fill="#FFF3DD" stroke="#A6752D" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="932" y="1002" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">apt-repo (proposed)</text>
+<text x="932" y="1029" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">APT index / OCI metadata</text>
+<text x="48" y="1112" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Optional catalogue and native publication settings belong to each receiver.</text>
+<rect x="1395" y="665" width="773" height="470" rx="10" fill="#FFF3DD" stroke="#A6752D" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1411" y="698" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Central routing instance (proposed)</text>
+<text x="1411" y="724" font-size="18" font-weight="400" text-anchor="start" fill="#506478">A separate user-owned repository; not the tooling repository.</text>
+<rect x="1411" y="747" width="741" height="94" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1425" y="776" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Git tree</text>
+<text x="1425" y="803" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Source list, destination inputs, optional routing TXTAR</text>
+<rect x="1411" y="857" width="741" height="92" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1425" y="886" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Actions</text>
+<text x="1425" y="913" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Routing and publication workflows, destination policy</text>
+<rect x="1411" y="965" width="741" height="92" rx="10" fill="#FCE9E7" stroke="#A65048" stroke-width="2"/>
+<text x="1425" y="994" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Protected environments</text>
+<text x="1425" y="1021" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Destination-scoped credentials; no producer credentials</text>
+<text x="1411" y="1112" font-size="18" font-weight="400" text-anchor="start" fill="#506478">No shared credential required to retrieve public release assets.</text>
+<text x="32" y="1175" font-size="18" font-weight="700" text-anchor="start" fill="#506478">ASSOCIATED STORAGE AND EXTERNAL DESTINATIONS</text>
+<rect x="32" y="1190" width="655" height="128" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="46" y="1219" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Independent repository storage</text>
+<text x="46" y="1246" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Pages: catalogue metadata and links</text>
+<text x="46" y="1270" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Native feed / registry: archives and indexes</text>
+<text x="46" y="1294" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">OCI: binary layers and manifests</text>
+<rect x="705" y="1190" width="662" height="128" rx="10" fill="#F4F6F8" stroke="#687E95" stroke-width="2"/>
+<text x="719" y="1219" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">External hosted build services</text>
+<text x="719" y="1246" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">PPA / Fedora Copr / OBS</text>
+<text x="719" y="1270" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Official distribution submissions</text>
+<text x="719" y="1294" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Separate admission and build policies</text>
+<rect x="1395" y="1190" width="773" height="128" rx="10" fill="#F4F6F8" stroke="#687E95" stroke-width="2"/>
+<text x="1409" y="1219" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">External registries and reviewed submissions</text>
+<text x="1409" y="1246" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">AUR / WinGet / Chocolatey / Snap Store</text>
+<text x="1409" y="1270" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Flathub: excluded here pending policy compatibility</text>
+<text x="1409" y="1294" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Each has its own publication authority</text>
+<text x="32" y="1350" font-size="20" font-weight="400" text-anchor="start" fill="#506478">Blue: repository role   •   Dashed gold: proposed role   •   Green: release or binary storage   •   Red: protected credentials</text>
+</g></svg>
