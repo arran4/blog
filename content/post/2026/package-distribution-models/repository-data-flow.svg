@@ -1,112 +1,209 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1110" viewBox="0 0 1680 1110" role="img" aria-labelledby="title desc">
-<title id="title">Package distribution: data flow</title><desc id="desc">Flow from two application release producers into independent recipe receivers and proposed central routing. Verification gates publication and credentials remain confined to publishing jobs.</desc>
-<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#7990A8"/></marker></defs>
-<rect width="1680" height="1110" fill="#fff"/>
-<g font-family="DejaVu Sans, sans-serif" fill="#172C42">
-<text x="32" y="48" font-size="32" font-weight="700" fill="#172C42" text-anchor="start">Package distribution — release and publication flow</text>
-<text x="32" y="80" font-size="20" font-weight="400" fill="#506478" text-anchor="start">Same architecture, viewed as a process rather than repository contents</text>
-<rect x="32" y="110" width="790" height="175" rx="12" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="50" y="140" font-size="24" font-weight="700" fill="#172C42" text-anchor="start">Producer A — Go</text>
-<text x="50" y="165" font-size="17" font-weight="400" fill="#506478" text-anchor="start">Application repository</text>
-<rect x="858" y="110" width="790" height="175" rx="12" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="876" y="140" font-size="24" font-weight="700" fill="#172C42" text-anchor="start">Producer B — Flutter</text>
-<text x="876" y="165" font-size="17" font-weight="400" fill="#506478" text-anchor="start">Application repository</text>
-<rect x="48" y="178" width="215" height="89" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="64" y="208" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">GoReleaser</text>
-<text x="64" y="237" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Compile / bundle</text>
-<rect x="287" y="178" width="245" height="89" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="303" y="208" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Package producer</text>
-<text x="303" y="237" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Recipes + index</text>
-<rect x="557" y="178" width="249" height="89" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
-<text x="573" y="208" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">GitHub Release</text>
-<text x="573" y="237" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Assets + hashes</text>
-<path d="M263 224 H287" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M532 224 H557" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<rect x="874" y="178" width="215" height="89" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="890" y="208" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Native build tooling</text>
-<text x="890" y="237" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Compile / bundle</text>
-<rect x="1113" y="178" width="245" height="89" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="1129" y="208" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Package producer</text>
-<text x="1129" y="237" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Recipes + index</text>
-<rect x="1383" y="178" width="249" height="89" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
-<text x="1399" y="208" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">GitHub Release</text>
-<text x="1399" y="237" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Assets + hashes</text>
-<path d="M1089 224 H1113" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M1358 224 H1383" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M682 285 V311 H1508 V285" fill="none" stroke="#7990A8" stroke-width="2.5"/>
-<path d="M840 311 V332" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<rect x="410" y="332" width="860" height="91" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
-<text x="426" y="362" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Public discovery and HTTPS retrieval</text>
-<text x="426" y="391" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Select source, version and target; check index and asset hashes</text>
-<path d="M840 423 V447 H410 V476" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M840 447 H1260 V476" fill="none" stroke="#7990A8" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
-<rect x="32" y="476" width="790" height="438" rx="12" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="50" y="506" font-size="24" font-weight="700" fill="#172C42" text-anchor="start">Independent pull receiver</text>
-<text x="50" y="531" font-size="17" font-weight="400" fill="#506478" text-anchor="start">One instance repository per ecosystem</text>
-<rect x="858" y="476" width="790" height="438" rx="12" fill="#FFF3DD" stroke="#A6752D" stroke-width="2" stroke-dasharray="8 6"/>
-<text x="876" y="506" font-size="24" font-weight="700" fill="#172C42" text-anchor="start">Central route instance (proposed)</text>
-<text x="876" y="531" font-size="17" font-weight="400" fill="#506478" text-anchor="start">One or more destinations; not a producer-local push</text>
-<rect x="52" y="549" width="340" height="100" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="68" y="579" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Read-only stage</text>
-<text x="68" y="608" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Source list + target</text>
-<text x="68" y="634" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Stage changed package candidates</text>
-<rect x="455" y="549" width="345" height="100" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="471" y="579" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Native verification</text>
-<text x="471" y="608" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Build / lint / install as applicable</text>
-<path d="M392 600 H455" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<rect x="52" y="687" width="340" height="100" rx="10" fill="#F4F6F8" stroke="#7990A8" stroke-width="2"/>
-<text x="68" y="717" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Hold on failure</text>
-<text x="68" y="746" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Keep last working version</text>
-<text x="68" y="772" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Report or open review PR</text>
-<rect x="455" y="687" width="345" height="100" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="471" y="717" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Verified publication</text>
-<text x="471" y="746" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Bind candidate and base revision</text>
-<path d="M627 649 V668 H222 V687" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<text x="326" y="660" font-size="17" font-weight="400" fill="#506478" text-anchor="start">fail</text>
-<path d="M627 649 V687" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<text x="639" y="674" font-size="17" font-weight="400" fill="#506478" text-anchor="start">pass</text>
-<rect x="52" y="815" width="340" height="80" rx="10" fill="#FCE9E7" stroke="#A65048" stroke-width="2"/>
-<text x="68" y="845" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Optional signing</text>
-<text x="68" y="874" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Protected receiver secret</text>
-<rect x="455" y="815" width="345" height="80" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
-<text x="471" y="845" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Native index / recipe commit</text>
-<text x="471" y="874" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Publish only verified inputs</text>
-<path d="M392 855 H455" fill="none" stroke="#7990A8" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
-<path d="M627 787 V815" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<rect x="878" y="549" width="342" height="100" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="894" y="579" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Read-only pull</text>
-<text x="894" y="608" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Source list + destination inputs</text>
-<text x="894" y="634" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Optional routing rules</text>
-<rect x="1280" y="549" width="346" height="100" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="1296" y="579" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Policy and native validation</text>
-<text x="1296" y="608" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Artifact type / target / approval</text>
-<path d="M1220 600 H1280" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<rect x="878" y="687" width="342" height="100" rx="10" fill="#F4F6F8" stroke="#7990A8" stroke-width="2"/>
-<text x="894" y="717" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Hold / request review</text>
-<text x="894" y="746" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Missing capability or approval</text>
-<rect x="1280" y="687" width="346" height="100" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
-<text x="1296" y="717" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Publication adapter</text>
-<text x="1296" y="746" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Native API / CLI / submission</text>
-<path d="M1453 649 V668 H1049 V687" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<text x="1120" y="660" font-size="17" font-weight="400" fill="#506478" text-anchor="start">hold</text>
-<path d="M1453 649 V687" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<text x="1465" y="674" font-size="17" font-weight="400" fill="#506478" text-anchor="start">pass</text>
-<rect x="878" y="815" width="342" height="80" rx="10" fill="#FCE9E7" stroke="#A65048" stroke-width="2"/>
-<text x="894" y="845" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Destination secrets</text>
-<text x="894" y="874" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Protected publishing jobs only</text>
-<rect x="1280" y="815" width="346" height="80" rx="10" fill="#F4F6F8" stroke="#7990A8" stroke-width="2"/>
-<text x="1296" y="845" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Receipts and status</text>
-<text x="1296" y="874" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Version / build ID / outcome</text>
-<path d="M1220 855 H1280" fill="none" stroke="#7990A8" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
-<path d="M1453 787 V815" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M627 914 V940 H420 V960" fill="none" stroke="#7990A8" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M1453 914 V940 H1260 V960" fill="none" stroke="#7990A8" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
-<rect x="32" y="960" width="790" height="104" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
-<text x="48" y="990" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">Independent endpoints</text>
-<text x="48" y="1019" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Git recipes / optional native binary feed / OCI / catalogue metadata</text>
-<rect x="858" y="960" width="790" height="104" rx="10" fill="#F4F6F8" stroke="#7990A8" stroke-width="2"/>
-<text x="874" y="990" font-size="22" font-weight="700" fill="#172C42" text-anchor="start">External endpoints (subject to policy)</text>
-<text x="874" y="1019" font-size="18" font-weight="400" fill="#172C42" text-anchor="start">Hosted source builds / registries / reviewed upstream submission</text>
-<text x="32" y="1091" font-size="17" font-weight="400" fill="#506478" text-anchor="start">Solid: data and verified transitions   •   Dashed: optional or proposed flow, or protected credential access</text>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1760" viewBox="0 0 2200 1760" role="img" aria-labelledby="title desc"><title id="title">Package distribution — concrete repository and publication flows</title><desc id="desc">Go, Flutter and CMake application repositories independently produce releases through GitHub Actions and Pull Packager. Nine independent receiver repositories and a proposed central route instance consume these releases concurrently. Each receiver verifies its own candidate. External destinations have separate policy and publication gates.</desc><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#687E95"/></marker></defs><rect width="2200" height="1760" fill="white"/><g font-family="DejaVu Sans, sans-serif" fill="#172C42">
+<text x="32" y="48" font-size="34" font-weight="700" text-anchor="start" fill="#172C42">Package distribution — release and publication flow</text>
+<text x="32" y="82" font-size="21" font-weight="400" text-anchor="start" fill="#506478">Example repository instances • independent consumers can run concurrently • proposed capabilities are dashed</text>
+<rect x="32" y="110" width="688" height="338" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="48" y="142" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Application A — Go</text>
+<text x="48" y="168" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Application repository</text>
+<rect x="46" y="180" width="660" height="180" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="62" y="212" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">GitHub Actions</text>
+<text x="62" y="238" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Build and package release jobs</text>
+<rect x="60" y="248" width="260" height="92" rx="10" fill="#F4F6F8" stroke="#687E95" stroke-width="2"/>
+<text x="74" y="277" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Application build</text>
+<text x="74" y="304" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">GoReleaser, etc.</text>
+<rect x="342" y="221" width="350" height="125" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="356" y="247" font-size="23" font-weight="700" text-anchor="start" fill="#172C42">Pull Packager</text>
+<text x="356" y="273" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Package release mode</text>
+<rect x="356" y="286" width="150" height="48" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="370" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Generate</text>
+<rect x="520" y="286" width="158" height="48" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="534" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Attach</text>
+<path d="M320 294 H342" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M506 310 H520" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M599 346 V375" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="46" y="375" width="660" height="60" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="60" y="411" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Release</text>
+<text x="269" y="410" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Binaries, recipes, index, licence files</text>
+<rect x="756" y="110" width="688" height="338" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="772" y="142" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Application B — Flutter</text>
+<text x="772" y="168" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Application repository</text>
+<rect x="770" y="180" width="660" height="180" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="786" y="212" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">GitHub Actions</text>
+<text x="786" y="238" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Build and package release jobs</text>
+<rect x="784" y="248" width="260" height="92" rx="10" fill="#F4F6F8" stroke="#687E95" stroke-width="2"/>
+<text x="798" y="277" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Application build</text>
+<text x="798" y="304" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">FastForge, etc.</text>
+<rect x="1066" y="221" width="350" height="125" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="1080" y="247" font-size="23" font-weight="700" text-anchor="start" fill="#172C42">Pull Packager</text>
+<text x="1080" y="273" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Package release mode</text>
+<rect x="1080" y="286" width="150" height="48" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1094" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Generate</text>
+<rect x="1244" y="286" width="158" height="48" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1258" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Attach</text>
+<path d="M1044 294 H1066" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M1230 310 H1244" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M1323 346 V375" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="770" y="375" width="660" height="60" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="784" y="411" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Release</text>
+<text x="993" y="410" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Binaries, recipes, index, licence files</text>
+<rect x="1480" y="110" width="688" height="338" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="1496" y="142" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Application C — CMake / other</text>
+<text x="1496" y="168" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Application repository</text>
+<rect x="1494" y="180" width="660" height="180" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1510" y="212" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">GitHub Actions</text>
+<text x="1510" y="238" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Build and package release jobs</text>
+<rect x="1508" y="248" width="260" height="92" rx="10" fill="#F4F6F8" stroke="#687E95" stroke-width="2"/>
+<text x="1522" y="277" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Application build</text>
+<text x="1522" y="304" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">CMake, native, etc.</text>
+<rect x="1790" y="221" width="350" height="125" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="1804" y="247" font-size="23" font-weight="700" text-anchor="start" fill="#172C42">Pull Packager</text>
+<text x="1804" y="273" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Package release mode</text>
+<rect x="1804" y="286" width="150" height="48" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1818" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Generate</text>
+<rect x="1968" y="286" width="158" height="48" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1982" y="315" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Attach</text>
+<path d="M1768 294 H1790" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M1954 310 H1968" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M2047 346 V375" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1494" y="375" width="660" height="60" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="1508" y="411" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">GitHub Release</text>
+<text x="1717" y="410" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Binaries, recipes, index, licence files</text>
+<path d="M376 448 V478 H1824 V448" stroke="#687E95" stroke-width="2.5" fill="none"/>
+<path d="M1100 448 V478" stroke="#687E95" stroke-width="2.5" fill="none"/>
+<text x="1100" y="510" font-size="20" font-weight="400" text-anchor="middle" fill="#506478">Public release assets — independently selected by each receiver or router</text>
+<path d="M376 478 V538 H665 V560" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M1824 478 V538 H1740 V560" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="8 6"/>
+<rect x="32" y="560" width="1335" height="1130" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="48" y="592" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Independent Pull Packager receivers</text>
+<text x="48" y="618" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Each named repository owns its own source list, workflow, verification and package collection</text>
+<rect x="1395" y="560" width="773" height="1130" rx="10" fill="#FFF3DD" stroke="#A6752D" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1411" y="592" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Central Route Packager instance</text>
+<text x="1411" y="618" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Proposed user-owned repository; independent of pull receivers</text>
+<rect x="52" y="630" width="1295" height="330" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="68" y="662" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Workflow pattern repeated inside each receiver</text>
+<text x="68" y="688" font-size="18" font-weight="400" text-anchor="start" fill="#506478">No shared staging service or global verification gate</text>
+<rect x="72" y="700" width="325" height="96" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="86" y="729" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Pull Packager — receive</text>
+<text x="86" y="756" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Stage release assets</text>
+<polygon points="640,685 840,748 640,811 440,748" fill="#FFF3DD" stroke="#A6752D" stroke-width="2"/>
+<text x="640" y="741.5" font-size="21" font-weight="700" text-anchor="middle" fill="#172C42">Native verification</text>
+<text x="640" y="766.5" font-size="21" font-weight="700" text-anchor="middle" fill="#172C42">passed?</text>
+<rect x="920" y="700" width="407" height="96" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="934" y="729" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Accept candidate</text>
+<text x="934" y="756" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Commit recipes / publish feed</text>
+<path d="M397 748 H440" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<path d="M840 748 H920" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="880" y="732" font-size="18" font-weight="400" text-anchor="middle" fill="#506478">pass</text>
+<rect x="452" y="867" width="376" height="74" rx="10" fill="#F4F6F8" stroke="#687E95" stroke-width="2"/>
+<text x="466" y="896" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Hold and report</text>
+<text x="466" y="923" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Keep last working package</text>
+<path d="M640 811 V867" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="665" y="842" font-size="18" font-weight="400" text-anchor="start" fill="#506478">fail</text>
+<text x="72" y="985" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Concrete receivers and their native outputs</text>
+<rect x="52" y="1008" width="413" height="145" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="66" y="1037" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">nix-packages</text>
+<text x="66" y="1064" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="66" y="1088" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Nix evaluation / build</text>
+<text x="66" y="1112" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Nix expressions + default.nix</text>
+<rect x="484" y="1008" width="413" height="145" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="498" y="1037" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">arch-packages</text>
+<text x="498" y="1064" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="498" y="1088" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">makepkg / namcap / install</text>
+<text x="498" y="1112" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">PKGBUILDs; optional pacman feed</text>
+<rect x="916" y="1008" width="413" height="145" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="930" y="1037" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Gentoo overlay</text>
+<text x="930" y="1064" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="930" y="1088" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">G2 / Portage checks</text>
+<text x="930" y="1112" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Ebuilds, Manifests, profiles</text>
+<rect x="52" y="1175" width="413" height="145" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="66" y="1204" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">scoop-bucket</text>
+<text x="66" y="1231" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="66" y="1255" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Manifest validation / install</text>
+<text x="66" y="1279" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Scoop bucket manifests</text>
+<rect x="484" y="1175" width="413" height="145" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="498" y="1204" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">homebrew-tap</text>
+<text x="498" y="1231" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="498" y="1255" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Brew audit / installation</text>
+<text x="498" y="1279" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Formulae and casks</text>
+<rect x="916" y="1175" width="413" height="145" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="930" y="1204" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">winget-pkgs</text>
+<text x="930" y="1231" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="930" y="1255" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">WinGet validation</text>
+<text x="930" y="1279" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Local manifest collection</text>
+<rect x="52" y="1342" width="413" height="145" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="66" y="1371" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">chocolatey-packages</text>
+<text x="66" y="1398" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="66" y="1422" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Package validation / install</text>
+<text x="66" y="1446" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Local Chocolatey recipes</text>
+<rect x="484" y="1342" width="413" height="145" rx="10" fill="#EAF2FA" stroke="#53799B" stroke-width="2"/>
+<text x="498" y="1371" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">flatpak-repo</text>
+<text x="498" y="1398" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="498" y="1422" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Flatpak Builder / install</text>
+<text x="498" y="1446" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Flatpak manifests and remote</text>
+<rect x="916" y="1342" width="413" height="145" rx="10" fill="#FFF3DD" stroke="#A6752D" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="930" y="1371" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">apt-repo (proposed)</text>
+<text x="930" y="1398" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Own source list + receive Action</text>
+<text x="930" y="1422" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Native APT index / install</text>
+<text x="930" y="1446" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Signed OCI-backed APT feed</text>
+<rect x="52" y="1518" width="1295" height="112" rx="10" fill="#F4F6F8" stroke="#687E95" stroke-width="2"/>
+<text x="66" y="1547" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Optional independent catalogue generation</text>
+<text x="66" y="1574" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Package metadata and installation links; not duplicate binary hosting</text>
+<text x="72" y="1660" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Each repository follows the same pattern independently; outputs are not a single shared feed.</text>
+<rect x="1415" y="630" width="733" height="85" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1429" y="659" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Source list + destination configuration</text>
+<text x="1429" y="686" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Optional complex routing overrides</text>
+<path d="M1782 715 V745" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="1415" y="745" width="733" height="85" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2"/>
+<text x="1429" y="774" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Route Packager — pull and prepare</text>
+<text x="1429" y="801" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Select eligible artifacts for each destination</text>
+<path d="M1782 830 V850" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<polygon points="1782,850 2047,915 1782,980 1517,915" fill="#FFF3DD" stroke="#A6752D" stroke-width="2"/>
+<text x="1782" y="908.5" font-size="21" font-weight="700" text-anchor="middle" fill="#172C42">Destination policy</text>
+<text x="1782" y="933.5" font-size="21" font-weight="700" text-anchor="middle" fill="#172C42">and validation passed?</text>
+<rect x="1415" y="1020" width="320" height="90" rx="10" fill="#F4F6F8" stroke="#687E95" stroke-width="2"/>
+<text x="1429" y="1049" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Hold / request review</text>
+<text x="1429" y="1076" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Report blocked destination</text>
+<rect x="1830" y="1020" width="318" height="90" rx="10" fill="#E8F5EA" stroke="#4C805A" stroke-width="2"/>
+<text x="1844" y="1049" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Publish via adapter</text>
+<text x="1844" y="1076" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Native tool / service API</text>
+<path d="M1650 947 V996 H1575 V1020" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="1575" y="985" font-size="18" font-weight="400" text-anchor="middle" fill="#506478">hold</text>
+<path d="M1914 947 V996 H1989 V1020" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="1989" y="985" font-size="18" font-weight="400" text-anchor="middle" fill="#506478">pass</text>
+<rect x="1415" y="1130" width="320" height="82" rx="10" fill="#FCE9E7" stroke="#A65048" stroke-width="2"/>
+<text x="1429" y="1159" font-size="22" font-weight="700" text-anchor="start" fill="#172C42">Protected secrets</text>
+<text x="1429" y="1186" font-size="18" font-weight="400" text-anchor="start" fill="#172C42">Destination-scoped access</text>
+<path d="M1735 1171 H1989 V1110" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="8 6"/>
+<rect x="1415" y="1250" width="733" height="371" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1431" y="1282" font-size="24" font-weight="700" text-anchor="start" fill="#172C42">Concrete destinations</text>
+<text x="1431" y="1308" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Proposed adapters, enabled separately</text>
+<path d="M2148 1065 H2158 V1232 H1782 V1250" stroke="#687E95" stroke-width="2.5" fill="none" marker-end="url(#arrow)" stroke-dasharray="8 6"/>
+<rect x="1427" y="1323" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1437" y="1352" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">PPA</text>
+<text x="1437" y="1380" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Signed Debian source</text>
+<rect x="1666" y="1323" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1676" y="1352" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">Fedora Copr</text>
+<text x="1676" y="1380" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">SRPM / source build</text>
+<rect x="1905" y="1323" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1915" y="1352" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">OBS</text>
+<text x="1915" y="1380" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Hosted source builds</text>
+<rect x="1427" y="1416" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1437" y="1445" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">AUR</text>
+<text x="1437" y="1473" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">PKGBUILD submission</text>
+<rect x="1666" y="1416" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1676" y="1445" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">WinGet</text>
+<text x="1676" y="1473" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Reviewed manifest PR</text>
+<rect x="1905" y="1416" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1915" y="1445" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">Chocolatey</text>
+<text x="1915" y="1473" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Community package</text>
+<rect x="1427" y="1509" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1437" y="1538" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">Snap Store</text>
+<text x="1437" y="1566" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Package publication</text>
+<rect x="1666" y="1509" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1676" y="1538" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">Official archives</text>
+<text x="1676" y="1566" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Reviewed submission</text>
+<rect x="1905" y="1509" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#687E95" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1915" y="1538" font-size="20" font-weight="700" text-anchor="start" fill="#172C42">Flathub</text>
+<text x="1915" y="1566" font-size="17" font-weight="400" text-anchor="start" fill="#172C42">Policy / approval gate</text>
+<text x="1415" y="1660" font-size="18" font-weight="400" text-anchor="start" fill="#506478">Availability and permission depend on each destination.</text>
+<text x="32" y="1730" font-size="20" font-weight="400" text-anchor="start" fill="#506478">Solid arrows: data or workflow transitions   •   Dashed: proposed or optional flows / scoped credentials   •   Gold diamonds: decisions</text>
+</g></svg>
