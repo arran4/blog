@@ -246,7 +246,7 @@ A useful distribution system should have a small initial setup and allow complex
 | Responsibility | Role |
 | --- | --- |
 | Generate Packager | A possible shared generation component: derive recipes, metadata and optional source packages from the producer's release inputs. |
-| Pull Packager | A receiver retrieves selected producers' release assets and aggregates recipes or packages into a publisher-controlled repository. |
+| Pull Packager | In release mode, generate and publish package assets alongside the application release. In receive mode, retrieve selected release assets and aggregate them into a publisher-controlled package repository. |
 | Push Packager | A producer-local publishing workflow submits artifacts directly to one or more destinations. |
 | Route Packager | A central publishing workflow pulls selected release assets, validates them and submits them to configured external destinations. |
 | Repository publication | Build the native repository indexes, sign metadata and publish the necessary artifacts. |
@@ -270,7 +270,7 @@ The state diagram describes what exists and where it belongs, without prescribin
 
 [Open the full PNG](repository-data-flow.png) · [Editable SVG](repository-data-flow.svg)
 
-The process diagram shows how those artifacts move between repositories and where verification gates publication. Solid arrows show data or workflow transitions. Dashed arrows show optional or proposed flows or access to publication credentials. Release assets and registry binaries are not stored in Git history.
+The process diagram shows Go, Flutter and CMake as illustrative build profiles, not requirements for particular build tools. An existing release workflow builds the application; Pull Packager's release mode generates and publishes the packaging assets into the application release. Each named receiver independently repeats the illustrated staging and native verification pattern, while a separate routing instance can consume the same releases concurrently. The routing destinations are examples subject to their own capabilities and admission policies; they do not imply implemented adapters or permission to submit. Solid arrows show data or workflow transitions. Dashed arrows show optional or proposed flows or access to publication credentials. Release assets and registry binaries are not stored in Git history.
 
 With public releases, a receiver can often fetch producer artifacts using ordinary public download access, without requiring an additional cross-repository token or a change to every producer. The receiver still needs its own normal permissions to publish to its own repository or registry. Private artifacts, authenticated registries and API rate limits may introduce additional configuration.
 
