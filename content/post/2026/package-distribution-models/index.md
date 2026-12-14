@@ -4,6 +4,7 @@ date: 2026-12-14T11:20:00+11:00
 draft: false
 tags: ["packaging", "distribution", "package-managers", "automation"]
 categories: ["software-development"]
+discussion: "https://github.com/arran4/blog/discussions/329"
 ---
 <!-- cspell:words Copr eclasses Flathub GURU Lintian namcap Nixpkgs OSTree pacman Repology Snapcraft TXTAR vendored WinGet -->
 
