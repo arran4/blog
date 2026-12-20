@@ -1,0 +1,243 @@
+# Repository boundaries are the principal containers.
+# Example names and proposed components are illustrative, not deployment claims.
+direction: down
+style.fill: "#FFFFFF"
+
+classes: {
+  repo: {
+    style: {fill: "#F0F5FC"; stroke: "#385D8A"; stroke-width: 2; border-radius: 8}
+  }
+  future: {
+    style: {fill: "#FFF7E8"; stroke: "#9A650C"; stroke-width: 2; stroke-dash: 5; border-radius: 8}
+  }
+  file: {
+    shape: page
+    style: {fill: "#FFFFFF"; stroke: "#63748A"}
+  }
+  job: {
+    style: {fill: "#E5EDF8"; stroke: "#385D8A"; border-radius: 4}
+  }
+  artifact: {
+    shape: cylinder
+    style: {fill: "#E7F4E8"; stroke: "#337348"}
+  }
+  secret: {
+    style: {fill: "#FDE9E7"; stroke: "#A33C35"; border-radius: 4}
+  }
+  decision: {
+    shape: diamond
+    style: {fill: "#FFF3D5"; stroke: "#9A650C"}
+  }
+  service: {
+    style: {fill: "#F6F1FA"; stroke: "#76558D"; border-radius: 4}
+  }
+}
+
+tools: "Reusable tooling repositories — not package collection instances" {
+  direction: right
+  pull: "pull-packager (existing repository)" {
+    class: repo
+    direction: down
+    code: "CLI / Action / producer and receiver implementation" {class: job}
+    templates: "Embedded templates and hydration defaults" {class: file}
+    releases: "Versioned tooling releases" {class: artifact}
+    templates -> code
+    code -> releases
+  }
+  generate: "Shared Generate Packager (possible extraction)" {
+    class: future
+    common: "Artifact metadata, target profiles, templates" {class: job}
+  }
+  route: "route-packager (proposed software repository)" {
+    class: future
+    adapters: "Endpoint capabilities / native adapters" {class: job}
+    action: "Versioned routing action and CLI" {class: job}
+    adapters -> action
+  }
+  pull.code -> generate.common: "possible extraction" {style.stroke-dash: 4}
+  generate.common -> route.adapters: "potential reuse" {style.stroke-dash: 4}
+}
+
+producers: "Application repositories (independently released)" {
+  direction: right
+  a: "Application A — Go" {
+    class: repo
+    direction: down
+    git: "Git working tree" {
+      direction: right
+      src: "Go source / go.mod" {class: file}
+      config: "Optional .pull-packaging.txtar" {class: file}
+    }
+    ci: "Release CI (existing)" {
+      direction: down
+      build: "GoReleaser: compile and package" {class: job}
+      gen: "Pull Packager producer: derive recipes and index" {class: job}
+      build -> gen: "release assets + metadata"
+    }
+    rel: "Versioned GitHub Release (outside Git history)" {
+      class: artifact
+      direction: down
+      bin: "Archives / .deb / .rpm, as supplied"
+      recipe: "PKGBUILDs, Nix, Scoop, tap recipes..."
+      index: "Index + checksums + ancillary licence files"
+      source: "Optional .dsc + source archives / SRPM (future)"
+    }
+    git.src -> ci.build
+    git.config -> ci.gen
+    ci.build -> rel.bin
+    ci.gen -> rel.recipe
+    ci.gen -> rel.index
+    ci.gen -> rel.source: "opt-in" {style.stroke-dash: 4}
+  }
+  b: "Application B — Flutter" {
+    class: repo
+    direction: down
+    git: "Git working tree" {
+      direction: right
+      src: "Flutter source / pubspec" {class: file}
+      config: "Optional package overrides" {class: file}
+    }
+    ci: "Release CI" {
+      direction: down
+      build: "Native builds / FastForge or other build tools" {class: job}
+      gen: "Pull Packager producer" {class: job}
+      build -> gen
+    }
+    rel: "Versioned GitHub Release (outside Git history)" {
+      class: artifact
+      bin: "Native binaries / application bundles"
+      recipe: "Applicable recipes + index + hashes"
+    }
+    git.src -> ci.build
+    git.config -> ci.gen
+    ci.build -> rel.bin
+    ci.gen -> rel.recipe
+  }
+}
+
+fetch: "Public release discovery and HTTPS retrieval\nNo extra cross-repository credential for public assets" {
+  class: job
+}
+producers.a.rel -> fetch: "release/tag + indexed assets"
+producers.b.rel -> fetch: "release/tag + indexed assets"
+tools.pull.releases -> producers.a.ci.gen: "uses action" {style.stroke-dash: 4}
+tools.pull.releases -> producers.b.ci.gen: "uses action" {style.stroke-dash: 4}
+
+receivers: "Independent package receiver repositories (examples)" {
+  direction: right
+  nix: "nix-packages — recipe collection" {
+    class: repo
+    direction: down
+    config: "sources.txt in TXTAR + target Action input" {class: file}
+    fetch: "Pull and stage indexed Nix recipes" {class: job}
+    verify: "PR / staged candidate: NUR evaluation + native builds" {class: job}
+    valid: "Verified?" {class: decision}
+    git: "Git: default.nix + packages/*/default.nix" {class: file}
+    hold: "Keep last working recipe; report failure" {class: job}
+    config -> fetch -> verify -> valid
+    valid -> git: "yes"
+    valid -> hold: "no"
+  }
+  arch: "arch-packages — recipes; binary feed optional" {
+    class: repo
+    direction: down
+    config: "sources.txt + target Action input" {class: file}
+    fetch: "Pull PKGBUILDs and licence files" {class: job}
+    verify: "makepkg / namcap / native installation" {class: job}
+    git: "Git: reviewed recipes and small metadata" {class: file}
+    publish: "Optional verified package indexing / signing" {class: future}
+    key: "Protected signing secret (optional)" {class: secret}
+    config -> fetch -> verify -> git
+    verify -> publish: "validated archives"
+    key -> publish: "publication only" {style.stroke: "#A33C35"; style.stroke-dash: 4}
+  }
+  apt: "apt-repo — proposed OCI binary receiver" {
+    class: future
+    direction: down
+    config: "sources.txt + suite / architecture defaults" {class: file}
+    fetch: "Pull existing .deb release assets" {class: job}
+    index: "Native APT indexes + verification" {class: job}
+    publish: "Sign and publish via ORAS" {class: job}
+    key: "Protected signing / registry permissions" {class: secret}
+    config -> fetch -> index -> publish
+    key -> publish: "publication only" {style.stroke: "#A33C35"; style.stroke-dash: 4}
+  }
+  other: "Other independent receiver repositories" {
+    direction: down
+    scoop: "Scoop bucket: JSON manifests" {class: repo}
+    brew: "Homebrew tap: Ruby recipes" {class: repo}
+    gentoo: "Gentoo overlay: ebuilds" {class: repo}
+    flatpak: "Flatpak remote: manifest and publication" {class: repo}
+    win: "WinGet and Chocolatey recipe collections" {class: repo}
+  }
+}
+fetch -> receivers.nix.fetch
+fetch -> receivers.arch.fetch
+fetch -> receivers.apt.fetch: "binary assets" {style.stroke-dash: 4}
+fetch -> receivers.other: "target-specific recipes"
+tools.pull.releases -> receivers.nix.fetch: "receiver action" {style.stroke-dash: 4}
+tools.pull.releases -> receivers.arch.fetch: "receiver action" {style.stroke-dash: 4}
+
+router: "Central routing instance repository (proposed; user-owned)" {
+  class: future
+  direction: down
+  git: "Git: sources.txt + destination action inputs" {class: file}
+  override: "Optional complex routing / TXTAR overrides" {class: file}
+  read: "Read-only pull / validate artifacts" {class: job}
+  select: "Select destination; apply capability and policy gates" {class: job}
+  allow: "Permitted and verified?" {class: decision}
+  hold: "Manual approval / hold / report" {class: job}
+  creds: "Protected environments: scoped upload / SSH / signing credentials" {class: secret}
+  publish: "Privileged publication jobs / native tools" {class: job}
+  state: "Receipts, build IDs and reconciliation status" {class: file}
+  git -> read
+  override -> select
+  read -> select -> allow
+  allow -> publish: "yes"
+  allow -> hold: "no or approval needed"
+  creds -> publish: "destination-specific only" {style.stroke: "#A33C35"; style.stroke-dash: 4}
+  publish -> state
+}
+fetch -> router.read: "indexed binary / recipe / optional source assets" {style.stroke-dash: 4}
+tools.route.action -> router.select: "proposed action" {style.stroke-dash: 4}
+
+endpoints: "Native storage, discovery and publication endpoints" {
+  direction: right
+  recipe: "Independent recipe installation" {class: service}
+  catalog: "Optional catalogue generator / Pages metadata" {class: service}
+  arch: "Native pacman feed (hosting TBD)" {class: artifact}
+  oci: "GHCR / OCI (APT native files, not Git history)" {class: artifact}
+  build: "Hosted source build: PPA / Copr / OBS" {class: service}
+  registries: "AUR / Chocolatey / Snap and other registries" {class: service}
+  review: "Reviewed upstream PR / source submission" {class: service}
+}
+receivers.nix.git -> endpoints.recipe
+receivers.arch.git -> endpoints.recipe
+receivers.other -> endpoints.recipe
+receivers.nix.git -> endpoints.catalog: "metadata"
+receivers.arch.git -> endpoints.catalog: "metadata"
+receivers.arch.publish -> endpoints.arch: "future native feed" {style.stroke-dash: 4}
+receivers.apt.publish -> endpoints.oci: "future APT transport" {style.stroke-dash: 4}
+router.publish -> endpoints.build: "source packages / trigger"
+router.publish -> endpoints.registries: "native upload or Git"
+router.publish -> endpoints.review: "only as allowed"
+
+users: "Clients — native package managers / optional discovery" {
+  class: service
+}
+endpoints.recipe -> users: "recipes and upstream downloads"
+endpoints.catalog -> users: "discover, not binary hosting"
+endpoints.arch -> users: "pacman"
+endpoints.oci -> users: "APT with OCI transport"
+endpoints.build -> users: "service-hosted repositories"
+endpoints.registries -> users: "registry clients"
+endpoints.review -> users: "only after acceptance"
+
+legend: "Legend" {
+  direction: right
+  current: "Existing repository boundary" {class: repo}
+  future: "Proposed / optional boundary" {class: future}
+  data: "Release assets / binary storage" {class: artifact}
+  secret: "Protected credentials" {class: secret}
+  note: "Solid: data or job flow\nDashed: tool use, optional/future flow or secret access" {style.fill: "#FFFFFF"}
+}
