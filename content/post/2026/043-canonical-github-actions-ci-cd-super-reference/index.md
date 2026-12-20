@@ -8,7 +8,7 @@ categories: ["devops", "reference", "automation"]
 discussion: "https://github.com/arran4/blog/discussions/132"
 ---
 
-<!-- cspell:words actionlint AppImage Buildx DBUILD Dockerfiles freedesktop GOPATH GoReleaser jurplel klookup mvcommon myapp nFPM prerelease qmake semver stefanzweifel todate TXTAR typecheck zizmor -->
+<!-- cspell:words fastforgedev Fastforge flutter_distributor minact pacman MSIX appbundle actionlint AppImage Buildx DBUILD Dockerfiles freedesktop GOPATH GoReleaser jurplel klookup mvcommon myapp nFPM prerelease qmake semver stefanzweifel todate TXTAR typecheck zizmor -->
 
 This is the canonical GitHub Actions CI/CD generation reference.
 
@@ -541,13 +541,76 @@ Canonical validation shape:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Use the repository's established Flutter setup action/tooling.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - run: flutter pub get
-      - run: dart analyze
+      - run: flutter analyze
       - run: flutter test
 ```
 
 Desktop applications may require platform-specific Linux/Windows/macOS build jobs. Only add those platforms when the project claims or releases support for them.
+
+#### Native Fastforge packaging
+
+For Flutter applications using Fastforge, use its standalone native CLI (0.7 or newer). Do not globally activate the legacy Dart `fastforge` or `flutter_distributor` packages. Complete the migration rather than leave an unused `distribute_options.yaml` alongside the new configuration. Remove an obsolete packaging-only Dart dependency and regenerate the lockfile with the selected Flutter SDK.
+
+Prefer the latest **stable** Flutter SDK and the Dart SDK bundled with that Flutter release. Do not install an independently versioned Dart SDK into Flutter jobs; standalone Dart projects may use their own stable Dart installation. Use `channel: stable` without a fixed Flutter version in the normal case. If the project uses FVM locally, keep its configuration consistent with the intended channel, or document a deliberately pinned exception and exercise the current stable channel in monthly CI.
+
+Install the current published Fastforge release using [the native setup action](https://github.com/fastforgedev/actions/tree/main/setup), omitting `fastforge-version`. Pin the action implementation itself to an audited commit or maintained release reference; this does not pin the downloaded Fastforge binary. Print the resolved Flutter, Dart and Fastforge versions for diagnostics. A temporarily necessary version pin must have a specific reason and an unpinned monthly compatibility check.
+
+One GitHub Actions file owns routing, validation, native builds, packaging, signing, verification and release publication. Do not create an additional GitHub workflow merely to validate or run Fastforge. Use explicit `fastforge package` invocations in the existing platform jobs, or call a small reusable `.fastforge/workflows/*.yml` configuration when it also serves local development. These local configuration files are not separate GitHub workflows and must not create competing release publishers. Do not duplicate the same target list in both places. Only include supported, intended platforms and package formats.
+
+For example, a Linux package job using an existing route and validation aggregate:
+
+```yaml
+  package-linux:
+    needs: [route, validation]
+    if: ${{ needs.route.outputs.build == 'true' && needs.validation.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: fastforgedev/actions/setup@48e39c45303705b8ab3eeea5700cd40ed3c38d93
+      - name: Report toolchain
+        run: |
+          flutter --version
+          dart --version
+          fastforge --version
+      - name: Install native packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev rpm fakeroot dpkg-dev desktop-file-utils
+      - name: Build and package
+        run: |
+          flutter pub get
+          fastforge package --platform linux --targets deb,rpm,zip --output dist/
+      # Verify the promised packages and their contents, then stage them for
+      # the existing single GitHub Release owner.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+```
+
+The target list and tool dependencies above are examples, not a universal package policy. Use native Windows and macOS runners for the corresponding Flutter desktop builds. When a repository already builds a complete Flutter bundle, use `fastforge package --skip-build` where supported rather than compile again. Keep existing stable asset names and verification contracts (including downstream package-index consumers). Preserve Android version codes, signing requirements and release-only credential gates. Do not silently substitute MSIX for MSI or publish an unsigned production build. A native packager may still need repository-specific metadata and system tools.
+
+If using local Fastforge workflows, validate them in the same CI file with `fastforge workflow validate <file>`. Validation checks syntax and structure, not the execution or produced packages. Execute the actual workflows in the corresponding platform build jobs. For example, `fastforge workflow run --file .fastforge/workflows/linux.yml`. Do not put store credentials into logged action inputs; retain explicit store-publishing gates. The monthly run must not publish to GitHub or external stores.
+
+**Monthly freshness:** the heavy monthly route (and manual monthly-maintenance mode) must set the build flag, leave release/publish flags false, and execute the same supported platform packaging lanes with the current stable Flutter/Dart and current Fastforge release. Lint, analysis, tests and configuration validation alone are insufficient. Fail visibly on an incompatible SDK, package tool, generated asset or package format; do not mask failures or silently remove targets. Signed-production-only operations may be checked separately using an explicitly authorised credential boundary.
+
+See [Fastforge's CLI reference](https://fastforge.dev/docs/cli), [local workflow reference](https://fastforge.dev/docs/workflows) and [native setup action](https://github.com/fastforgedev/actions).
+
 
 ### C / C++ / CMake / Qt / KDE
 
@@ -813,7 +876,7 @@ Canonical monthly-maintenance shape:
       - run: ./repository-specific-freshness-check
 ```
 
-Do not give maintenance write permissions unless it actually creates or mutates repository state.
+Do not give maintenance write permissions unless it actually creates or mutates repository state. For Flutter applications with native packaging, monthly maintenance must also route through the normal platform build/package/verification graph with the current stable SDK and current Fastforge, without enabling publication.
 
 ## 20. Build artifacts and smoke verification
 
@@ -1813,8 +1876,11 @@ To guarantee the guard runs before expensive work, **all selected validation job
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - run: flutter pub get
-      - run: dart analyze
+      - run: flutter analyze
       - run: flutter test
 ```
 
