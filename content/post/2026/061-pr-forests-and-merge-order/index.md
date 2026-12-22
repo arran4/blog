@@ -16,6 +16,19 @@ I call this arrangement a **PR forest**. It is a practical application of the de
 
 A forest may contain independent roots, stacked branches and an integration branch that depends on several siblings. Strictly speaking, this can be a directed acyclic graph (DAG), not just a collection of trees.
 
+## Optimise the cost of development and review
+
+A PR forest is a strategy, not a requirement that every change be represented by a particular tree shape. Make changes independent **as much as possible**, without manufacturing independence or introducing unnecessary architecture. The objectives, which sometimes compete, are:
+
+- Minimise the amount of code I need to review more than once.
+- Minimise conflicts, repeated conflict resolution and the need to reassess an already reviewed change.
+- Keep the dependency graph accurate and allow independent work to progress in parallel.
+- Deliver cohesive, independently useful changes to the default branch.
+
+Consider the total cost of a proposed forest, including the time spent managing branches, waiting on prerequisites, running tests and reviewing the integration. For example, a large number of small independent PRs touching the same central registration file may cost more than one coherent PR. Conversely, serialising unrelated changes simply because they happen to be in the same project unnecessarily reduces parallelism.
+
+A conflict is not always a reason to stack two branches. Independent additions to the same file can be reconciled once when useful; competing changes to the same behaviour may warrant a common prerequisite or consolidated implementation. If repeated changes to the same interface are likely, agree on that interface and give it an owner first. The resulting structure should follow the actual work, not an arbitrary maximum number of files, lines, commits or children.
+
 ## Issues describe requirements; PRs deliver changes
 
 My general guideline is:
@@ -74,6 +87,59 @@ For a simple two-PR stack, while both PRs are open:
 A third PR that inherits the consumer's work targets `feature/consumer`, not the root provider or `main`. Independent roots still target `main`. A semantic dependency without inherited changes may legitimately have a different review base; record that dependency separately.
 
 A linear list of main-targeted PRs that contain their predecessors is **not a correctly configured PR forest**, even if the branches were created in dependency order, the proposed merge order is correct, and all checks pass. It exposes the provider's changes in every descendant's review. The aim is to avoid requiring the maintainer to synchronise branches merely to see the intended change.
+
+### Don't avoid stacking by copying the prerequisite
+
+An agent trying to avoid stacked PRs can make dependent changes look independent: it branches from or copies an unmerged prerequisite, then opens every PR against `main`. The PRs now have the same target, but the work still depends on that prerequisite. This is a review-base problem, not a problem with sharing Git history.
+
+Take a simple chain: P adds an interface and A uses it. While P is unmerged, GitHub shows P and A together in the `A → main` diff, so a reviewer who already reviewed `P → main` sees P again. GitHub's [three-dot comparison](https://docs.github.com/en/pull-requests/reference/branches#three-dot-and-two-dot-git-diff-comparisons) compares the head with its merge base with the selected target. Here that's the original common commit on `main`; GitHub does not subtract work from an open PR. Target A at P's branch to show only A. If A actually works without P, leave it independent and target `main`.
+
+The same effect compounds when two features, A and B, are developed from the same unmerged prerequisite P. In this example both inherit the exact same commit P.
+
+```text
+M (main)
+└── P (common prerequisite)
+    ├── A (feature A)
+    └── B (feature B)
+```
+
+Suppose P adds 30 lines, A adds 20 different lines and B adds 15. With no overlap other than P, the two main-targeted diffs contain 50 and 45 added lines; the 30 prerequisite lines appear twice. If P gets its own PR targeting main, A and B can both target P's branch. The three reviews contain 30, 20 and 15 added lines respectively. The same 65 unique added lines are presented without the additional 30 lines of repeated review. These counts illustrate the diff, not a measurement of review effort.
+
+| PR arrangement | Visible changes |
+| --- | --- |
+| A → main | P and A |
+| B → main | P and B |
+| P → main, A → P, B → P | P, A and B in their respective PRs |
+
+Do not make A target B just to conceal the common commits when A does not depend on B. That creates an artificial dependency and could give a reviewer the wrong idea of the merge destination. The natural arrangement is a common provider with two independently reviewable children. If P is already part of a separate open PR, reuse that PR rather than creating another one.
+
+The example can be inspected without changing any branches:
+
+```sh
+git merge-base main feature/a
+git merge-base main feature/b
+git diff main...feature/a
+git diff main...feature/b
+
+git diff feature/provider...feature/a
+git diff feature/provider...feature/b
+```
+
+An identical patch applied as two different commits is not the same as a shared commit. After cherry-picking, rebasing or squash-merging, compare the actual remaining diff and verify the intended changes rather than relying on commit subjects or file counts. When the provider changes, propagate the correct version to consumers and recheck their diffs and integration tests. When a provider reaches main, verify that its work is no longer shown as a consumer's contribution.
+
+### Dependencies, overlap and merge order
+
+Keep the distinctions explicit when planning the forest:
+
+| Relationship | Preferred response |
+| --- | --- |
+| Independent and little overlap | Separate roots targeting main; review in an order that makes useful work available early. |
+| Shared unmerged implementation | Extract or reuse the actual provider; target it from each consumer. |
+| Requires a future release or agreed interface, but no inherited commits | Record the semantic dependency without unnecessarily stacking Git branches. |
+| Overlapping changes with repeated conflict risk | Consider a cohesive combined PR, a shared preparation PR, or a genuine dependency stack; weigh delay and review cost. |
+| Competing implementations of the same requirement | Identify alternatives explicitly; choose one or deliberately combine the useful parts. Do not merge both merely because each passes CI. |
+
+Refresh branches at useful points, especially as they become eligible for review or merge. Where several planned merges will touch the same area, it may be cheaper to reconcile the next eligible branch after its predecessors land than to resolve every sibling against each intermediate version of main. Independent work need not wait for that sequence. Always verify the live head, remaining diff and applicable checks; mergeability alone does not establish functional compatibility.
 
 ### CI must accommodate the forest
 
@@ -234,7 +300,7 @@ When asked to plan or review a PR forest:
 
 1. Inspect current issues, PR heads, actual bases, merge state and repository instructions.
 2. Reconcile the goal prompt and issue acceptance criteria. Identify the accountable closing PR for each issue, allowing several issues per PR.
-3. Propose cohesive branches with disjoint ownership where practical. Record provider branches and additional dependencies. Open dependent PRs against their immediate unmerged provider branch; verify actual base and incremental diff independently of the eventual merge order. Never flatten a stack to satisfy CI.
+3. Propose cohesive branches with disjoint ownership as much as possible. Evaluate review duplication, conflict risk and unnecessary serialisation; record the trade-offs when a less independent arrangement is preferable. Record provider branches and additional dependencies. Open dependent PRs against their immediate unmerged provider branch; verify actual base and incremental diff independently of the eventual merge order. Never flatten a stack to satisfy CI.
 4. Reuse existing work rather than creating competing PRs. Confirm exact head commits and distinguish agent-reported tests from independently observed evidence.
 5. Validate the live forest and CI applicability before presenting one compact, dependency-aware queue of executable next actions using ID / Action, Where, If blocked, go to, and Review / what to do. Link relevant PRs and evidence. Keep the complete dependency plan, state and prerequisites behind the queue; surface only material review instructions and separate concise blockers. Include coding-agent handoffs, tests, reviews, releases and retirement decisions only when the maintainer must act, initiate or approve them. Ask researched design questions separately; track open issues, automated checks and downstream adoption outside the queue.
 6. Default to a to-main merge order that avoids reviewing the same changes repeatedly. The eventual target does not set the initial review base; retarget only after the provider's required work reaches main. Identify current bases separately from final merge targets. After merging a provider into main, delete its merged branch when safe and verify dependent PRs were retargeted. Explicitly identify and justify any deliberate feature or release integration branch exception. Stop if the actual destination is wrong.
