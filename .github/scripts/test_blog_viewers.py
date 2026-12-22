@@ -21,6 +21,19 @@ with tempfile.TemporaryDirectory() as tmp:
     target = article.with_name("viewer-test.html")
     script = r"""
 <script>
+// Insert deterministic tables before the deferred blog script enhances them.
+const fixtureProse=document.querySelector("[data-prose]");
+for(const [id,cells] of [["small-table",["A","B"]],["wide-table",Array(16).fill("A long representative column heading")]]){
+  const table=document.createElement("table");
+  table.id=id;
+  const row=table.createTHead().insertRow();
+  for(const text of cells){
+    const th=document.createElement("th");
+    th.textContent=text;
+    row.append(th);
+  }
+  fixtureProse.append(table);
+}
 window.addEventListener("load", async () => {
   const result = document.createElement("output");
   result.id = "browser-test-result";
@@ -104,8 +117,30 @@ window.addEventListener("load", async () => {
     key(stage,"ArrowRight",true);await pause();assert(img.src!==firstImage,"Next image shortcut failed");
     key(stage,"ArrowLeft",true);await pause();assert(img.src===firstImage,"Previous image shortcut failed");
     d.dispatchEvent(new Event("cancel",{cancelable:true}));await pause();assert(!d.open,"Escape/cancel failed");
-    const table=[...document.querySelectorAll(".enhanced-block")].find(b=>b.querySelector("table"));
-    assert(table,"Table enhancements missing");
+    const small=q("#small-table"), smallWrap=small.closest(".enhanced-block");
+    assert(smallWrap,"Small table enhancement missing");
+    const smallScroll=smallWrap.querySelector(".block-scroll");
+    assert(smallWrap.querySelector(".block-tools").hidden,"Small table has unnecessary controls");
+    assert(!smallScroll.hasAttribute("tabindex"),"Fitting table adds a tab stop");
+    assert(smallWrap.getBoundingClientRect().width<=small.getBoundingClientRect().width+2,"Small table container stretches");
+    assert(small.getBoundingClientRect().width<200,"Small table inflated");
+    const wide=q("#wide-table"),table=wide.closest(".enhanced-block");
+    const wideScroll=table.querySelector(".block-scroll");
+    assert(!table.querySelector(".block-tools").hidden,"Overflowing table controls missing");
+    assert(wideScroll.scrollWidth>wideScroll.clientWidth,"Wide table should scroll");
+    assert(wideScroll.tabIndex===0,"Wide table not keyboard scrollable");
+    const inlineWrap=[...table.querySelectorAll("button")].find(b=>b.textContent==="Wrap");
+    inlineWrap.click();await pause();
+    assert(wideScroll.classList.contains("wrap-lines")&&inlineWrap.getAttribute("aria-pressed")==="true","Inline table wrap failed");
+    assert(!table.querySelector(".block-tools").hidden,"Wrapped table lost controls");
+    inlineWrap.click();await pause();
+    // Force the actual reading pane narrower, then restore it. The short table
+    // must respond to available space even when the viewport is unchanged.
+    const initialWidth=prose.style.width;
+    prose.style.width="40px";await pause();
+    assert(!smallWrap.querySelector(".block-tools").hidden,"Controls not shown when pane shrinks");
+    prose.style.width=initialWidth;await pause();
+    assert(smallWrap.querySelector(".block-tools").hidden,"Controls not hidden when pane grows");
     [...table.querySelectorAll("button")].find(b=>b.textContent==="Expand").click();
     const content=q("#content-viewer");assert(content.open&&q(".content-stage table"),"Expanded table failed");
     q("[data-content-wrap]").click();assert(q(".content-stage").classList.contains("wrap-lines"),"Table wrap failed");

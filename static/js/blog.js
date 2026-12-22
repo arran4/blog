@@ -175,10 +175,47 @@ q("[data-content-copy]",content).addEventListener("click",e=>copyText(currentCod
 q("[data-content-fullscreen]",content).addEventListener("click",()=>fullscreen(contentShell));
 q("[data-content-close]",content).addEventListener("click",()=>close(content));content.addEventListener("cancel",e=>{e.preventDefault();close(content)});content.addEventListener("close",()=>{contentStage.replaceChildren();contentTrigger?.focus();contentTrigger=null});
 const blocks=all(".highlight,pre,table",prose).filter(el=>!el.parentElement.closest(".highlight,pre,table")&&!el.classList.contains("lntable"));
+const tableLayouts=[];
 blocks.forEach(el=>{const type=el.matches("table")?"table":"code";const wrap=document.createElement("div"),bar=document.createElement("div"),scroll=document.createElement("div");wrap.className="enhanced-block";bar.className="block-tools";scroll.className="block-scroll";scroll.tabIndex=0;scroll.setAttribute("aria-label",type==="table"?"Scrollable table":"Scrollable code");
 el.before(wrap);wrap.append(bar,scroll);scroll.append(el);
 if(type==="code"){const copy=makeButton("Copy",()=>copyText(cleanCode(el),copy));bar.append(copy)}
 const toggle=makeButton("Wrap",()=>toggle.setAttribute("aria-pressed",String(scroll.classList.toggle("wrap-lines"))));toggle.setAttribute("aria-pressed","false");bar.append(toggle);
-const button=makeButton("Expand",()=>expand(el,type,button,scroll.classList.contains("wrap-lines")));bar.append(button)
+const button=makeButton("Expand",()=>expand(el,type,button,scroll.classList.contains("wrap-lines")));bar.append(button);
+if(type==="table"){
+  wrap.classList.add("enhanced-table");
+  bar.hidden=true;
+  // Measure natural content against the actual available scroll box, not
+  // against viewport width (the reading pane can have a sidebar).
+  function updateTable(){
+    const wrapped=scroll.classList.contains("wrap-lines");
+    if(wrapped)scroll.classList.remove("wrap-lines");
+    const overflows=scroll.scrollWidth>scroll.clientWidth+1;
+    if(wrapped&&overflows)scroll.classList.add("wrap-lines");
+    else if(wrapped)toggle.setAttribute("aria-pressed","false");
+    bar.hidden=!overflows;
+    if(overflows){
+      scroll.tabIndex=0;
+      scroll.setAttribute("role","region");
+      scroll.setAttribute("aria-label","Scrollable table");
+    }else{
+      scroll.removeAttribute("tabindex");
+      scroll.removeAttribute("role");
+      scroll.removeAttribute("aria-label");
+    }
+  }
+  tableLayouts.push(updateTable);
+  updateTable();
+  if("ResizeObserver" in window){
+    const observer=new ResizeObserver(updateTable);
+    observer.observe(scroll);
+    observer.observe(el);
+  }
+}
 });
+if(tableLayouts.length){
+  const updateTables=()=>tableLayouts.forEach(update=>update());
+  window.addEventListener("resize",updateTables);
+  window.addEventListener("load",updateTables);
+  if("ResizeObserver" in window)new ResizeObserver(updateTables).observe(prose);
+}
 })();
