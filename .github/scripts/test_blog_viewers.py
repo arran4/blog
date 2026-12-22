@@ -136,10 +136,12 @@ window.addEventListener("load", async () => {
     inlineWrap.click();await pause();
     // Force the actual reading pane narrower, then restore it. The short table
     // must respond to available space even when the viewport is unchanged.
+    // In dump-dom virtual time, compositor frames (and thus ResizeObserver
+    // delivery) are not guaranteed. Exercise the synchronous resize fallback.
     const initialWidth=prose.style.width;
-    prose.style.width="40px";await pause();
+    prose.style.width="40px";window.dispatchEvent(new Event("resize"));await pause();
     assert(!smallWrap.querySelector(".block-tools").hidden,"Controls not shown when pane shrinks");
-    prose.style.width=initialWidth;await pause();
+    prose.style.width=initialWidth;window.dispatchEvent(new Event("resize"));await pause();
     assert(smallWrap.querySelector(".block-tools").hidden,"Controls not hidden when pane grows");
     [...table.querySelectorAll("button")].find(b=>b.textContent==="Expand").click();
     const content=q("#content-viewer");assert(content.open&&q(".content-stage table"),"Expanded table failed");
