@@ -509,21 +509,38 @@ terminal utility
 =AND(text(terminal) language(Go)) order(stars) limit(48)
 ~~~
 
-With no leading equals sign, type words directly, for example
-`terminal utility`. In this catalogue the unprefixed text is trimmed and
-matched as one case-insensitive substring of searchable card text, not
-split into independent keywords. `=text(terminal utility)` explicitly invokes
-the expression parser and puts that substring test in the tree. The
-unprefixed input keeps the ordinary view scope; the explicit expression can
-replace it. For separate keywords anywhere in a record, write
-`=AND(text(terminal) text(utility))`. Use `=text("release note (draft)")` when
-a literal closing parenthesis needs quoting. Predicates for a field prefix
-and a word prefix are separate: the first checks name/description field
-starts, the second checks word starts in the searchable text.
+With no leading equals sign, `terminal utility` is the natural way to enter
+two search words. A useful default is to match each word independently
+and rank closer, in-order matches more highly. By contrast,
+`=TEXT(terminal utility)` explicitly asks for a contiguous phrase. If you
+want independent matches in expression mode, write
+`=AND(TEXT(terminal) TEXT(utility))`.
 
-The `@` autocomplete in the work queue is separate from this grammar. Promoting plain
-text to a `text(...)` condition when the user changes graphical filters
-preserves what they already typed. Expose available facets and counts, stage
+| Example record | Bare words (all terms, relevance order) | Explicit phrase |
+| --- | --- | --- |
+| Terminal utility | Matches, ranks first | Matches |
+| Terminal graphics utility | Matches, wider gap | Does not match |
+| Utility for your terminal | Matches, reversed order | Does not match |
+
+Matching decides which records enter the result set. Relevance decides how
+to order those matches. An explicit sort by name or update time can replace
+relevance without changing which records match. If relevance remains a
+tie-breaker, document that instead. For an expression containing a literal
+closing parenthesis, use `=TEXT("release note (draft)")`; the equals sign
+chooses expression mode and the quotes escape the function's value, not
+the search field as a whole. A field prefix and a word prefix are distinct
+predicates: one checks field starts, the other checks word boundaries.
+
+This is a design choice, not a property of bare text syntax. In the versions
+examined here, the catalogue and queue still match the whole bare input as a
+case-insensitive substring. The catalogue uses its configured default order
+or an explicit order, rather than ranking by word distance. If you change
+bare search to match individual words, promote it to separate text clauses
+when switching to the graphical editor; promoting it to one phrase would
+narrow the results unexpectedly. A plain search can keep the view's default
+scope even when an explicit expression replaces it.
+
+Expose available facets and counts, stage
 multiple selections in a popover, apply them together, and allow keyboard
 navigation. Count values once per record; showing both current matches and
 eligible results can help the user distinguish an alternative value with zero
