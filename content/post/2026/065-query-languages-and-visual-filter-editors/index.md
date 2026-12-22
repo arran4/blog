@@ -375,6 +375,25 @@ permit it. Disabled ancestors deserve particular care: enabling a leaf under
 a disabled ancestor can either enable the relevant ancestor or leave the
 leaf disabled by that ancestor. Make the chosen behavior explicit.
 
+## Combine collections before filtering
+
+One catalogue builds a union of two collections, owned and starred, before
+evaluating a query. It keys public records by case-normalised qualified name,
+keeps a single card when both collections contain the record, and keeps both
+membership labels. The owned record supplies the preferred metadata and
+detail link. Which collection seeds the list can vary by view; the
+user's order criteria determine the final order. A mutable name is adequate
+for that rendered snapshot; use a stable ID across renames when identity
+must survive snapshots. Do not deduplicate different records by title.
+
+`OR(label(owned) label(starred))` selects either membership;
+`AND(label(owned) label(starred))` selects the intersection. Neither duplicates
+an item. A named list is another set: `list(...)` tests membership, not a
+substring of its display name. The picker can display a friendly name while
+the query keeps the list ID. Tags, named sets and derived status labels are
+useful for different questions. In particular, a release that was never
+checked is not a known unreleased item.
+
 ## A query is a filter plus ordering and pagination
 
 An application often needs more information than a predicate. An expression
@@ -415,8 +434,23 @@ still have a first page displaying no entries. Reset the page when a
 condition changes; when restoring a query clamp its stored page if the
 collection has changed.
 
-This does not require implementing a full arithmetic expression language.
-It is a restricted ordering DSL. Keep that boundary clear.
+This is a restricted ordering DSL, not a full arithmetic language. For
+example, a user can put the most important sort key first by rearranging
+sort chips and change each key's direction independently. It helps to
+distinguish a stable sort (input order breaks equal-key ties) from a
+deterministic order (a stable ID or qualified name breaks ties). For
+pagination, prefer the latter when source order might change on refresh.
+
+There are three different meanings of “unique” here. The catalogue has
+source identity deduplication, and counts a facet value only once per
+record. Neither is a user-facing `unique by field` operation. Likewise,
+`stars+forks` computes a number *on one row*, not an aggregate across results.
+Facet counts and result totals are available; the query does not expose
+general grouping, sums or averages across rows. If you add those later,
+define the input clearly: for example, filter, deduplicate by a chosen key,
+group by language, count each group, sort the groups, then page. Specify how
+to pick a representative for a duplicate and what to do with missing
+values. Counting only the visible page answers a different question.
 
 ### Relative time filters are not merely string comparisons
 
@@ -475,7 +509,19 @@ terminal utility
 =AND(text(terminal) language(Go)) order(stars) limit(48)
 ~~~
 
-The first is ordinary literal search; the second is parsed. Promoting plain
+With no leading equals sign, type words directly, for example
+`terminal utility`. In this catalogue the unprefixed text is trimmed and
+matched as one case-insensitive substring of searchable card text, not
+split into independent keywords. `=text(terminal utility)` explicitly invokes
+the expression parser and puts that substring test in the tree. The
+unprefixed input keeps the ordinary view scope; the explicit expression can
+replace it. For separate keywords anywhere in a record, write
+`=AND(text(terminal) text(utility))`. Use `=text("release note (draft)")` when
+a literal closing parenthesis needs quoting. Predicates for a field prefix
+and a word prefix are separate: the first checks name/description field
+starts, the second checks word starts in the searchable text.
+
+The `@` autocomplete in the work queue is separate from this grammar. Promoting plain
 text to a `text(...)` condition when the user changes graphical filters
 preserves what they already typed. Expose available facets and counts, stage
 multiple selections in a popover, apply them together, and allow keyboard
@@ -489,6 +535,24 @@ the tree. The graphical editor may show the last successfully applied
 expression until parsing succeeds; a small error message is less disruptive
 than a constantly changing empty grid. Programmatically changing the query
 should synchronise the field, controls, result count and link.
+
+### Choose the interface to match the job
+
+| Interface | Good fit | What it must make clear |
+| --- | --- | --- |
+| Plain text | Fast lookup; little to learn | Whether words are separate terms or a single substring |
+| Facets and chips | Common field choices and a few combinations | Whether same-field choices mean either or both; which defaults are active |
+| Nested visual builder | Mixed AND/OR groups, exclusions and temporarily disabled clauses | Group boundaries, keyboard alternatives to dragging, and the effect of moving a clause |
+| Expression text | Pasting, sharing and editing complex queries efficiently | Escaping, precise errors, and what remains applied while text is incomplete |
+
+These are not four different evaluators. Use a shared committed tree and a
+separate input draft. A chip editor that cannot represent nested logic should
+show that the query is advanced rather than silently flatten it. A saved view
+can carry sort keys as well as predicates. Special integrations need not be
+generic fields: a queue can filter on a known CI status or offer date
+presets; a catalogue can use external list membership and release coverage.
+Give missing or stale integration data a distinct state instead of quietly
+calling it false.
 
 ### The default view is not a hidden global constraint
 
@@ -504,7 +568,16 @@ Even a checkbox such as “include archived” involves nuance. An editor may
 remove a direct root NOT(archived) clause but leave nested occurrences alone.
 If the root is OR, toggling that operand is not a global exclusion; the other
 alternatives may still include an archived item. Preserve the structure
-rather than secretly rewriting the user's logic. A real global constraint
+rather than secretly rewriting the user's logic. For example, removing the
+direct default from `AND(label(owned) NOT(label(archived)))` allows archived
+owned records. It does not rewrite
+`NOT(AND(label(archived) topic(linux)))` or an exclusion nested in another
+group. Disabled exclusions are not active toggles. By contrast, in the
+four-state queue, a positive `Hidden()` is an explicit inclusion for hidden
+items; `NOT(Hidden())` reverses that predicate. Negating an entire group
+negates its combined outcome, including priority, so an explicit non-match
+can become an explicit match. Do not infer that mentioning a hidden label,
+especially inside a NOT, means “include hidden”. A real global constraint
 should instead be modelled as a separate root AND (or a separate evaluation
 policy). Document which the toggle represents.
 
@@ -513,6 +586,19 @@ encoding rather than manually interpolating raw text. Include non-default
 ordering, size and page; reading the link should reconstruct the view. Keep a
 named preset for reusable filters, and a link for a snapshot of the selection
 rules, not necessarily the underlying records at a historical instant.
+
+## Related building blocks
+
+[go-evaluator](https://github.com/arran4/go-evaluator) offers a separate
+example: it applies predicates to CSV rows or JSON Lines records. Its syntax
+and input adapters are independent of the visual editor. It is a useful
+comparison for keeping record streaming separate from a match decision;
+it is not evidence of an aggregate operator in this catalogue. A different
+kind of deduplication appears in [Router's feed example](https://github.com/arran4/router/blob/main/pkg/dsl/testdata/dedupe.router): it remembers an item ID across arrivals
+so the same item is not published twice. That is stream state rather than
+merging records inside a catalogue snapshot.
+[go-consume](https://github.com/arran4/go-consume) provides lower-level
+prefix and separator consumers, not an expression grammar.
 
 ## Performance and testing
 
