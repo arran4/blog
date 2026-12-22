@@ -88,9 +88,13 @@ A third PR that inherits the consumer's work targets `feature/consumer`, not the
 
 A linear list of main-targeted PRs that contain their predecessors is **not a correctly configured PR forest**, even if the branches were created in dependency order, the proposed merge order is correct, and all checks pass. It exposes the provider's changes in every descendant's review. The aim is to avoid requiring the maintainer to synchronise branches merely to see the intended change.
 
-### Shared commits are not necessarily shared review bases
+### Don't avoid stacking by copying the prerequisite
 
-Consider two features, A and B, developed from the same unmerged prerequisite P. Both include *exactly the same commit* P.
+An agent trying to avoid stacked PRs can make dependent changes look independent: it branches from or copies an unmerged prerequisite, then opens every PR against `main`. The PRs now have the same target, but the work still depends on that prerequisite. This is a review-base problem, not a problem with sharing Git history.
+
+Take a simple chain: P adds an interface and A uses it. While P is unmerged, GitHub shows P and A together in the `A → main` diff, so a reviewer who already reviewed `P → main` sees P again. GitHub's [three-dot comparison](https://docs.github.com/en/pull-requests/reference/branches#three-dot-and-two-dot-git-diff-comparisons) compares the head with its merge base with the selected target. Here that's the original common commit on `main`; GitHub does not subtract work from an open PR. Target A at P's branch to show only A. If A actually works without P, leave it independent and target `main`.
+
+The same effect compounds when two features, A and B, are developed from the same unmerged prerequisite P. In this example both inherit the exact same commit P.
 
 ```text
 M (main)
@@ -98,8 +102,6 @@ M (main)
     ├── A (feature A)
     └── B (feature B)
 ```
-
-If both PRs target main, GitHub presents P in both of their diffs. The shared commit is not sufficient to tell GitHub that another PR owns its review. GitHub uses a [three-dot comparison](https://docs.github.com/en/pull-requests/reference/branches#three-dot-and-two-dot-git-diff-comparisons): it compares the merge base of the selected base and head with the head. It does not subtract changes from other open PRs.
 
 Suppose P adds 30 lines, A adds 20 different lines and B adds 15. With no overlap other than P, the two main-targeted diffs contain 50 and 45 added lines; the 30 prerequisite lines appear twice. If P gets its own PR targeting main, A and B can both target P's branch. The three reviews contain 30, 20 and 15 added lines respectively. The same 65 unique added lines are presented without the additional 30 lines of repeated review. These counts illustrate the diff, not a measurement of review effort.
 
