@@ -8,7 +8,7 @@ categories: ["devops", "reference", "automation"]
 discussion: "https://github.com/arran4/blog/discussions/132"
 ---
 
-<!-- cspell:words actionlint AppImage Buildx DBUILD Dockerfiles freedesktop GOPATH GoReleaser jurplel klookup mvcommon myapp nFPM prerelease qmake semver stefanzweifel todate TXTAR typecheck zizmor -->
+<!-- cspell:words actionlint AppImage Buildx DBUILD Dockerfiles freedesktop GOPATH Gitleaks GoReleaser jurplel klookup mvcommon myapp nFPM prerelease qmake semver stefanzweifel todate TXTAR typecheck zizmor -->
 
 This is the canonical GitHub Actions CI/CD generation reference.
 
@@ -831,11 +831,21 @@ Where applicable, test the actual candidate artifact before publication by:
 - installing and smoke-testing native packages where practical;
 - starting built container images and testing a command or health endpoint.
 
-Use short Actions-artifact retention for transient handoff artifacts; one day is a good default when publication consumes them immediately.
-
 Publication must explicitly depend on successful candidate-artifact verification where this capability applies.
 
-Canonical build/artifact/smoke chain:
+### Actions artifact storage
+
+Actions artifacts are useful for passing files between jobs, downloading explicitly requested build outputs and inspecting failure evidence. They are not a permanent package repository.
+
+- Upload only files with a consumer or a concrete inspection purpose. A successful build need not upload its entire working directory if no later job or user consumes it.
+- Transient uploads should explicitly set `retention-days: 1`. Use a longer period only when normal review, recovery or diagnostic requirements justify it. The expiry must allow the intended consumer to finish, including any expected approval or retry delay.
+- Gate large outputs on the event that needs them, such as a release publisher or an explicitly requested preview. Keep failure diagnostics when they provide useful evidence; do not upload the same large directory on every successful validation run.
+- Account for indirect uploads as well as explicit `actions/upload-artifact` steps. For example, the [GitHub Pages upload action](https://github.com/actions/upload-pages-artifact) defaults to one day. When the [Gitleaks action](https://github.com/gitleaks/gitleaks-action)'s report artifact is not consumed, set `GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false` in that step's environment to avoid the automatic report upload without disabling the scan or its summary. Where a report is needed, retain it according to its purpose.
+- Do not indiscriminately delete artifacts, caches, runs or release assets. Check the purpose and expiry of existing artifacts before removing them; keep normal job logs and release history.
+
+GitHub's [Actions billing documentation](https://docs.github.com/en/billing/concepts/product-billing/github-actions) explains that storage usage accrues over time and that deleting stored artifacts cannot undo usage already accrued. Explicit retention and selective uploads prevent unnecessary ongoing consumption.
+
+### Canonical build/artifact/smoke chain
 
 ```yaml
   build:
@@ -1958,6 +1968,7 @@ Before opening a CI PR, verify:
 - workflows themselves are validated where appropriate;
 - shipped Linux desktop entries are validated with `desktop-file-validate`, including generated or packaged versions where applicable;
 - release artifacts are smoke-tested where applicable;
+- direct and indirect artifact uploads have an actual consumer or inspection purpose, explicit short retention where configurable, and justified longer retention where needed;
 - release validation precedes permanent tagging;
 - the authoritative branch SHA is checked before tag creation and immediately before a new tag is pushed;
 - release recovery is exact-tag/exact-SHA;
