@@ -54,6 +54,7 @@ jobs:
           name: blog-preview
           path: public/
           if-no-files-found: error
+          retention-days: 1
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         if: ${{ github.ref == 'refs/heads/main' }}
