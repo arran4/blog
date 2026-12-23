@@ -5,6 +5,7 @@ draft: false
 tags: ["parsing", "query-languages", "user-interface", "testing", "go"]
 categories: ["Software Development"]
 author: "Arran Ubels"
+discussion: "https://github.com/arran4/blog/discussions/338"
 ---
 
 Search boxes are useful until the question stops being a single search term.
