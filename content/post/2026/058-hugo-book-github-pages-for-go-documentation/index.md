@@ -512,9 +512,26 @@ If a design is not settled, use an issue, proposal, or decision record with its 
 
 I would include a short rule in repository agent guidance, along these lines:
 
-> Update the existing developer portal documentation relevant to a change. Write for someone trying to install, use, understand, debug or contribute to the software. Prefer runnable, verified examples and explanations of outcomes and trade-offs. Link to GoDoc for symbol-level API details. Do not create standalone specification or implementation-plan Markdown files unless the task requires a durable, separately reviewed contract or proposal. Identify and reconcile obsolete documentation rather than adding another overlapping copy.
+> Update the existing developer portal documentation relevant to a change. Write for someone trying to install, use, understand, debug or contribute to the software. Prefer runnable, verified examples and explanations of outcomes and trade-offs. Link to GoDoc for symbol-level API details. Do not create standalone specification or implementation-plan Markdown files unless the task requires a durable, separately reviewed contract or proposal. Identify and reconcile obsolete documentation rather than adding another overlapping copy. When an addition sets a better documentation standard for a command or component, bring the relevant existing sibling documentation up to that standard as well. Verify the surrounding section, not just the feature being implemented. Keep wider, unrelated documentation work separate.
 
 An agent-produced guide is still a draft until it has passed human review and reality checks. The output should not merely narrate what the agent changed; it should help the next person do something with the software. Good examples state expected results, prerequisites, failure cases and supported versions. A useful explanatory page states scope, design constraints, alternatives and consequences.
+
+### Apply the same documentation standard across related commands
+
+Suppose a fictional CLI already has `list` and `remove` commands, and an agent is adding `add`. The agent notices that the existing command reference is too terse and writes a much better description of `add`, including its prerequisites, a runnable example, the expected result and error cases. I do not want the resulting document to leave the other two commands as one-line descriptions simply because they happened to be implemented earlier.
+
+Review that command group as a whole. In this illustrative reference, each command should answer the same kinds of question:
+
+| What the reader needs to know | `list` | `add` | `remove` |
+| --- | --- | --- | --- |
+| Purpose and when to use it | Inspect available entries | Register an entry | Remove an existing entry |
+| Inputs and prerequisites | Which collection is being listed | Which entry and collection are needed | How to identify the entry and what permissions are required |
+| Example and expected result | An invocation and its actual output | An invocation and how to confirm the new entry | An invocation and how to confirm removal |
+| Failures and side effects | Empty collection versus an error | Duplicate or invalid entry; what changes | Missing entry; what is removed and what remains |
+
+These are prompts for documentation, not specifications for a real CLI. Fill them with verified commands, results and constraints, drawing on shared setup pages and generated CLI help rather than repeating them in every entry. The read-only command may need much less text than removal. A useful standard is comparable coverage, not uniform length. Stop at the coherent group: a better command reference does not require rewriting unrelated tutorials or copying implementation details out of GoDoc.
+
+Use the issue or PR to record what changed and why. The portal should describe how the software works now, regardless of which command was added last. See also [Document Decisions, Not a Second Implementation](/blog/post/2026/057-document-decisions-without-duplicating-code/).
 
 ## 8. Keep the portal useful after the first deployment
 
@@ -525,6 +542,7 @@ The difficult part is maintenance, not Hugo configuration. I use a short documen
 - **Verifiability:** Were commands executed or outputs checked against a real build? Does a clean environment work?
 - **Boundaries:** Does the guide explain an outcome or concept rather than duplicate GoDoc, generated CLI help, or source comments?
 - **Continuity:** Did the change update existing pages and links, retire stale copies, and preserve decisions and real contracts?
+- **Consistency:** If the change sets a higher documentation standard, do the relevant existing commands or sections now meet it? Are examples, prerequisites, outcomes and limitations covered at a comparable level where applicable?
 - **Publishing safety:** Does PR CI build without deploying, does main deploy correctly, and is the site safe to make public?
 
 Add spell checking and link checking as the repository matures, but avoid confusing a green static-site build with verified documentation. An inaccurate first-run example is worse than a smaller honest one.
