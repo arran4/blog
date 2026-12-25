@@ -7,13 +7,15 @@ tags: ["goreleaser", "pull-packager", "github-actions", "release", "packaging"]
 categories: ["devops", "reference"]
 ---
 
+<!-- cspell:words dodoc -->
+
 Use one release pipeline, not one publisher per package manager. GoReleaser builds and uploads the application assets; Pull Packager derives package definitions from those actual assets; the publisher then makes the complete release visible. Independent receivers install, verify and distribute the packages.
 
 This is the producer module for the [canonical GitHub Actions CI/CD reference](https://arran4.github.io/blog/post/2026/043-canonical-github-actions-ci-cd-super-reference/#277-goreleaser-publisher). Keep the routing, tests, version selection and release-ready gates there. The [package distribution models](https://arran4.github.io/blog/post/2026/package-distribution-models/) explain why this separates delivery from distribution.
 
 ## Release lifecycle
 
-1. Select the version and pass the release validation gate. Establish the actual immutable remote Git tag at the validated commit. For a manual patch/minor/major release, dispatch the existing tag publisher after establishing that tag; a tag created using the workflow token does not automatically start another tag workflow. Do not use a branch name, moving `latest` tag, or unpushed local tag as the application release identity.
+1. Select the version and pass the release validation gate. Establish the actual immutable remote Git tag at the validated commit. For a manual patch/minor/major release, dispatch the existing tag publisher after establishing that tag; a tag created using the workflow token does not automatically start another tag workflow. Do not use a branch name, moving `latest` tag, or local-only tag as the application release identity.
 2. Run GoReleaser against that tag. It owns the GitHub Release, including its changelog, binaries, checksums and any native packages it deliberately retains. Create the release as a draft.
 3. Generate package definitions from the same draft assets and the checked-out tagged configuration. Upload them and the completion index using Pull Packager.
 4. Publish that same draft only after successful package generation/upload and verification of its index. A failed step leaves the draft unpublished; publishing is not an unconditional cleanup step.
