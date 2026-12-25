@@ -13,6 +13,8 @@ Over time, I've created numerous `.goreleaser.yaml` files for various projects. 
 
 This post outlines these standards to help maintain consistency, maximize distribution, and simplify CI processes across projects.
 
+For releases that are distributed using Pull Packager, see the [canonical GoReleaser and Pull Packager producer module](https://arran4.github.io/blog/post/2026/goreleaser-pull-packager-release-producer/). It replaces direct cross-repository publishing with release-asset-derived package definitions, a single draft and a final publication gate.
+
 ## General Principles
 
 ### Naming Packages
