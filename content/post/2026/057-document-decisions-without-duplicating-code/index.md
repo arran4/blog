@@ -85,6 +85,14 @@ A separate document is less useful when it lists current classes, filenames, con
 
 The [suggested coding standards](/blog/post/2026/055-suggested-coding-standards-for-repositories-and-agents/) provide the broader principle: adopt only conventions that protect an actual contract. Documentation deserves the same scrutiny.
 
+## Improve the relevant documentation as a whole
+
+Coding agents tend to document the component or command they have just worked on. That makes the extent of the documentation depend on the history of individual changes rather than on what a reader needs to know. A newly implemented command may have a detailed guide while its equally useful neighbours still have a single sentence each. The result reads like a development journal even when the files are presented as current user documentation.
+
+If a contribution establishes a better documentation standard for one command or component, I expect the agent to bring the existing, relevant documentation up to that standard too. Look at the surrounding section and related commands as a reader would. Explain what they do, why and when to use them, how to use them, what inputs and prerequisites they need, what results to expect, and which failure cases or side effects matter. Verify claims against the current implementation rather than inventing details about parts the agent did not change.
+
+**Consistency is not a demand for identical word counts.** A simple read-only command will usually need less explanation than a command that changes state. Nor is it permission to rewrite unrelated sections or duplicate generated reference material. Choose a coherent group of related tasks or commands, make the coverage useful throughout that group, and record any wider gaps as separate work. My [developer information portal guide](/blog/post/2026/058-hugo-book-github-pages-for-go-documentation/) illustrates what this looks like in a maintained reference.
+
 ## The trap of implementation-series documents
 
 One real example is a multi-PR KLookup feature series. The agents created a `docs/implementation-series.md` file recording branches, merge order, test totals, progress and handoff state.
@@ -112,8 +120,9 @@ When documenting a change:
 2. Express current behaviour in code and executable tests.
 3. Keep non-obvious local reasoning close to the relevant implementation.
 4. Add maintained documentation only when it serves a genuine current-system audience or contract.
-5. Avoid agent diaries, duplicate internal specifications and long-lived implementation-status manifests.
-6. Remove obsolete documents when their purpose has ended, but do not indiscriminately delete user guides or public interface contracts.
+5. When raising the documentation standard for part of a section, apply it to the relevant existing commands and components. Check the section for consistent, verified coverage rather than appending a record of the latest change.
+6. Avoid agent diaries, duplicate internal specifications and long-lived implementation-status manifests.
+7. Remove obsolete documents when their purpose has ended, but do not indiscriminately delete user guides or public interface contracts.
 
 For an existing stack, make **the smallest safe correction**. Remove an unnecessary document in the PR that introduced it, prevent dependent PRs from reintroducing it, and adjust directly affected references when needed. Do not rewrite every PR, issue, article or source file merely to "apply the policy."
 
