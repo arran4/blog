@@ -1438,7 +1438,9 @@ The existing release must correspond to the immutable tag context selected by th
 
 ### 27.7 GoReleaser publisher
 
-When GoReleaser owns GitHub Release creation, do not also run the generic publisher:
+When GoReleaser owns GitHub Release creation, do not also run the generic publisher. For projects distributing via Pull Packager, use the [canonical GoReleaser and Pull Packager producer module](https://arran4.github.io/blog/post/2026/goreleaser-pull-packager-release-producer/) instead of the bare publisher below; it stages a single draft, attaches the package index, and publishes only after successful validation.
+
+For GoReleaser-only releases:
 
 ```yaml
   publisher:
