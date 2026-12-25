@@ -884,75 +884,46 @@ The smoke command must test the built artifact, not rebuild the project from sou
 
 ## 21. Release version planning
 
-`arran4/git-tag-inc` is the default shared semantic-version tool for repositories using this release model. Do not duplicate SemVer arithmetic in shell.
+`arran4/git-tag-inc` is the default shared semantic-version tool for repositories using this release model. Do not duplicate SemVer arithmetic or remote tag handling in shell.
 
-Owner-controlled tooling may be used directly. Choose the interface according to its actual safety characteristics:
+For an ordinary release, choose the intent (`release-patch`, `release-minor` or `release-major`), leave the version override blank, and calculate from the highest stable remote version. This avoids accidentally choosing a prerelease tag as the stable increment base. Retain explicit prerelease modes only where the repository supports them.
 
-- fixed trusted inputs to an owner-controlled action can be acceptable;
-- user-controlled strings must not be interpolated unsafely into shell;
-- where an action interface cannot safely carry the required input, install/use the CLI and pass values through environment variables.
-
-For example:
+Use the released [git-tag-inc Action](https://github.com/arran4/git-tag-inc-action/blob/v1.3/action.yml) with its `mode: install` interface and default current stable CLI. The Action release is `v1.3`; do not assume the moving `v1` alias has been advanced. Do not freeze the CLI to a historical executable version simply because an example was written then. Use an exact executable version when a particular reproducibility or compatibility requirement warrants it.
 
 ```yaml
 - name: Install git-tag-inc
-  run: go install github.com/arran4/git-tag-inc/cmd/git-tag-inc@v1.0.0
+  uses: arran4/git-tag-inc-action@v1.3
+  with:
+    mode: install
+- name: Calculate release preview without mutation
+  run: git-tag-inc --remote origin --stable-base --print-version-only patch
 ```
 
-Use the current appropriate version when generating/upgrading the repository. Do not treat the example version as forever canonical.
+The Action can run trusted argument lists and return an exact version output with a compatible CLI. For a conditional override, use the installed CLI directly with environment variables and a Bash argument array rather than interpolating user-controlled strings into shell code. The read-only calculation above is useful for previews; do not separately calculate and then implement your own remote tag mutation.
 
 ## 22. Manual release preparation and immutable tags
 
 Manual release preparation must:
 
 1. run the repository's required release-validation gate;
-2. operate only against the authoritative release branch;
-3. checkout/fetch enough history and tags;
-4. verify the selected commit still equals current `origin/<authoritative-branch>`;
-5. calculate or explicitly select the intended tag;
-6. if the tag already exists, verify it resolves to the exact validated commit;
-7. create/push the immutable tag only after validation;
-8. route publication using the tag as immutable context.
+2. operate only against the configured authoritative release branch and check out the validated commit;
+3. use the configured Git remote, credentials, sufficient checkout history and non-cancelling publication serialization;
+4. calculate or explicitly select the intended tag using the shared CLI;
+5. fail if the checkout or authoritative remote branch no longer points to the validated full commit, if remote queries fail, or if the intended tag points to another commit;
+6. prepare and push only the desired immutable tag, without force or a local tag rewrite; verify the remote result;
+7. route publication using that exact tag as immutable context.
 
-Use GitHub's existing shell environment variables directly:
+`git-tag-inc --remote origin --branch main --commit "$GITHUB_SHA" --stable-base --push patch` performs the remote version selection, validation and preparation. The CLI checks the authoritative branch again immediately before tag preparation, compares peeled annotated tags and verifies the pushed result. The caller selects the actual authoritative branch, retains its own validation gates and serializes the release-critical path; the CLI does not make GitHub release publication itself atomic.
 
-```bash
-set -euo pipefail
-
-AUTHORITATIVE_BRANCH="${GITHUB_REF#refs/heads/}"
-
-case "$AUTHORITATIVE_BRANCH" in
-  main|master) ;;
-  *)
-    echo "Release preparation must run on main or master" >&2
-    exit 1
-    ;;
-esac
-
-git fetch origin "$AUTHORITATIVE_BRANCH"
-ORIGIN_SHA="$(git rev-parse "origin/$AUTHORITATIVE_BRANCH")"
-
-if [[ "$ORIGIN_SHA" != "$GITHUB_SHA" ]]; then
-  echo "origin/$AUTHORITATIVE_BRANCH advanced; refusing to tag" >&2
-  exit 1
-fi
-```
-
-Repeat the origin check immediately before creating a new tag to close the race window.
-
-Never silently move an existing release tag.
+Use the [manual release/tag preparation module](#275-manual-releasetag-preparation) below for the workflow integration. Never silently move an existing release tag.
 
 ## 23. Recovery and manual version overrides
 
-`release_version_override` may explicitly choose a version instead of calculating a new one.
+Leave `release_version_override` blank for ordinary incremental releases. An explicit version is exceptional: deliberate version selection or retrying a known intended tag, not routine release arithmetic.
 
-Normalize an optional leading `v`, validate the resulting shape, and pass it through the same idempotent tag verification.
+Normalize an optional leading `v`, validate the repository's accepted version shape and use the released CLI's `--tag` option with the same remote/commit checks. A matching existing remote tag is accepted; a conflicting tag fails. For an already existing tag where the authoritative branch and checkout still equal the validated commit, `--existing-tag` can perform read-only recovery verification without creating a new tag.
 
-A failed publication after a tag has already been pushed must recover the **same** intended tag. Do not rerun auto-increment logic and silently advance to another release version.
-
-`publish-tag` is the immutable tag-context publication/recovery path. It must not calculate or move a version.
-
-Annotated tags must be dereferenced appropriately when verifying the commit.
+A failed publication after a tag has already been pushed must recover the **same** intended tag. Do not rerun auto-increment logic and silently advance to another release version. `publish-tag` is the immutable tag-context publication/recovery path, including when the authoritative branch has advanced since release preparation. It must not calculate or move a version, and must inspect any existing draft or published release before resuming.
 
 ## 24. Exactly one release owner
 
@@ -1115,6 +1086,7 @@ For a versioned repository using manual release preparation, replace the baselin
           - release-alpha
           - publish-tag
       release_version_override:
+        description: 'Optional exact version; leave blank for a normal increment.'
         type: string
         required: false
         default: ''
@@ -1281,7 +1253,7 @@ If integration, compatibility, generated-output or package-install verification 
 
 ### 27.5 Manual release/tag preparation
 
-Use non-cancelling serialization for the release-critical mutation path:
+Use non-cancelling serialization for the release-critical mutation path. This is the tag preparation module for versioned repositories using the shared Git tool; it is not a substitute for project-specific native build, artifact verification or release-validation jobs. Set the authoritative branch explicitly (the example uses `main`). Retain only the modes your repository actually supports.
 
 ```yaml
   prepare-release-tag:
@@ -1299,108 +1271,42 @@ Use non-cancelling serialization for the release-critical mutation path:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
       - name: Install git-tag-inc
-        run: go install github.com/arran4/git-tag-inc/cmd/git-tag-inc@v1.0.0
-      - name: Verify exact authoritative branch
-        run: |
-          set -euo pipefail
-
-          AUTHORITATIVE_BRANCH="${GITHUB_REF#refs/heads/}"
-          case "$AUTHORITATIVE_BRANCH" in
-            main|master) ;;
-            *)
-              echo "Release preparation must run on main or master; got $AUTHORITATIVE_BRANCH" >&2
-              exit 1
-              ;;
-          esac
-
-          echo "AUTHORITATIVE_BRANCH=$AUTHORITATIVE_BRANCH" >> "$GITHUB_ENV"
-          git fetch origin "$AUTHORITATIVE_BRANCH"
-          ORIGIN_SHA="$(git rev-parse "origin/$AUTHORITATIVE_BRANCH")"
-
-          if [[ "$ORIGIN_SHA" != "$GITHUB_SHA" ]]; then
-            echo "Requested release at $GITHUB_SHA but origin/$AUTHORITATIVE_BRANCH is $ORIGIN_SHA" >&2
-            exit 1
-          fi
-      - name: Calculate or select release tag
+        uses: arran4/git-tag-inc-action@v1.3
+        with:
+          mode: install
+      - name: Prepare immutable remote tag
         env:
+          AUTHORITATIVE_BRANCH: main
           RELEASE_MODE: ${{ inputs.mode }}
           RELEASE_VERSION_OVERRIDE: ${{ inputs.release_version_override }}
         run: |
           set -euo pipefail
-          export PATH="$(go env GOPATH)/bin:$PATH"
-
+          [[ "$GITHUB_REF" == "refs/heads/$AUTHORITATIVE_BRANCH" ]]
+          args=(--remote origin --branch "$AUTHORITATIVE_BRANCH" --commit "$GITHUB_SHA" --push)
           if [[ -n "$RELEASE_VERSION_OVERRIDE" ]]; then
-            TAG="v${RELEASE_VERSION_OVERRIDE#v}"
-            if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]]; then
-              echo "Invalid release tag: $TAG" >&2
-              exit 1
-            fi
+            tag="v${RELEASE_VERSION_OVERRIDE#v}"
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$ ]] || { echo "Invalid release version override" >&2; exit 1; }
+            TAG=$(git-tag-inc "${args[@]}" --tag "$tag")
           else
+            args+=(--stable-base)
             case "$RELEASE_MODE" in
-              release-major) level="major"; suffix="" ;;
-              release-minor) level="minor"; suffix="" ;;
-              release-patch) level="patch"; suffix="" ;;
-              release-test)  level="patch"; suffix="test" ;;
-              release-rc)    level="patch"; suffix="rc" ;;
-              release-alpha) level="patch"; suffix="alpha" ;;
-              *)
-                echo "Unsupported release mode: $RELEASE_MODE" >&2
-                exit 1
-                ;;
+              release-major|release-minor|release-patch) args+=("${RELEASE_MODE#release-}") ;;
+              release-test|release-rc|release-alpha) args+=(patch "${RELEASE_MODE#release-}") ;;
+              *) echo "Unsupported release mode: $RELEASE_MODE" >&2; exit 1 ;;
             esac
-
-            args=(--print-version-only "$level")
-            [[ -n "$suffix" ]] && args+=("$suffix")
-            TAG="$(git-tag-inc "${args[@]}")"
+            TAG=$(git-tag-inc "${args[@]}")
           fi
-
           echo "TAG=$TAG" >> "$GITHUB_ENV"
-      - name: Create tag idempotently
-        run: |
-          set -euo pipefail
-
-          REMOTE_SHA="$(git ls-remote --tags origin "refs/tags/$TAG" | awk '{print $1}' || true)"
-          PEELED_SHA="$(git ls-remote --tags origin "refs/tags/$TAG^{}" | awk '{print $1}' || true)"
-          [[ -n "$PEELED_SHA" ]] && REMOTE_SHA="$PEELED_SHA"
-
-          if [[ -n "$REMOTE_SHA" ]]; then
-            if [[ "$REMOTE_SHA" != "$GITHUB_SHA" ]]; then
-              echo "Tag $TAG exists at $REMOTE_SHA, expected $GITHUB_SHA" >&2
-              exit 1
-            fi
-            echo "Tag $TAG already points to the validated commit; continuing recovery."
-            exit 0
-          fi
-
-          git fetch origin "$AUTHORITATIVE_BRANCH"
-          CURRENT_ORIGIN_SHA="$(git rev-parse "origin/$AUTHORITATIVE_BRANCH")"
-          if [[ "$CURRENT_ORIGIN_SHA" != "$GITHUB_SHA" ]]; then
-            echo "origin/$AUTHORITATIVE_BRANCH advanced to $CURRENT_ORIGIN_SHA before tagging" >&2
-            exit 1
-          fi
-
-          git tag -d "$TAG" 2>/dev/null || true
-          git tag "$TAG"
-          if ! git push origin "$TAG"; then
-            REMOTE_SHA="$(git ls-remote --tags origin "refs/tags/$TAG" | awk '{print $1}' || true)"
-            PEELED_SHA="$(git ls-remote --tags origin "refs/tags/$TAG^{}" | awk '{print $1}' || true)"
-            [[ -n "$PEELED_SHA" ]] && REMOTE_SHA="$PEELED_SHA"
-            if [[ "$REMOTE_SHA" != "$GITHUB_SHA" ]]; then
-              echo "Concurrent tag creation did not resolve to $GITHUB_SHA" >&2
-              exit 1
-            fi
-          fi
       - name: Dispatch immutable tag publisher
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: gh workflow run ci.yml --ref "$TAG" -f mode=publish-tag
 ```
 
-If the repository uses `.github/workflows/ci.yaml`, adapt the dispatch filename accordingly. If the repository has no `go.mod`, use its established way of installing the current pinned `git-tag-inc` CLI. The important contract is shared version arithmetic plus the exact-origin/idempotent-tag/race-guard flow.
+If the repository uses `.github/workflows/ci.yaml`, adapt the dispatch filename. If it supports only stable tags, tighten the override shape and omit the prerelease modes. Keep the job's release gate tied to the actual selected build/test contract. The producer module, not this tag preparation job, owns draft creation and package publication; see the [GoReleaser and Pull Packager producer reference](https://arran4.github.io/blog/post/2026/goreleaser-pull-packager-release-producer/). No `go.mod` or Go compiler installation is required solely to install the released binary Action.
+
+The [Datastore migration](https://github.com/arran4/flutter_google_datastore/pull/119) demonstrates this interface replacing duplicate release scripts while preserving its existing FastForge builds, asset verification and Pull Packager publication. Its [PR CI](https://github.com/arran4/flutter_google_datastore/actions/runs/51779342508) tested the released CLI against a disposable remote (including exact retry, stale commit and conflicting tag rejection) and passed the Linux, Windows and macOS builds. It did not dispatch or publish a live release from the PR. Preserve the actual repository's build and publication behavior rather than copying those platform-specific jobs elsewhere.
 
 ### 27.6 Generic GitHub Release publisher
 
