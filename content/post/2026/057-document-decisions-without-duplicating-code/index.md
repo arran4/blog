@@ -91,7 +91,13 @@ Coding agents tend to document the component or command they have just worked on
 
 If a contribution establishes a better documentation standard for one command or component, I expect the agent to bring the existing, relevant documentation up to that standard too. Look at the surrounding section and related commands as a reader would. Explain what they do, why and when to use them, how to use them, what inputs and prerequisites they need, what results to expect, and which failure cases or side effects matter. Verify claims against the current implementation rather than inventing details about parts the agent did not change.
 
-**Consistency is not a demand for identical word counts.** A simple read-only command will usually need less explanation than a command that changes state. Nor is it permission to rewrite unrelated sections or duplicate generated reference material. Choose a coherent group of related tasks or commands, make the coverage useful throughout that group, and record any wider gaps as separate work. My [developer information portal guide](/blog/post/2026/058-hugo-book-github-pages-for-go-documentation/) illustrates what this looks like in a maintained reference.
+**Consistency is not a demand for identical word counts.** A simple read-only command will usually need less explanation than a command that changes state. Nor is it permission to rewrite unrelated sections or manually duplicate entire generated reference inventories. Choose a coherent group of related tasks or commands, make the coverage useful throughout that group, and record any wider gaps as separate work. My [developer information portal guide](/blog/post/2026/058-hugo-book-github-pages-for-go-documentation/) illustrates what this looks like in a maintained reference.
+
+The standard applies across the documentation surfaces, not just a website or a particular directory. Check the README, the documentation website, the man page and command help, agent skills, and external package and function documentation (such as GoDoc). Each has a different audience and entry point, but they should agree on supported behaviour, prerequisites, examples, caveats and side effects. If a new level of detail is useful in one surface, check the corresponding content in the others and bring relevant gaps up to that standard.
+
+**Useful overlap is welcome.** Someone reading a man page or a skill should not have to follow a chain of links just to learn a critical prerequisite or avoid an unsafe operation. Repeat the facts and examples needed to make each surface independently useful, while keeping authoritative API signatures, schemas and generated references sourced from their implementation. Link to deeper explanations rather than requiring every reader to start there.
+
+The README in particular is the project's front door, not just an index of links. It should explain what the project is, why and when to use it, who it is for, how to install or obtain it, and how to complete a first representative task with an expected result. Include important prerequisites and limitations. A newcomer should be able to start and understand the project from the README alone; the other documentation is there when they want more depth.
 
 ## The trap of implementation-series documents
 
@@ -120,7 +126,7 @@ When documenting a change:
 2. Express current behaviour in code and executable tests.
 3. Keep non-obvious local reasoning close to the relevant implementation.
 4. Add maintained documentation only when it serves a genuine current-system audience or contract.
-5. When raising the documentation standard for part of a section, apply it to the relevant existing commands and components. Check the section for consistent, verified coverage rather than appending a record of the latest change.
+5. When raising the documentation standard for part of a section, apply it to the relevant existing commands and components across the README, website, man page, skills and public API documentation. Check for consistent, verified coverage rather than appending a record of the latest change.
 6. Avoid agent diaries, duplicate internal specifications and long-lived implementation-status manifests.
 7. Remove obsolete documents when their purpose has ended, but do not indiscriminately delete user guides or public interface contracts.
 

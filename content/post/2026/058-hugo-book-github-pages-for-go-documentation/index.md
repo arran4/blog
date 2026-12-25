@@ -36,6 +36,8 @@ A portal should answer a different set of questions from an API reference.
 
 This distinction also applies outside Go: keep generated API and schema references with their generators, and use the portal for the explanations and tasks that generated output cannot provide.
 
+The same consistency principle applies to all maintained documentation: the README, website, man page, agent skills, and external package and function documentation. These surfaces meet readers at different points, so useful redundancy is not a problem. A man page or skill should repeat the relevant command prerequisites and safety constraints; public API documentation should explain the behaviour and contract at the point of use; the README and website should provide runnable examples and routes to deeper information. Prefer generated or shared sources for facts that easily drift, but do not remove helpful explanations merely because another surface covers them.
+
 ### A useful information architecture
 
 I start with a small, reader-oriented navigation rather than a directory for each internal subsystem.
@@ -50,7 +52,7 @@ I start with a small, reader-oriented navigation rather than a directory for eac
 | **Reference** | Configuration, supported formats, compatibility, CLI options | Facts that cannot simply be delegated to GoDoc or generated tools |
 | **Contributing / operating** | Local development, testing, releases, deployment, debugging | Help someone change or run the system safely |
 
-A small project may only need **Start here**, **How-to**, **Concepts**, and **Reference**. Add sections when they serve actual readers, not to fill a template. A README remains the short project introduction and link into the portal; it does not need to repeat the guides.
+A small project may only need **Start here**, **How-to**, **Concepts**, and **Reference**. Add sections when they serve actual readers, not to fill a template. The README remains a self-contained front door to the project: explain its purpose, intended users, when to choose it, prerequisites, installation and a first representative task with an expected result. A reader should understand the project and get started without leaving the README; link to the portal for deeper tutorials, reference material and troubleshooting. Repeat essential context where it helps the reader, rather than making every surface depend on another.
 
 ## 1. Create a self-contained Hugo site
 
@@ -538,6 +540,7 @@ Use the issue or PR to record what changed and why. The portal should describe h
 The difficult part is maintenance, not Hugo configuration. I use a short documentation review checklist on each relevant PR:
 
 - **Navigation:** Can the intended reader find the page from a task-oriented heading or navigation link?
+- **Entry point and surfaces:** Can a newcomer understand and start from the README alone? Do the website, man page, agent skills and public package/function documentation agree where they overlap, and are relevant sibling gaps covered?
 - **Truthfulness:** Does the page describe merged, usable behaviour? Are experimental or future behaviours visibly marked?
 - **Verifiability:** Were commands executed or outputs checked against a real build? Does a clean environment work?
 - **Boundaries:** Does the guide explain an outcome or concept rather than duplicate GoDoc, generated CLI help, or source comments?
