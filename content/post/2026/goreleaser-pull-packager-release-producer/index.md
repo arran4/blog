@@ -5,6 +5,7 @@ draft: false
 guidance: ["ci-cd"]
 tags: ["goreleaser", "pull-packager", "github-actions", "release", "packaging"]
 categories: ["devops", "reference"]
+discussion: "https://github.com/arran4/blog/discussions/344"
 ---
 
 <!-- cspell:words dodoc -->
