@@ -42,4 +42,4 @@ jobs:
             Existing discussions are reused and missing ones created in Announcements.
             The resulting verified URLs are stored as front-matter discussion fields.
             Please review the mapping before merging.
-          draft: true
+          draft: false
