@@ -136,6 +136,7 @@ The best test is not always the shortest. Prefer a test whose name, input and as
 - For setup failures that simply abort the test, use small helpers with `t.Helper()` instead of repeating uninteresting error handling. See [small must helpers](/blog/post/2026/049-go-test-setup-use-small-must-helpers/).
 - For small file pairs, use literals or embedded data; for directory shape, use `fstest.MapFS`; for related multi-file scenarios, consider `txtar`. See [fixture selection](/blog/post/2026/047-choosing-go-filesystem-test-fixtures/).
 - For substantial scenarios, give events symbolic names and meaningful descriptions instead of coupling the test to incidental database IDs. See [Scenarios as Executable Application State](/blog/post/2026/046-scenarios-as-executable-application-state/).
+- When a fixture defines complete generated output, compare it exactly, including meaningful whitespace and final newlines, and show a useful difference on failure. Do not replace that contract with weaker substring assertions. Retain focused semantic or error assertions when those are the contracts. See [fixture comparison](/blog/post/2026/047-choosing-go-filesystem-test-fixtures/#use-established-comparison-tools-for-non-trivial-output).
 - Test the observable result, including negative and failure behaviour. Do not treat constructing a fixture, compiling a helper or receiving a non-error as proof of an unrelated end-to-end requirement.
 - Include a limited set of real boundary tests (subprocess, filesystem, service, browser) where the assembled behaviour itself matters.
 
