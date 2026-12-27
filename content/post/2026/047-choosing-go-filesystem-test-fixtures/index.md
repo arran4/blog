@@ -193,9 +193,26 @@ Use such conventions only when they are documented and unambiguous. Missing fixt
 
 ## Use established comparison tools for non-trivial output
 
-Small byte-for-byte checks are fine. Once expected output becomes multi-line or structural, good diffs matter because the failure output becomes part of the developer experience.
+When a fixture records the **complete output** of a command, formatter or serializer, compare that complete output by default. A test that only checks whether the result contains a comment or a field can pass even if a second comment disappeared, indentation changed, extra text appeared or a final newline was lost. It is particularly easy for coding agents to weaken a precise fixture into several convenient substring checks over time.
 
-Prefer an established comparison library such as `github.com/google/go-cmp/cmp` or an existing project diff helper over repeatedly writing weak ad-hoc diff code. The exact library matters less than producing a failure that makes the difference obvious.
+For example, a serializer that promises to retain comments in generated XML should have a readable expected XML file in its fixture. Compare all its bytes, not just whether a comment string occurs. The same principle applies to the complete JSON output or a generated configuration file.
+
+A useful full difference is part of the test's interface. If the project already uses `go-cmp`, a line-based diff of complete textual output can preserve all bytes, including line terminators, while remaining easy to read:
+
+~~~go
+if diff := cmp.Diff(
+    strings.SplitAfter(string(want), "\n"),
+    strings.SplitAfter(string(got), "\n"),
+); diff != "" {
+    t.Errorf("output mismatch (-want +got):\n%s", diff)
+}
+~~~
+
+The split is lossless: it retains delimiters, and therefore distinguishes a missing final newline from a present one. Do not apply `TrimSpace` to expected and actual values or otherwise remove formatting merely to make the test pass. Account for a fixture format's own terminating newline at the decoding boundary; for text requiring an exact missing final newline, use the quoted representation described in [txtar fixture systems](/blog/post/2026/018-txtar-patterns-for-agents-v2/#unwrap-first-interpret-second).
+
+Exact output is not always the contract. For a semantic JSON assertion, compare the decoded structure if layout and property order are irrelevant. A focused substring assertion is appropriate when only the presence of an independently specified diagnostic or text fragment matters; use error classification or direct model assertions where those better express the behaviour. Keep such tests alongside complete-output regression cases rather than using them to replace a stronger contract.
+
+Prefer an established comparison library such as `github.com/google/go-cmp/cmp` or an existing project diff helper over repeatedly writing weak ad-hoc diff code. The exact library matters less than producing a failure that makes the difference obvious. Do not introduce a dependency or a large private diff helper solely for a simple equality check; use what the project already has. Consider a shared fixture comparison helper only once the same genuine need recurs, keeping it at the test boundary rather than in product code.
 
 For virtual filesystem outputs, compare the deterministic path set first and then compare the contents of corresponding files. This produces much better diagnostics than flattening an entire tree into one opaque string.
 
@@ -269,7 +286,7 @@ When adding filesystem-oriented tests:
 5. Convert txtar to an ordinary filesystem at the test boundary; use `fs.Sub` for meaningful subtrees.
 6. Inject `fs.FS` or a narrow writable interface into product code rather than exposing txtar to the domain layer.
 7. Share stable defaults through explicit fallback layering rather than duplicating them in every case.
-8. Make expectations descriptive, deterministic, and easy to diff.
+8. Make expectations descriptive, deterministic, and easy to diff. Compare complete fixture output when that is the contract; preserve focused semantic assertions for narrower contracts.
 9. Normalise line endings only when line-ending differences are intentionally outside the behaviour being tested.
 10. Prefer the standard txtar package unless a concrete need justifies a richer implementation.
 11. For nested embedded fixture trees, embed the directory rather than relying on `**` recursion.

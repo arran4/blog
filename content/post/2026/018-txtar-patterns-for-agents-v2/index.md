@@ -274,7 +274,18 @@ command parser; do not accidentally introduce shell evaluation.
   describe how its stored bytes must be unwrapped (see below).
 - Reject duplicate logical names, unsupported stream representations, invalid
   encodings and malformed status values. Compare decoded bytes exactly; never
-  silently trim output.
+  silently trim output. If the fixture specifies a complete stream or generated
+  file, assert its entire content by default. Checking for a few expected
+  substrings alone also accepts unexpected output, reordered lines and missing
+  whitespace. Keep separate focused assertions for semantic properties or error
+  classification when those are the contract.
+
+Use the expected bytes after decoding the fixture representation. A plain txtar
+entry may acquire a final LF from the archive format; if a missing final LF is
+part of the expected result, use a quoted representation or an explicitly
+documented, lossless loader convention rather than trimming actual output.
+On a mismatch, show a useful full difference with an existing comparison tool.
+See [fixture comparison guidance](/blog/post/2026/047-choosing-go-filesystem-test-fixtures/#use-established-comparison-tools-for-non-trivial-output).
 
 A concise expected failure can be:
 
