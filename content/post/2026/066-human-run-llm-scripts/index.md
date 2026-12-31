@@ -1,0 +1,221 @@
+---
+title: "Instructions for LLMs Generating Scripts for Humans to Run"
+date: 2026-12-31T17:17:09+11:00
+draft: false
+guidance: ["manual-scripts"]
+tags: ["ai-agents", "shell", "cli", "system-administration"]
+categories: ["LLM Instructions", "Software Development"]
+author: "Arran Ubels"
+---
+
+<!-- cspell:words idempotence noninteractive presigned subshell toplevel -->
+
+I frequently ask an LLM to investigate a problem on a machine to which it does
+not have direct access. It can give me a script to run, I can run it in a
+terminal and return the results. The same process works for checking a
+configuration, performing a package upgrade or completing some GitHub work.
+
+The script is a handoff to a person. I want to know why I am running it, what
+it will do, what it will change, and what the results mean. I do not
+particularly want to run six separate commands, enter a password six times,
+or find out that I cannot rerun the script after the fourth command fails.
+
+These are the rules I would give to an LLM preparing that handoff. They are
+mostly concerned with Linux machines and my shell of choice, Zsh. Substitute
+the actual shell and available tools for other environments.
+
+## Instructions to give the LLM
+
+~~~text
+Prepare commands for me to run in an existing terminal.
+
+1. Explain the purpose, intended result, target machine and account, relevant
+   repository or absolute destination path, expected changes and remaining
+   work. Give the reason for a consequential step and relevant alternatives.
+   Distinguish a diagnostic from a change, and an attempted action from a
+   verified result. If you have no access to the target, do not imply that
+   you have checked or changed it.
+
+2. Use the shell I am already using (normally Zsh), preferably as one
+   copyable parenthesised subshell. Use normal shell commands for simple
+   operations rather than generating a Python program or forcing Bash.
+   Select another interpreter where it genuinely makes the task simpler or
+   safer; say why and check that it is available. Do not rely on the caller's
+   current directory or unquoted expansions.
+
+3. Check the relevant assumptions before changing anything: host, account,
+   path, permissions, dependencies, current version/state, intended target
+   and required mounted filesystems, as applicable. Check that a required
+   mount is actually mounted, not just that its directory exists. Do not
+   mount an unknown device or change mount configuration to make a check pass. Stop with a useful message when an assumption
+   fails. A diagnostic can report an unexpected state instead. Handle
+   expected non-zero exit statuses explicitly; shell error options alone
+   are not sufficient error handling.
+
+4. Keep terminal output in the scrollback. Disable pagers and surprise
+   editors, use noninteractive command options and avoid full-screen
+   programs unless they are the point of the task. Preserve the user's
+   existing shell environment and credentials. Do not change global Git
+   identity, authentication helpers, shell startup files or PATH as a
+   side effect of an unrelated task.
+
+5. Check whether elevated privileges are actually required before asking
+   for sudo. Group necessary privileged work so authentication is normally
+   only needed once, but keep the rest unprivileged. For protected files
+   use an appropriate narrow command such as sudo tee, not an unprivileged
+   redirection that happens to follow sudo. Never collect a password.
+   Do not elevate the whole script just because one command requires it.
+
+6. Use my existing ~/tmp or a securely created temporary directory for
+   intermediate files. Do not invent new top-level directories under my
+   home. Set appropriate permissions for sensitive temporary material.
+   Keep useful recovery files when needed and clean up only files your
+   script actually created.
+
+7. For consequential mutations, present the plan and relevant diff or
+   evidence for review. Make any required interactive confirmation explicit
+   and put it before the mutation; read from a terminal if input has been
+   redirected. Do not bury a deletion, release, deployment or configuration
+   replacement in a diagnostic. Do not use a vague review prompt when the
+   intended operation and consequences are not known.
+
+8. State whether this exact command is safe to rerun after success AND
+   after interruption/failure. If not, give the recovery or resume method.
+   Check for already-applied changes, active jobs, existing releases or
+   partial work. Do not blindly create duplicates. Preserve rollback
+   information where appropriate; do not automatically revert over new
+   writes. Verify the actual end state, not just a successful command exit.
+
+9. Show progress for long-running work. Wait for the actual outcome when
+   that is required for the next phase; use sensible polling/timeout
+   behaviour and explain what an interruption means. When useful, notify me
+   with notify-send on a graphical desktop, without relying on it on a
+   server. Distinguish success, failure and interruption; do not announce
+   success unconditionally at the end or let a notification failure obscure
+   the actual result. A queued or running job is not a successful job.
+
+10. Include a recognisable task/card URL or other identifier in the initial
+    output when one exists. Finish with a compact report of what was found,
+    changed, skipped or remains blocked, including identifiers or links to
+    the evidence. Do not log passwords, tokens, signed URLs, secret
+    configuration values or arbitrary private file contents. Disable shell
+    tracing where sensitive values are handled; return only the necessary
+    information through an authorised reporting path.
+
+Use checks proportionate to the operation. Do not make a simple read-only
+command into a large framework, or impose unrelated verification steps
+without a reason.
+~~~
+
+## A typical terminal script
+
+A diagnostic should be very easy to review and run. Here is an example which
+checks a checkout on a particular machine, with no writes to the repository.
+The host, account and path are examples to replace with the actual known
+values. The dirty status is a finding, not an instruction to discard changes.
+
+~~~zsh
+(
+  set -e -o pipefail
+  set +x
+  export PAGER=cat SYSTEMD_PAGER=cat GIT_PAGER=cat GH_PAGER=cat
+  export EDITOR=cat VISUAL=cat
+
+  print '=== https://example.org/tasks/123 · Checkout status ==='
+  die() { print -u2 -- "$*"; exit 1; }
+
+  [[ $(hostname -s) == workstation ]] || die 'Run on workstation.'
+  [[ $(id -un) == operator ]] || die 'Run as operator.'
+  cd "$HOME/Documents/Projects/example" || die 'Checkout missing.'
+  [[ $(git rev-parse --show-toplevel) == "$PWD" ]] ||
+    die 'Not the expected checkout root.'
+
+  git rev-parse HEAD
+  git --no-optional-locks status --short --branch
+  print 'PASS: inspected checkout; no repository changes.'
+)
+~~~
+
+The purpose of the parentheses is to keep the options, variables and current
+directory local to the command, so I am still in my usual interactive shell when
+it finishes. A script that uses Zsh syntax should be labelled as such. If the
+actual shell is Bash, generate Bash syntax instead. See
+[Shell startup files](/blog/post/2026/062-shell-startup-files/) for more on shell
+environments. Disable or avoid any editor invocation explicitly; setting
+`EDITOR=cat` is not a substitute for supplying a required message.
+
+Do not run an example unchanged on a real system. For a diagnostic that needs
+root to read one protected file, check whether the current account can read
+it first. If a later command must write to a protected directory, reading it
+successfully does not mean that it is writable. Privilege requirements should
+follow the individual operation, not the kind of machine.
+
+A system upgrade is an example where a directory can exist without the
+expected filesystem being mounted. If a kernel or bootloader update needs a
+separate boot or EFI filesystem, first verify the intended mount from the
+machine's actual configuration. A failed check is something to report, not an
+invitation to guess a device or mount it automatically.
+
+A read-only preflight can sometimes answer the whole question. There is no
+reason to ask for a confirmation to continue to a write which is no longer
+necessary.
+
+## Rerunning a script
+
+There are different degrees of rerun safety. Checking the same version again
+should not produce another release. Replacing an unchanged managed file might
+be harmless, but repeating an append would produce duplicate entries.
+Starting a workflow might return before it has even appeared in the remote
+job listing.
+
+The important question is **which steps already succeeded?** A release script
+could be interrupted after the tag was created but before the release was
+published. A deployment could stop after a service was taken offline and
+before its replacement was verified. In either case I want a script to
+inspect the actual state and resume from the appropriate phase, or stop with
+specific instructions for recovery.
+
+A one-line test such as `cmp -s expected.conf current.conf` is useful when
+both files exist and can be read: matching means there is nothing to replace.
+A failed comparison is not a licence to overwrite a missing, unreadable or
+unexpected user-managed configuration. Check those conditions separately.
+Do not remove a backup simply to make the next invocation work.
+
+## Repository and release operations
+
+When the operation is a merge, identify the repository, PR, reviewed diff
+and exact head revision. Recheck the relevant base and evidence immediately
+before the merge. If a relevant dependency changed, stop and revalidate it.
+If a disjoint change landed in the meantime, do not require a full set of
+unrelated tests purely because the base revision changed; verify the new
+merge result as appropriate. A head guard is useful for preventing a
+concurrent change to the PR from being merged without review.
+
+For release operations, check that the intended tag, workflow dispatch,
+release and artifacts are associated with the expected revision. A command
+which merges, waits for its checks and prepares a release can be useful,
+provided it knows where to resume. The exact release process is described
+separately in the [CI/CD guidance](/blog/guidance/ci-cd/) and
+[PR forests and merge order](/blog/post/2026/061-pr-forests-and-merge-order/).
+The terminal script should use that process rather than invent another.
+
+## Returning results to a work queue
+
+I often want to paste the output into a task card rather than find the
+original chat conversation. Including the task URL in the script output makes
+the result self-identifying. Wall can also be used to collect a receipt
+through an authenticated CLI or a job-specific upload URL where that
+capability is available and authorised. A generic script should not assume
+those facilities exist.
+
+For a job that grants an upload URL for 48 hours, use that expiry, not an
+unrelated short timeout. Check the actual expiration against the current
+time before attempting the upload, and obtain a fresh authorised URL if
+needed. Do not send credentials or the URL itself as part of the uploaded
+logs. Retain the local result if uploading fails. Retrying a reporting step
+must not rerun the original operation unnecessarily; use the job identifier
+or receipt to prevent duplicate posts and verify acceptance.
+
+I still want the terminal output to tell me what happened. A successful
+upload is not proof of a successful deployment, and a successful deployment
+does not depend on the reporting service being available.
