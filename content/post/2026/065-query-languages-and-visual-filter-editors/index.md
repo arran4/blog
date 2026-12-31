@@ -116,8 +116,8 @@ Spacing is deliberate. The values in simple predicates can contain spaces
 without needing quotes. A group of expressions uses whitespace as a separator
 between complete child expressions; a value in a leaf is not a collection of
 expressions. A comma can be accepted between children for compatibility with
-an older syntax. For example, `text(build error)` searches for a phrase,
-rather than treating `build` and `error` as two predicates.
+an older syntax. For example, `text(build error)` searches for a contiguous
+substring, rather than treating `build` and `error` as two predicates.
 
 A compact grammar for the stricter of the two implementations is:
 
@@ -511,13 +511,13 @@ terminal utility
 ~~~
 
 With no leading equals sign, `terminal utility` is the natural way to enter
-two search words. A useful default is to match each word independently
+two search terms. A useful default is to match each term independently
 and rank closer, in-order matches more highly. By contrast,
-`=TEXT(terminal utility)` explicitly asks for a contiguous phrase. If you
-want independent matches in expression mode, write
+`=TEXT(terminal utility)` explicitly asks for a contiguous substring. If you
+want independent substring matches in expression mode, write
 `=AND(TEXT(terminal) TEXT(utility))`.
 
-| Example record | Bare words (all terms, relevance order) | Explicit phrase |
+| Example record | Bare words (all terms, relevance order) | Explicit substring |
 | --- | --- | --- |
 | Terminal utility | Matches, ranks first | Matches |
 | Terminal graphics utility | Matches, wider gap | Does not match |
@@ -529,17 +529,17 @@ relevance without changing which records match. If relevance remains a
 tie-breaker, document that instead. For an expression containing a literal
 closing parenthesis, use `=TEXT("release note (draft)")`; the equals sign
 chooses expression mode and the quotes escape the function's value, not
-the search field as a whole. A field prefix and a word prefix are distinct
-predicates: one checks field starts, the other checks word boundaries.
+the search field as a whole.
 
 This is a design choice, not a property of bare text syntax. In the versions
 examined here, the catalogue and queue still match the whole bare input as a
 case-insensitive substring. The catalogue uses its configured default order
 or an explicit order, rather than ranking by word distance. If you change
-bare search to match individual words, promote it to separate text clauses
-when switching to the graphical editor; promoting it to one phrase would
-narrow the results unexpectedly. A plain search can keep the view's default
-scope even when an explicit expression replaces it.
+bare search to match individual terms, promote it to separate predicates
+using the same matching semantics when switching to the graphical editor;
+promoting it to one substring would narrow the results unexpectedly. A plain
+search can keep the view's default scope even when an explicit expression
+replaces it.
 
 Expose available facets and counts, stage
 multiple selections in a popover, apply them together, and allow keyboard
@@ -553,6 +553,48 @@ the tree. The graphical editor may show the last successfully applied
 expression until parsing succeeds; a small error message is less disruptive
 than a constantly changing empty grid. Programmatically changing the query
 should synchronise the field, controls, result count and link.
+
+### Text, words and other kinds of matches
+
+Matching text is not necessarily matching words. For a work queue, I might want
+to find references to cats, without also finding entries about categories or
+catfish. A substring search is useful when I only remember part of a file
+name or identifier.
+
+The following is a possible vocabulary rather than a list of predicates
+already implemented by either application:
+
+| Predicate | Meaning | Example |
+| --- | --- | --- |
+| `Text(cat)` | Case-insensitive contiguous substring | Matches cat, cats, category, catfish and concatenate |
+| `Word(cat)` | Whole word with language-specific inflection | Matches cat and cats, but not category, catfish or concatenate |
+| `ExactWord(cat)` | Whole word without inflection | Matches cat, not cats |
+| `Phrase(red cat)` | Adjacent whole words in order | Matches red cat, not red catfish; it can ignore differences in whitespace |
+| `WordPrefix(cat)` | Beginning of a word | Matches catfish and category, not concatenate |
+| `TitleStarts(cat)` | Beginning of the title field | Matches a title starting with cat, not one containing cat later |
+
+A phrase checks a sequence of tokens, rather than arbitrary characters. Decide
+whether its words are exact or use the same inflection policy as `Word()`.
+For independent whole-word matches, write `AND(Word(red) Word(cat))`;
+use OR to find either. Neither requires the words to occur in that order.
+If I need spelling tolerance or a pattern over characters, `Fuzzy()` and
+`Regex()` can be separate, optional predicates. A synonym or semantic search
+is a different operation from identifying word forms.
+
+These distinctions depend on a defined language and on how text is split into
+tokens. For example, a hyphen, an apostrophe, an underscore or a period in a
+file name can change what constitutes a whole word. Use Unicode-aware
+boundaries, decide how to treat identifiers, and document the analysis for
+each supported language. Inflection is not arbitrary prefix matching;
+English cat and cats are related forms, whereas catfish is a different
+word. For an unsupported language, exact word matching is a reasonable
+fallback (make it explicit). The examples assume case-insensitive matching
+with accents remaining significant. Make those choices explicit,
+independently of the word-form policy.
+
+Keep the existing literal text predicate and saved queries working. New word
+predicates should be additive; switching an existing bare-text search to
+word analysis is a separate decision about the default search interface.
 
 ### Choose the interface to match the job
 
@@ -645,6 +687,7 @@ parser, evaluator, editing operations and UI integration:
 | Parsing | Nested groups, empty input, whitespace and comma separators, quoted delimiter, malformed/unbalanced input, unknown fields, bounds |
 | Round-trip | Text to tree to canonical text, JSON migration, negation, disabled groups, whitespace and quotes |
 | Evaluation | All state combinations, inactive OR/AND, default visibility, double NOT, missing data |
+| Text matching | Substrings versus whole words, inflected and exact forms, punctuation, identifiers, case, accents, phrase order, language fallback |
 | Tree editing | Same facet versus mixed groups, copy and move, sibling-index shifts, ancestor/descendant, stale menu, cancellation, flags |
 | Query execution | Order sums versus tie-breakers, nulls last, invalid nested modifiers, page clamping, relative clock changes |
 | UX | Last valid query retained, plain-to-advanced promotion, link restore, keyboard access, multi-select and facet counts |
