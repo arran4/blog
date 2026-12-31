@@ -1,6 +1,6 @@
 ---
 title: "Instructions for LLMs Generating Scripts for Humans to Run"
-date: 2026-12-31T17:17:09+11:00
+date: 2026-12-31T22:50:12+11:00
 draft: false
 guidance: ["manual-scripts"]
 tags: ["ai-agents", "shell", "cli", "system-administration"]
@@ -10,19 +10,17 @@ author: "Arran Ubels"
 
 <!-- cspell:words idempotence noninteractive presigned subshell toplevel -->
 
-I frequently ask an LLM to investigate a problem on a machine to which it does
-not have direct access. It can give me a script to run, I can run it in a
-terminal and return the results. The same process works for checking a
-configuration, performing a package upgrade or completing some GitHub work.
+An LLM can investigate a problem on a machine it cannot access directly by
+generating a script for a person to run in a terminal and return the results.
+The same process works for checking a configuration, performing a package
+upgrade or completing GitHub work.
 
-The script is a handoff to a person. I want to know why I am running it, what
-it will do, what it will change, and what the results mean. I do not
-particularly want to run six separate commands, enter a password six times,
-or find out that I cannot rerun the script after the fourth command fails.
+A script is a handoff to a person. Its purpose, changes and results should be
+clear, with as little manual intervention as necessary. It should also make
+clear what to do if it stops partway through.
 
-These are the rules I would give to an LLM preparing that handoff. They are
-mostly concerned with Linux machines and my shell of choice, Zsh. Substitute
-the actual shell and available tools for other environments.
+The following instructions concern primarily Linux and Zsh. Substitute the
+actual shell and available tools for other environments.
 
 ## Instructions to give the LLM
 
@@ -46,11 +44,16 @@ Prepare commands for me to run in an existing terminal.
 3. Check the relevant assumptions before changing anything: host, account,
    path, permissions, dependencies, current version/state, intended target
    and required mounted filesystems, as applicable. Check that a required
-   mount is actually mounted, not just that its directory exists. Do not
-   mount an unknown device or change mount configuration to make a check pass. Stop with a useful message when an assumption
-   fails. A diagnostic can report an unexpected state instead. Handle
-   expected non-zero exit statuses explicitly; shell error options alone
-   are not sufficient error handling.
+   mount is actually mounted, not just that its directory exists. Compare
+   the observed state with the expected state, not just the exit status of
+   the commands used to inspect it. Do not mount an unknown device or
+   change mount configuration to make a check pass. Stop with a useful
+   message when an assumption fails. A diagnostic can report an unexpected
+   state instead. Recheck relevant preconditions immediately before a
+   change (including after a confirmation or pause), and check each
+   important postcondition before continuing. Handle expected non-zero exit
+   statuses explicitly; shell error options alone are not sufficient error
+   handling.
 
 4. Keep terminal output in the scrollback. Disable pagers and surprise
    editors, use noninteractive command options and avoid full-screen
@@ -61,10 +64,16 @@ Prepare commands for me to run in an existing terminal.
 
 5. Check whether elevated privileges are actually required before asking
    for sudo. Group necessary privileged work so authentication is normally
-   only needed once, but keep the rest unprivileged. For protected files
-   use an appropriate narrow command such as sudo tee, not an unprivileged
-   redirection that happens to follow sudo. Never collect a password.
-   Do not elevate the whole script just because one command requires it.
+   only needed once, but keep the rest unprivileged. If a later phase
+   first needs sudo, or authentication has expired while the script was
+   unattended, describe the phase and why privilege is required, then stop
+   and explicitly wait for the person to confirm they are present before
+   invoking sudo. Use the controlling terminal for the prompt and normal
+   sudo authentication; if none is available, stop safely. Never collect
+   a password. Revalidate the expected state after resuming. For protected
+   files use an appropriate narrow command such as sudo tee, not an
+   unprivileged redirection that happens to follow sudo. Do not elevate
+   the whole script just because one command requires it.
 
 6. Use my existing ~/tmp or a securely created temporary directory for
    intermediate files. Do not invent new top-level directories under my
@@ -77,7 +86,15 @@ Prepare commands for me to run in an existing terminal.
    and put it before the mutation; read from a terminal if input has been
    redirected. Do not bury a deletion, release, deployment or configuration
    replacement in a diagnostic. Do not use a vague review prompt when the
-   intended operation and consequences are not known.
+   intended operation and consequences are not known. If a dry run is
+   useful, perform it first and show its result, then ask whether to rerun
+   without the dry run. Default to no; an unanswered prompt or missing
+   terminal must never apply changes. Keep the confirmation in the same
+   script rather than requiring an environment variable, argument change
+   or another pasted command. If confirmed, rerun the same planned
+   operation in apply mode, rechecking the expected state and plan first.
+   A simulation that failed or a materially changed plan is not approval
+   to proceed.
 
 8. State whether this exact command is safe to rerun after success AND
    after interruption/failure. If not, give the recovery or resume method.
@@ -86,9 +103,17 @@ Prepare commands for me to run in an existing terminal.
    information where appropriate; do not automatically revert over new
    writes. Verify the actual end state, not just a successful command exit.
 
-9. Show progress for long-running work. Wait for the actual outcome when
-   that is required for the next phase; use sensible polling/timeout
-   behaviour and explain what an interruption means. When useful, notify me
+9. Organise the script into meaningful sections, and print a short
+   section heading immediately before each one instead of relying on
+   comments that the terminal never displays. Show bounded progress during
+   long-running work, including waits, and identify the phase and useful
+   evidence if something fails. Keep the terminal readable: redirect
+   verbose output to appropriately protected log files, print their paths
+   and concise progress or summaries, and preserve the actual command's
+   exit status. Do not hide an error in a log or flood the terminal with
+   unnecessary noise. Wait for the actual outcome when that is required
+   for the next phase; use sensible polling/timeout behaviour and explain
+   what an interruption means. When useful, notify me
    with notify-send on a graphical desktop, without relying on it on a
    server. Distinguish success, failure and interruption; do not announce
    success unconditionally at the end or let a notification failure obscure
@@ -124,12 +149,14 @@ values. The dirty status is a finding, not an instruction to discard changes.
   print '=== https://example.org/tasks/123 · Checkout status ==='
   die() { print -u2 -- "$*"; exit 1; }
 
+  print '=== Check target ==='
   [[ $(hostname -s) == workstation ]] || die 'Run on workstation.'
   [[ $(id -un) == operator ]] || die 'Run as operator.'
   cd "$HOME/Documents/Projects/example" || die 'Checkout missing.'
   [[ $(git rev-parse --show-toplevel) == "$PWD" ]] ||
     die 'Not the expected checkout root.'
 
+  print '=== Inspect checkout ==='
   git rev-parse HEAD
   git --no-optional-locks status --short --branch
   print 'PASS: inspected checkout; no repository changes.'
@@ -137,8 +164,8 @@ values. The dirty status is a finding, not an instruction to discard changes.
 ~~~
 
 The purpose of the parentheses is to keep the options, variables and current
-directory local to the command, so I am still in my usual interactive shell when
-it finishes. A script that uses Zsh syntax should be labelled as such. If the
+directory local to the command, leaving the person's interactive shell unchanged
+when it finishes. A script that uses Zsh syntax should be labelled as such. If the
 actual shell is Bash, generate Bash syntax instead. See
 [Shell startup files](/blog/post/2026/062-shell-startup-files/) for more on shell
 environments. Disable or avoid any editor invocation explicitly; setting
@@ -148,7 +175,11 @@ Do not run an example unchanged on a real system. For a diagnostic that needs
 root to read one protected file, check whether the current account can read
 it first. If a later command must write to a protected directory, reading it
 successfully does not mean that it is writable. Privilege requirements should
-follow the individual operation, not the kind of machine.
+follow the individual operation, not the kind of machine. When a script
+runs unattended for a while, it should not suddenly show an unexplained
+password prompt. Print the operation and why it needs privilege, explicitly
+ask the person to confirm they are present, then let sudo authenticate
+normally. Check the target and expected state again after any such pause.
 
 A system upgrade is an example where a directory can exist without the
 expected filesystem being mounted. If a kernel or bootloader update needs a
@@ -159,6 +190,22 @@ invitation to guess a device or mount it automatically.
 A read-only preflight can sometimes answer the whole question. There is no
 reason to ask for a confirmation to continue to a write which is no longer
 necessary.
+
+When a command supports a genuine dry run, use it to preview the intended
+changes. If the preview succeeds, print its summary and ask, for example,
+`Rerun without the dry run and apply these changes? [y/N]` in the same
+script. On a positive response, repeat any necessary checks and execute the
+reviewed plan; if state or planned changes differ, stop for a fresh review.
+No response, no terminal, refusal or an unsuccessful dry run means no
+changes. A read-only preview is not a successful application of changes.
+
+For a long build or upgrade, print headings such as `=== Sync repositories ===`
+and `=== Verify installed packages ===` before starting each phase. Print the
+location of any detailed log and a concise periodic progress message while
+waiting. A failed phase should report its name, command outcome and relevant
+log path, with a short safe excerpt where useful. Do not suppress the
+failure or print every routine build line. Protect logs containing private
+data and avoid capturing secrets in the first place.
 
 ## Rerunning a script
 
@@ -171,7 +218,7 @@ job listing.
 The important question is **which steps already succeeded?** A release script
 could be interrupted after the tag was created but before the release was
 published. A deployment could stop after a service was taken offline and
-before its replacement was verified. In either case I want a script to
+before its replacement was verified. In either case the script should
 inspect the actual state and resume from the appropriate phase, or stop with
 specific instructions for recovery.
 
@@ -201,9 +248,9 @@ The terminal script should use that process rather than invent another.
 
 ## Returning results to a work queue
 
-I often want to paste the output into a task card rather than find the
-original chat conversation. Including the task URL in the script output makes
-the result self-identifying. Wall can also be used to collect a receipt
+The output can be returned to a task card instead of the original chat
+conversation. Including the task URL in the script output makes the result
+self-identifying. Wall can also be used to collect a receipt
 through an authenticated CLI or a job-specific upload URL where that
 capability is available and authorised. A generic script should not assume
 those facilities exist.
@@ -216,6 +263,6 @@ logs. Retain the local result if uploading fails. Retrying a reporting step
 must not rerun the original operation unnecessarily; use the job identifier
 or receipt to prevent duplicate posts and verify acceptance.
 
-I still want the terminal output to tell me what happened. A successful
-upload is not proof of a successful deployment, and a successful deployment
-does not depend on the reporting service being available.
+The terminal output should still report what happened. A successful upload
+is not proof of a successful deployment, and a successful deployment does
+not depend on the reporting service being available.
