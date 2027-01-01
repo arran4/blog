@@ -62,8 +62,10 @@ Prepare commands for me to run in an existing terminal.
    identity, authentication helpers, shell startup files or PATH as a
    side effect of an unrelated task.
 
-5. Check whether elevated privileges are actually required before asking
-   for sudo. Group necessary privileged work so authentication is normally
+5. Run in my ordinary user shell by default, not a root login shell or
+   an entirely elevated script. Check whether elevated privileges are actually
+   required before asking for sudo. Use sudo only for the individual operations
+   which need it. Group necessary privileged work so authentication is normally
    only needed once, but keep the rest unprivileged. If a later phase
    first needs sudo, or authentication has expired while the script was
    unattended, describe the phase and why privilege is required, then stop
@@ -108,6 +110,13 @@ Prepare commands for me to run in an existing terminal.
    Never reinterpret an invalid answer as a default. Before a destructive
    change, show the exact affected sources, destinations and effects, and
    require a separate explicit confirmation that defaults to no.
+
+   For a review-and-merge prompt accept MERGE and MERGED, case-insensitively.
+   MERGE authorises the unchanged reviewed PR; MERGED reports an existing
+   merge and requests verification only. Independently verify the exact
+   reviewed head, merge ancestry or equivalent reviewed content, and current
+   relevant paths or tree. If already merged, skip the write. If still open,
+   require MERGE; any mismatch or incomplete proof stops for review.
 
 8. State whether this exact command is safe to rerun after success AND
    after interruption/failure. If not, give the recovery or resume method.
@@ -276,6 +285,28 @@ If a disjoint change landed in the meantime, do not require a full set of
 unrelated tests purely because the base revision changed; verify the new
 merge result as appropriate. A head guard is useful for preventing a
 concurrent change to the PR from being merged without review.
+
+A review-and-merge script should accept both `MERGE` and `MERGED`
+(case-insensitive). Explain the choices at the prompt: `MERGE` authorises
+the reviewed merge now; `MERGED` reports that I have already merged the PR,
+for example in the browser, and requests verification only. Enter or any
+other answer must not merge anything. Independently verify the repository,
+PR number, exact reviewed head, and the provider's merge receipt against the
+recorded base and resulting commit ancestry (or the equivalent reviewed
+content for a squash or rebase merge). Check the current relevant paths or
+tree against that verified result; unrelated intervening changes are not
+automatically a failure. If the exact PR is already merged and these checks
+pass, skip the merge and any duplicate write, report the verified result,
+and continue only with any separately authorised remaining steps.
+
+If the PR is still open and unchanged, require an explicit `MERGE`
+before merging; a `MERGED` response does not authorise a merge that has
+not happened. Recheck the reviewed head, relevant base and required
+evidence immediately before applying it. If another process merges the PR
+while the script is waiting, verify that exact result instead of trying to
+merge it again. On any mismatch, incomplete evidence or unexpected relevant
+change, stop and explain what must be reviewed. A reported merge is not proof
+of a subsequent release, deployment or installation.
 
 For release operations, check that the intended tag, workflow dispatch,
 release and artifacts are associated with the expected revision. A command
