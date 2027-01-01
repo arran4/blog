@@ -1,6 +1,6 @@
 ---
 title: "Instructions for LLMs Generating Scripts for Humans to Run"
-date: 2026-12-31T22:50:12+11:00
+date: 2027-01-01T15:15:00+11:00
 draft: false
 guidance: ["manual-scripts"]
 tags: ["ai-agents", "shell", "cli", "system-administration"]
@@ -95,6 +95,19 @@ Prepare commands for me to run in an existing terminal.
    operation in apply mode, rechecking the expected state and plan first.
    A simulation that failed or a materially changed plan is not approval
    to proceed.
+
+   For every input prompt, state what is being selected, the expected type
+   and format, and what the answer will do. Distinguish sources from
+   destinations. Discover the valid choices and show readable names or
+   paths alongside any required identifiers, with an example answer.
+   Resolve an unambiguous safe choice automatically and show it. If a
+   decision is needed, ask one clear question rather than requiring me to
+   interpret raw inventory. Explain defaults, including what pressing
+   Enter or leaving the input empty means. Validate the answer against
+   the available choices and explain invalid input before asking again.
+   Never reinterpret an invalid answer as a default. Before a destructive
+   change, show the exact affected sources, destinations and effects, and
+   require a separate explicit confirmation that defaults to no.
 
 8. State whether this exact command is safe to rerun after success AND
    after interruption/failure. If not, give the recovery or resume method.
@@ -206,6 +219,32 @@ waiting. A failed phase should report its name, command outcome and relevant
 log path, with a short safe excerpt where useful. Do not suppress the
 failure or print every routine build line. Protect logs containing private
 data and avoid capturing secrets in the first place.
+
+## Input prompts
+
+A prompt such as `Space-separated IDs to stage:` does not say whether the
+identifiers belong to the sources or the destination. If the destination is
+already known, show it separately and ask for the source selection. For
+example, a staging script could display the following (illustrative paths
+and identifiers, not commands):
+
+~~~text
+Destination (already selected): @backup under /mnt/staging
+
+Available source snapshots:
+  1  /mnt/source/@home
+  2  /mnt/source/@documents
+
+Which SOURCE snapshots should be copied to the destination?
+Enter space-separated numbers (e.g. 1 2), or Enter to cancel:
+~~~
+
+If the person enters the destination name rather than source numbers, explain
+the distinction and display the choices again without applying any changes.
+If a safe source selection is unambiguous, show the resolved source instead
+of requesting a redundant answer. If staging would overwrite or remove
+anything, describe exactly what and require a separate explicit confirmation;
+selecting a source is not permission to delete or overwrite a destination.
 
 ## Rerunning a script
 
