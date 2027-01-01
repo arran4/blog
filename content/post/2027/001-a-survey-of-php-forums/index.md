@@ -6,7 +6,7 @@ tags: ["forums", "phpbb", "mybb", "smf", "php", "mysql", "testing", "fixtures"]
 categories: ["Software Development"]
 author: "Arran Ubels"
 ---
-<!-- cspell:words bbPress FluxBB MyBB PunBB phpBB smilies subforums wordmatch -->
+<!-- cspell:words bbPress FluxBB MyBB PunBB phpBB smilies subforums wordmatch Foro Invision autologin banlist bitfield membergroups phpass prosilver screenshotted sentbox stickies usergroups -->
 
 Forums are one of the oldest shapes of web application, and the PHP/MySQL
 generation of them ran a large part of the internet for about two decades.
