@@ -61,10 +61,10 @@ phpBB 2.0.0 shipped in 2002 and the line ran until 2.0.23 in 2008. Visually
 it barely changed — subSilver, table layout, the same index — which makes
 the screenshots look repetitive until you read the dumps.
 
-![phpBB 2.0.0 forum index](phpbb2-2.0.0-index-guest.svg)
+![phpBB 2.0.0 forum index](phpbb2-2.0.0-index-guest.jpg)
 *phpBB 2.0.0 (2002), index as a guest.*
 
-![phpBB 2.0.0 topic with BBCode](phpbb2-2.0.0-viewtopic-bbcode.svg)
+![phpBB 2.0.0 topic with BBCode](phpbb2-2.0.0-viewtopic-bbcode.jpg)
 *phpBB 2.0.0 topic: BBCode is stored first-pass, as `[b:uid]`, with the uid in its own column.*
 
 The changes that matter to a data tool are underneath: a `confirm` table
@@ -77,22 +77,22 @@ PRIVATE, MOD, ADMIN) plus `auth_access` grants for groups and individual
 users — expressive enough for private and hidden forums, with no notion of
 a role.
 
-![phpBB 2.0.6 forum index](phpbb2-2.0.6-index-guest.svg)
+![phpBB 2.0.6 forum index](phpbb2-2.0.6-index-guest.jpg)
 *phpBB 2.0.6 (2003).*
 
-![phpBB 2.0.11 forum index](phpbb2-2.0.11-index-guest.svg)
+![phpBB 2.0.11 forum index](phpbb2-2.0.11-index-guest.jpg)
 *phpBB 2.0.11 (2004): visual confirmation in core.*
 
-![phpBB 2.0.17 forum index](phpbb2-2.0.17-index-guest.svg)
+![phpBB 2.0.17 forum index](phpbb2-2.0.17-index-guest.jpg)
 *phpBB 2.0.17 (2005).*
 
-![phpBB 2.0.19 forum index](phpbb2-2.0.19-index-guest.svg)
+![phpBB 2.0.19 forum index](phpbb2-2.0.19-index-guest.jpg)
 *phpBB 2.0.19 (2005): autologin keys and login throttling.*
 
-![phpBB 2.0.23 forum index](phpbb2-2.0.23-index-guest.svg)
+![phpBB 2.0.23 forum index](phpbb2-2.0.23-index-guest.jpg)
 *phpBB 2.0.23 (2008), the final 2.0.x.*
 
-![phpBB 2.0.23 topic with BBCode](phpbb2-2.0.23-viewtopic-bbcode.svg)
+![phpBB 2.0.23 topic with BBCode](phpbb2-2.0.23-viewtopic-bbcode.jpg)
 *phpBB 2.0.23 topic. Six years on, the rendering is nearly identical to 2.0.0.*
 
 Private messages live in a pair of tables with a six-state type column
@@ -101,10 +101,10 @@ folders, no rules and no attachments in core — attachments were a popular
 MOD, which is exactly the sort of thing that makes real-world phpBB 2 dumps
 diverge from the stock schema.
 
-![phpBB 2.0.23 private message inbox](phpbb2-2.0.23-pm-inbox.svg)
+![phpBB 2.0.23 private message inbox](phpbb2-2.0.23-pm-inbox.jpg)
 *phpBB 2.0.23 private messages.*
 
-![phpBB 2.0.23 administration panel](phpbb2-2.0.23-admin-panel.svg)
+![phpBB 2.0.23 administration panel](phpbb2-2.0.23-admin-panel.jpg)
 *phpBB 2.0.23 administration panel, frames and all.*
 
 One trap worth recording: in 2.0.0 the session ban check references an
@@ -121,22 +121,22 @@ per group and per user, with yes/no/never semantics. That ACL model is the
 single biggest conceptual jump in this survey; converting permissions
 *into* it is easy, converting *out of* it without losing "never" is not.
 
-![phpBB 3.0.14 forum index](phpbb3-3.0.14-index-guest.svg)
+![phpBB 3.0.14 forum index](phpbb3-3.0.14-index-guest.jpg)
 *phpBB 3.0.14, prosilver.*
 
-![phpBB 3.0.14 topic with BBCode](phpbb3-3.0.14-viewtopic-bbcode.svg)
+![phpBB 3.0.14 topic with BBCode](phpbb3-3.0.14-viewtopic-bbcode.jpg)
 *phpBB 3.0 topic: BBCode stored with a uid and a bitfield of which tags were used.*
 
-![phpBB 3.1.12 forum index](phpbb3-3.1.12-index-guest.svg)
+![phpBB 3.1.12 forum index](phpbb3-3.1.12-index-guest.jpg)
 *phpBB 3.1.12: responsive prosilver, notifications in the database, soft delete.*
 
-![phpBB 3.2.11 forum index](phpbb3-3.2.11-index-guest.svg)
+![phpBB 3.2.11 forum index](phpbb3-3.2.11-index-guest.jpg)
 *phpBB 3.2.11: post text is now stored as s9e TextFormatter XML.*
 
-![phpBB 3.3.20 forum index](phpbb3-3.3.20-index-guest.svg)
+![phpBB 3.3.20 forum index](phpbb3-3.3.20-index-guest.jpg)
 *phpBB 3.3.20, the current line.*
 
-![phpBB 3.3.20 topic with BBCode](phpbb3-3.3.20-viewtopic-bbcode.svg)
+![phpBB 3.3.20 topic with BBCode](phpbb3-3.3.20-viewtopic-bbcode.jpg)
 *phpBB 3.3 topic.*
 
 Across 3.0 to 3.3 the stored form of a post changes from uid/bitfield
@@ -145,10 +145,10 @@ Argon2id. Any tool that renders or migrates posts has to handle all of
 those, plus the fact that the XML form is a parse tree, not markup you can
 regex your way through.
 
-![phpBB 3.3.20 private message inbox](phpbb3-3.3.20-pm-inbox.svg)
+![phpBB 3.3.20 private message inbox](phpbb3-3.3.20-pm-inbox.jpg)
 *phpBB 3.3 private messages: user-defined folders and rules.*
 
-![phpBB 3.3.20 administration control panel](phpbb3-3.3.20-acp.svg)
+![phpBB 3.3.20 administration control panel](phpbb3-3.3.20-acp.jpg)
 *phpBB 3.3 administration control panel.*
 
 ## MyBB: templates in the database
@@ -160,22 +160,22 @@ templates stored in the database, so a dump can contain the entire
 presentation layer. Customisation in the fixture (a recoloured theme) is
 therefore entirely in the SQL.
 
-![MyBB 1.6.18 forum index](mybb-1.6.18-index-guest.svg)
+![MyBB 1.6.18 forum index](mybb-1.6.18-index-guest.jpg)
 *MyBB 1.6.18, the last 1.6.*
 
-![MyBB 1.6.18 topic with MyCode](mybb-1.6.18-topic-bbcode.svg)
+![MyBB 1.6.18 topic with MyCode](mybb-1.6.18-topic-bbcode.jpg)
 *MyBB 1.6 topic: MyCode is stored as typed, parsed on display.*
 
-![MyBB 1.8.41 forum index](mybb-1.8.41-index-guest.svg)
+![MyBB 1.8.41 forum index](mybb-1.8.41-index-guest.jpg)
 *MyBB 1.8.41: responsive theme and alerts.*
 
-![MyBB 1.8.41 topic with MyCode](mybb-1.8.41-topic-bbcode.svg)
+![MyBB 1.8.41 topic with MyCode](mybb-1.8.41-topic-bbcode.jpg)
 *MyBB 1.8 topic.*
 
-![MyBB 1.8.41 private message inbox](mybb-1.8.41-pm-inbox.svg)
+![MyBB 1.8.41 private message inbox](mybb-1.8.41-pm-inbox.jpg)
 *MyBB 1.8 private messages, with folders and labels.*
 
-![MyBB 1.8.41 administration panel](mybb-1.8.41-admin-panel.svg)
+![MyBB 1.8.41 administration panel](mybb-1.8.41-admin-panel.jpg)
 *MyBB 1.8 administration panel.*
 
 ## SMF: membergroups and boards
@@ -186,22 +186,22 @@ karma in 2.0 replaced by likes and alerts in 2.1, and paid subscriptions.
 Its post storage is plain BBCode, which makes it the easiest of the set to
 convert from — the difficulty is all in the permission sets.
 
-![SMF 2.0.19 forum index](smf-2.0.19-index-guest.svg)
+![SMF 2.0.19 forum index](smf-2.0.19-index-guest.jpg)
 *SMF 2.0.19, the last 2.0.*
 
-![SMF 2.0.19 topic with BBCode](smf-2.0.19-topic-bbcode.svg)
+![SMF 2.0.19 topic with BBCode](smf-2.0.19-topic-bbcode.jpg)
 *SMF 2.0 topic.*
 
-![SMF 2.1.8 forum index](smf-2.1.8-index-guest.svg)
+![SMF 2.1.8 forum index](smf-2.1.8-index-guest.jpg)
 *SMF 2.1.8: responsive Curve2 theme, alerts and likes.*
 
-![SMF 2.1.8 topic with BBCode](smf-2.1.8-topic-bbcode.svg)
+![SMF 2.1.8 topic with BBCode](smf-2.1.8-topic-bbcode.jpg)
 *SMF 2.1 topic.*
 
-![SMF 2.1.8 private message inbox](smf-2.1.8-pm-inbox.svg)
+![SMF 2.1.8 private message inbox](smf-2.1.8-pm-inbox.jpg)
 *SMF 2.1 personal messages, with labels and rules.*
 
-![SMF 2.1.8 administration panel](smf-2.1.8-admin-panel.svg)
+![SMF 2.1.8 administration panel](smf-2.1.8-admin-panel.jpg)
 *SMF 2.1 administration panel.*
 
 ## FluxBB and PunBB: the minimalists
@@ -212,16 +212,16 @@ and attachments in core. Their schemas are correspondingly small, and a
 converter that assumes every forum has PMs will fall over here. FluxBB
 also dropped the post-count ranks PunBB had.
 
-![PunBB 1.4.6 forum index](punbb-1.4.6-index-guest.svg)
+![PunBB 1.4.6 forum index](punbb-1.4.6-index-guest.jpg)
 *PunBB 1.4.6, the final PunBB.*
 
-![PunBB 1.4.6 topic with BBCode](punbb-1.4.6-viewtopic-bbcode.svg)
+![PunBB 1.4.6 topic with BBCode](punbb-1.4.6-viewtopic-bbcode.jpg)
 *PunBB topic.*
 
-![FluxBB 1.5.11 forum index](fluxbb-1.5.11-index-guest.svg)
+![FluxBB 1.5.11 forum index](fluxbb-1.5.11-index-guest.jpg)
 *FluxBB 1.5.11, the final FluxBB.*
 
-![FluxBB 1.5.11 topic with BBCode](fluxbb-1.5.11-viewtopic-bbcode.svg)
+![FluxBB 1.5.11 topic with BBCode](fluxbb-1.5.11-viewtopic-bbcode.jpg)
 *FluxBB topic.*
 
 ## bbPress: a forum as WordPress post types
@@ -233,13 +233,13 @@ BBCode (posts are HTML), no signatures or ranks in core, and forum roles
 are layered over WordPress roles. It is a useful reminder that "forum
 data" sometimes means "rows in someone else's CMS".
 
-![bbPress 2.6.26 forums index](bbpress-2.6.26-index-guest.svg)
+![bbPress 2.6.26 forums index](bbpress-2.6.26-index-guest.jpg)
 *bbPress 2.6.26 on WordPress, forums index.*
 
-![bbPress 2.6.26 forum](bbpress-2.6.26-forum-general.svg)
+![bbPress 2.6.26 forum](bbpress-2.6.26-forum-general.jpg)
 *bbPress forum view.*
 
-![bbPress 2.6.26 topic](bbpress-2.6.26-topic.svg)
+![bbPress 2.6.26 topic](bbpress-2.6.26-topic.jpg)
 *bbPress topic: HTML content, favourites and subscriptions, no BBCode.*
 
 ## The comparison that matters
