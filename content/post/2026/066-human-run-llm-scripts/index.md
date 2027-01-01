@@ -118,6 +118,18 @@ Prepare commands for me to run in an existing terminal.
    relevant paths or tree. If already merged, skip the write. If still open,
    require MERGE; any mismatch or incomplete proof stops for review.
 
+   Use judgement about optional next phases. When a combined merge, release
+   and deployment script would genuinely save time for this project and
+   change, offer those phases as separate choices, either up front or after
+   verifying the preceding phase. Default to stopping after the requested
+   work; do not presume MERGE or MERGED authorises a release or deployment.
+   Explain each optional phase's target, intended version, effects and
+   required checks before asking for explicit consent. Skip any declined phase
+   and any later phase that depends on it. Check the actual result of each
+   phase before continuing; stop on a mismatch, failure or changed plan and
+   report what has already happened. Do not offer unnecessary release or
+   deployment work merely because it is possible.
+
 8. State whether this exact command is safe to rerun after success AND
    after interruption/failure. If not, give the recovery or resume method.
    Check for already-applied changes, active jobs, existing releases or
@@ -308,11 +320,49 @@ merge it again. On any mismatch, incomplete evidence or unexpected relevant
 change, stop and explain what must be reviewed. A reported merge is not proof
 of a subsequent release, deployment or installation.
 
+For projects where successive operations are useful, a single script can
+offer a **conditional merge, release and deployment** instead of requiring
+another pasted command for each stage. This is a judgement call, not a rule
+that every merge needs a release or deployment. Discuss whether the change
+is ready for delivery, whether it makes sense to batch more work in one
+release, and whether a deployment is wanted. Include only appropriate
+stages and make each optional beyond the requested task.
+
+For example, an interactive script could offer the following decisions
+at their appropriate checkpoints (illustrative prompts, not commands):
+
+~~~text
+Review completed for the displayed PR and exact revision.
+MERGE: apply the reviewed merge. MERGED: verify an existing merge.
+Enter: stop without merging.
+
+[After independently verifying the merge]
+Release the displayed revision using the displayed release procedure?
+Release or finish [default: finish]
+
+[After independently verifying a successful release]
+Deploy the verified release to the displayed target, using the displayed
+deployment and recovery plan?
+Deploy or finish [default: finish]
+~~~
+
+It can also ask about optional scope at the beginning, provided the choices
+make the separate authorisations clear and describe the actual planned
+revision, version, target and effects. A later materially changed plan
+requires fresh review. Neither `MERGE` nor `MERGED` implies permission for
+release or deployment, and permission to release does not imply permission
+to deploy. A verified existing release can be reused instead of creating
+another one; a deployment is a distinct state to verify. Declining an
+optional stage stops dependent stages, but need not undo verified work.
+
 For release operations, check that the intended tag, workflow dispatch,
-release and artifacts are associated with the expected revision. A command
-which merges, waits for its checks and prepares a release can be useful,
-provided it knows where to resume. The exact release process is described
-separately in the [CI/CD guidance](/blog/guidance/ci-cd/) and
+release and artifacts are associated with the expected revision. Wait for
+actual success and verify the resulting artifact before offering deployment.
+For deployment, check the exact target, current version, prerequisites,
+backup or recovery plan where necessary, and the resulting version and
+health. If a phase fails or is interrupted, report the last verified phase
+and how to resume without duplicating completed operations. The exact
+release process is described separately in the [CI/CD guidance](/blog/guidance/ci-cd/) and
 [PR forests and merge order](/blog/post/2026/061-pr-forests-and-merge-order/).
 The terminal script should use that process rather than invent another.
 
