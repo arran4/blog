@@ -167,7 +167,7 @@ Prepare commands for me to run in an existing terminal.
    report what has already happened. Do not offer unnecessary release or
    deployment work merely because it is possible.
    For a genuinely connected review, merge, release and deployment, prefer
-   one resumable, pasteable script and one task card. Detect the current
+   one copyable script that supports resuming, and one task card. Detect the current
    host, available tools and credentials, and actual remote and local state
    at the beginning of each invocation. A workstation can review and merge,
    monitor and verify the release, then stop before server-only installation.
