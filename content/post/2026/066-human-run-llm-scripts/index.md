@@ -1,6 +1,6 @@
 ---
 title: "Instructions for LLMs Generating Scripts for Humans to Run"
-date: 2027-01-02T19:20:02+11:00
+date: 2027-01-02T23:50:14+11:00
 draft: false
 guidance: ["manual-scripts"]
 tags: ["ai-agents", "shell", "cli", "system-administration"]
@@ -32,8 +32,16 @@ or choosing a mode before running it. Detect the actual machine and state;
 then ask for the decisions that genuinely remain. The script can use its
 own variables and pass normal options to the commands it runs internally.
 
-The following instructions concern primarily Linux and Zsh. Substitute the
-actual shell and available tools for other environments.
+The examples use Linux shell tools. Select the actual shell and available
+tools for each environment.
+
+Keep a real task-specific handoff in its authorised conversation or task
+queue. When writing public guidance, construct independent illustrative
+examples instead of copying operational context. Use fictitious accounts,
+hosts, repositories, paths, identifiers, logs and URLs, and omit details
+that identify an infrastructure layout, access arrangements or private
+service configuration. An example should establish the general principle,
+not document how a particular person's systems are arranged.
 
 ## Instructions to give the LLM
 
@@ -50,7 +58,7 @@ Prepare commands for me to run in an existing terminal.
 2. Put the complete runnable script in one copyable block in the
    conversation or task card. An identical downloadable file can be offered
    as an optional convenience, not instead of the block. Use the shell I am
-   already using (normally Zsh), preferably as a parenthesised subshell.
+   already using, preferably as a parenthesised subshell.
    Use normal shell commands for simple operations rather than generating
    a Python program or forcing Bash. Select another interpreter where it
    genuinely makes the task simpler or safer; say why and check that it is
@@ -68,10 +76,11 @@ Prepare commands for me to run in an existing terminal.
    they do not require any extra input from me. Avoid treating a one-time
    handoff as a general-purpose program with its own command-line interface.
    Keep one-off maintenance scripts in the pasted block or an optional
-   identical download. Do not add them to a configuration repository just
-   to transport them to another machine. Put persistent Compose files and
-   reusable operational tools in their appropriate repositories only when
-   that is their actual purpose.
+   identical download. Do not add transient handoff material to a source or
+   configuration repository just to transport it to another machine.
+   Store persistent configuration and intentionally reusable tools where
+   they are maintained as part of the project, not as a side effect of
+   delivering one-time instructions.
 
 3. Check the relevant assumptions before changing anything: host, account,
    path, permissions, dependencies, current version/state, intended target
@@ -121,9 +130,10 @@ Prepare commands for me to run in an existing terminal.
    unprivileged redirection that happens to follow sudo. Do not elevate
    the whole script just because one command requires it.
 
-6. Use my existing ~/tmp or a securely created temporary directory for
-   intermediate files. Do not invent new top-level directories under my
-   home. Set appropriate permissions for sensitive temporary material.
+6. Use an existing approved scratch location or a securely created
+   temporary directory for intermediate files. Do not create arbitrary
+   directories in the user's home. Set appropriate permissions for
+   sensitive temporary material.
    Keep useful recovery files when needed and clean up only files your
    script actually created.
 
@@ -258,7 +268,7 @@ The dirty status is a finding, not an instruction to discard changes.
   print '=== Check target ==='
   [[ $(hostname -s) == workstation ]] || die 'Run on workstation.'
   [[ $(id -un) == operator ]] || die 'Run as operator.'
-  cd "$HOME/Documents/Projects/example" || die 'Checkout missing.'
+  cd "$HOME/projects/example" || die 'Checkout missing.'
   [[ $(git rev-parse --show-toplevel) == "$PWD" ]] ||
     die 'Not the expected checkout root.'
 
@@ -316,9 +326,9 @@ data and avoid capturing secrets in the first place.
 ## Input prompts
 
 For example, a one-time package upgrade should not require the person to
-download a script and discover separate `--check`, `--prepare` and
-`--install` modes, set a release-version environment variable or supply
-an installation argument. Give one runnable block. Detect the machine,
+download a script and discover separate modes for checking, preparing and
+installing, set a release-version environment variable or supply an
+installation argument. Give one runnable block. Detect the machine,
 installed version and candidate package, skip work that is already done,
 show the preview and ask in the same block whether to install. If the
 script cannot safely determine the intended package, display the valid
@@ -328,18 +338,18 @@ the same block as a file if useful. A proportionate script is easier to
 inspect; this is not a reason to omit the target checks or the separate
 confirmation before a consequential change.
 
-A prompt such as `Space-separated IDs to stage:` does not say whether the
-identifiers belong to the sources or the destination. If the destination is
-already known, show it separately and ask for the source selection. For
+A prompt such as `Select IDs:` does not say whether the identifiers belong
+to the sources or the destination. If the destination is already known,
+show it separately and ask for the source selection. For
 example, a staging script could display the following (illustrative paths
 and identifiers, not commands):
 
 ~~~text
-Destination (already selected): @backup under /mnt/staging
+Destination (already selected): /mnt/example-target
 
 Available source snapshots:
-  1  /mnt/source/@home
-  2  /mnt/source/@documents
+  1  /mnt/example-source/snapshot-a
+  2  /mnt/example-source/snapshot-b
 
 Which SOURCE snapshots should be copied to the destination?
 Enter space-separated numbers (e.g. 1 2), or Enter to cancel:
@@ -368,8 +378,8 @@ Only if readiness has actually passed and the person is reviewing the
 activation should the script present a second prompt, for example:
 
 ~~~text
-Readiness passed. The reviewed activation will briefly interrupt the service.
-Type exactly OPEN (uppercase) to activate; press Enter to cancel:
+Readiness passed. The reviewed operation will interrupt the service.
+Type exactly APPLY (uppercase) to proceed; press Enter to cancel:
 ~~~
 
 Keep the next-stage confirmation token out of the selection prompt.
@@ -524,14 +534,13 @@ The terminal script should use that process rather than invent another.
 
 The output can be returned to a task card instead of the original chat
 conversation. Including the task URL in the script output makes the result
-self-identifying. Wall can also be used to collect a receipt
-through an authenticated CLI or a job-specific upload URL where that
-capability is available and authorised. A generic script should not assume
-those facilities exist.
+self-identifying. Where a task queue provides an authenticated reporting
+interface or an authorised upload URL, the script can collect a receipt.
+A generic script should not assume those facilities exist.
 
-For a job that grants an upload URL for 48 hours, use that expiry, not an
-unrelated short timeout. Check the actual expiration against the current
-time before attempting the upload, and obtain a fresh authorised URL if
+For a job that grants a time-limited upload URL, use its actual expiry,
+not an unrelated short timeout. Check the actual expiration against the
+current time before attempting the upload, and obtain a fresh authorised URL if
 needed. Do not send credentials or the URL itself as part of the uploaded
 logs. Retain the local result if uploading fails. Retrying a reporting step
 must not rerun the original operation unnecessarily; use the job identifier
