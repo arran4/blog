@@ -1,6 +1,6 @@
 ---
 title: 'Software 4.0: Why "Software 2.0" Skips the Delivery Stack'
-date: 2027-01-02T14:41:00+11:00
+date: 2027-01-02T14:40:00+11:00
 draft: false
 tags: ["software-engineering", "ci-cd", "ai", "opinion"]
 categories: ["Software Development"]
