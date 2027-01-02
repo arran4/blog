@@ -5,6 +5,7 @@ draft: false
 tags: ["forums", "phpbb", "mybb", "smf", "php", "mysql", "testing", "fixtures"]
 categories: ["Software Development"]
 author: "Arran Ubels"
+discussion: "https://github.com/arran4/blog/discussions/354"
 ---
 <!-- cspell:words bbPress FluxBB MyBB PunBB phpBB smilies subforums wordmatch Foro Invision autologin banlist bitfield membergroups phpass prosilver screenshotted sentbox stickies usergroups -->
 
