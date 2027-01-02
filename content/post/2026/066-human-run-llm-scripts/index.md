@@ -67,6 +67,11 @@ Prepare commands for me to run in an existing terminal.
    Internal variables and the flags passed to tools by the script are fine;
    they do not require any extra input from me. Avoid treating a one-time
    handoff as a general-purpose program with its own command-line interface.
+   Keep one-off maintenance scripts in the pasted block or an optional
+   identical download. Do not add them to a configuration repository just
+   to transport them to another machine. Put persistent Compose files and
+   reusable operational tools in their appropriate repositories only when
+   that is their actual purpose.
 
 3. Check the relevant assumptions before changing anything: host, account,
    path, permissions, dependencies, current version/state, intended target
@@ -87,7 +92,13 @@ Prepare commands for me to run in an existing terminal.
    programs unless they are the point of the task. Preserve the user's
    existing shell environment and credentials. Do not change global Git
    identity, authentication helpers, shell startup files or PATH as a
-   side effect of an unrelated task.
+   side effect of an unrelated task. When an operation creates a commit or
+   tag in a temporary checkout, check the effective author and committer
+   identity there before asking to proceed. If missing, set the known,
+   authorised identity using repository-local Git configuration in that
+   checkout only. If the identity is unknown or conflicts with the expected
+   identity, stop and ask rather than inventing one. Preserve existing signing
+   requirements; do not bypass them to make a tag or commit succeed.
 
 5. Run in my ordinary user shell by default, not a root login shell or
    an entirely elevated script. Check whether elevated privileges are actually
@@ -144,6 +155,11 @@ Prepare commands for me to run in an existing terminal.
    interpret raw inventory. Explain defaults, including what pressing
    Enter or leaving the input empty means. Validate the answer against
    the available choices and explain invalid input before asking again.
+   For complex choices, show each option on its own line and end with a
+   separate input line stating the exact literal token(s) accepted now.
+   Do not include a later confirmation token in a current selection prompt:
+   ask for that token only after the corresponding checks have passed.
+   Avoid ambiguous punctuation, especially when a token includes symbols.
    Never reinterpret an invalid answer as a default. Before a destructive
    change, show the exact affected sources, destinations and effects, and
    require a separate explicit confirmation that defaults to no.
@@ -336,6 +352,31 @@ of requesting a redundant answer. If staging would overwrite or remove
 anything, describe exactly what and require a separate explicit confirmation;
 selecting a source is not permission to delete or overwrite a destination.
 
+A long single-line choice prompt can also make a later confirmation token
+look like the answer to the current question. Split the steps:
+
+~~~text
+Select the operation:
+  1  Check service readiness (no service change).
+  2  Prepare a rollback plan for review (no service change).
+  0  Cancel (same as pressing Enter).
+
+Type 1, 2 or 0, then press Enter [default: 0]:
+~~~
+
+Only if readiness has actually passed and the person is reviewing the
+activation should the script present a second prompt, for example:
+
+~~~text
+Readiness passed. The reviewed activation will briefly interrupt the service.
+Type exactly OPEN (uppercase) to activate; press Enter to cancel:
+~~~
+
+Keep the next-stage confirmation token out of the selection prompt.
+The same pattern applies to rollback, disk writes and release actions.
+When input is invalid, repeat the current menu and its permitted tokens,
+not the previous diagnostic or the next confirmation.
+
 ## Rerunning a script
 
 There are different degrees of rerun safety. Checking the same version again
@@ -366,6 +407,20 @@ If a disjoint change landed in the meantime, do not require a full set of
 unrelated tests purely because the base revision changed; verify the new
 merge result as appropriate. A head guard is useful for preventing a
 concurrent change to the PR from being merged without review.
+
+A new temporary Git checkout does not inherit repository-local identity
+configuration from the person's existing checkout. Before any operation
+that may need identity, including a tag created with configured signing,
+check it with `git -C "$checkout" var GIT_AUTHOR_IDENT` and
+`git -C "$checkout" var GIT_COMMITTER_IDENT`. When the intended identity
+is already known and authorised, set missing values with
+`git -C "$checkout" config --local user.name "$author_name"` and
+`git -C "$checkout" config --local user.email "$author_email"` in the
+verified temporary checkout. Recheck both effective identities; inherited
+or environment overrides can still differ. Do not use `--global`, change
+signing policy or overwrite the configuration of an existing workstation
+checkout. Stop before a write if the identity is unknown or wrong. The
+person should not discover this problem after confirming the release.
 
 A review-and-merge script should accept both `MERGE` and `MERGED`
 (case-insensitive). Explain the choices at the prompt: `MERGE` authorises
