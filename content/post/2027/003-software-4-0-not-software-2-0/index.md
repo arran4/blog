@@ -1,6 +1,6 @@
 ---
 title: 'Software 4.0: Why "Software 2.0" Skips the Delivery Stack'
-date: 2027-01-02T14:41:00+11:00
+date: 2027-01-02T16:51:00+11:00
 draft: false
 tags: ["software-engineering", "ci-cd", "ai", "opinion"]
 categories: ["Software Development"]
@@ -8,9 +8,9 @@ author: "Arran Ubels"
 ---
 <!-- cspell:words ADP Andrej Astra GitClear IaC Karpathy linenos miscompiles MVCC Octoverse SignalFire Stratton -->
 
-I keep hearing people call the current wave of AI coding "Software 2.0." It came up again while I was watching [If You're a Software Engineer, Watch This Before 2027](https://youtu.be/w3VzxisVgy8) by The Coding Gopher.
+I came across the description of AI-assisted coding as "Software 2.0" while watching [If You're a Software Engineer, Watch This Before 2027](https://youtu.be/w3VzxisVgy8) by The Coding Gopher.
 
-The pitch is always roughly the same: traditional code was Software 1.0, and now learned weights and prompts replace it. That sounds clean on a conference slide, and it plays well in a short video, but it skips a few decades of real engineering. Worse, it blurs together two completely different things: how software gets written, and how software actually runs and ships.
+The pitch is simple: traditional code was Software 1.0, and now learned weights and prompts replace it. That sounds clean on a conference slide, and it plays well in a short video, but it skips a few decades of real engineering. Worse, it blurs together two completely different things: how software gets written, and how software actually runs and ships.
 
 There is a distinction worth making here. Andrej Karpathy's original [Software 2.0 article](https://karpathy.medium.com/software-2-0-a64152b37c35) (2017) was about neural networks and their learned weights as a form of programming. His [2025 Software 3.0 talk](https://www.youtube.com/watch?v=LCEmiRjPEtQ) extended that idea to programming models in natural language. Those are useful distinctions about how behaviour is specified. Generating an ordinary Go function with an agent is not the same thing as implementing that function with a neural network at runtime.
 
