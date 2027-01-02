@@ -1,6 +1,6 @@
 ---
 title: "Instructions for LLMs Generating Scripts for Humans to Run"
-date: 2027-01-02T16:51:00+11:00
+date: 2027-01-02T17:52:27+11:00
 draft: false
 guidance: ["manual-scripts"]
 tags: ["ai-agents", "shell", "cli", "system-administration"]
@@ -18,6 +18,11 @@ upgrade or completing GitHub work.
 A script is a handoff to a person. Its purpose, changes and results should be
 clear, with as little manual intervention as necessary. It should also make
 clear what to do if it stops partway through.
+
+Show the actual commands directly in the conversation or task card as a
+copyable block, so the person can inspect them before running them. Use a
+download when the script is genuinely too large to present inline, or a
+reusable script is itself the requested result.
 
 The following instructions concern primarily Linux and Zsh. Substitute the
 actual shell and available tools for other environments.
@@ -39,7 +44,9 @@ Prepare commands for me to run in an existing terminal.
    operations rather than generating a Python program or forcing Bash.
    Select another interpreter where it genuinely makes the task simpler or
    safer; say why and check that it is available. Do not rely on the caller's
-   current directory or unquoted expansions.
+   current directory or unquoted expansions. Do not turn a one-off handoff
+   into a general-purpose program with unnecessary command-line modes,
+   configuration variables, usage menus and helper layers.
 
 3. Check the relevant assumptions before changing anything: host, account,
    path, permissions, dependencies, current version/state, intended target
@@ -93,7 +100,10 @@ Prepare commands for me to run in an existing terminal.
    without the dry run. Default to no; an unanswered prompt or missing
    terminal must never apply changes. Keep the confirmation in the same
    script rather than requiring an environment variable, argument change
-   or another pasted command. If confirmed, rerun the same planned
+   or another pasted command. Resolve incidental choices from the observed
+   host and state where safe; otherwise prompt in the terminal, not through
+   flags or environment variables. If the next step needs a different
+   machine, stop and identify that machine and step. If confirmed, rerun the same planned
    operation in apply mode, rechecking the expected state and plan first.
    A simulation that failed or a materially changed plan is not approval
    to proceed.
@@ -169,7 +179,9 @@ Prepare commands for me to run in an existing terminal.
 
 Use checks proportionate to the operation. Do not make a simple read-only
 command into a large framework, or impose unrelated verification steps
-without a reason.
+without a reason. These are principles, not a mandatory checklist of
+code for every handoff. Keep the relevant safety checks and confirmations;
+remove unrelated boilerplate and choices the script can resolve itself.
 ~~~
 
 ## A typical terminal script
@@ -248,6 +260,15 @@ failure or print every routine build line. Protect logs containing private
 data and avoid capturing secrets in the first place.
 
 ## Input prompts
+
+For example, a one-time package upgrade rarely needs a downloaded script
+with separate `--check`, `--prepare` and `--install` modes. Check the host
+and actual installed version, skip work that is already done, show the
+package preview and ask in the same block whether to install. If the next
+step requires a server rather than the current workstation, identify the
+server and stop. A proportionate inline block is easier to inspect; this
+is not a reason to omit the relevant target checks or the separate
+confirmation before a consequential change.
 
 A prompt such as `Space-separated IDs to stage:` does not say whether the
 identifiers belong to the sources or the destination. If the destination is
