@@ -76,7 +76,7 @@ Create `docs/hugo.toml`:
 
 ~~~toml
 baseURL = "https://OWNER.github.io/REPOSITORY/"
-languageCode = "en-us"
+locale = "en-US"
 title = "Developer portal"
 theme = "book"
 
@@ -87,6 +87,8 @@ theme = "book"
 ~~~
 
 Replace `OWNER` and `REPOSITORY` with the real GitHub account and project. A project Pages site normally lives at `/REPOSITORY/`, **not** at the account's URL root. Getting that `baseURL` wrong can break assets and navigation after deployment even when the local preview looks fine. For a custom domain, use the actual intended site URL instead.
+
+Use `locale` rather than the deprecated `languageCode` setting with current Hugo releases (see the [Hugo language configuration](https://gohugo.io/configuration/languages/)). The old key fails with Hugo 0.174.0.
 
 The initial tree will look like this once the next steps are complete:
 
@@ -456,7 +458,7 @@ jobs:
 
       - uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: "0.158.0"
+          hugo-version: 'latest'
           extended: true
 
       - name: Build and validate the site
