@@ -458,7 +458,7 @@ jobs:
 
       - uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: "0.158.0"
+          hugo-version: 'latest'
           extended: true
 
       - name: Build and validate the site

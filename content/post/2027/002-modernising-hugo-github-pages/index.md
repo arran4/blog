@@ -1,6 +1,6 @@
 ---
 title: "Updating an Old Hugo Site: Locale, Layouts, and GitHub Pages Deployment"
-date: 2027-01-02T14:21:00+11:00
+date: 2027-01-02T16:51:00+11:00
 draft: false
 tags: ["hugo", "github-pages", "github-actions", "static-site", "migration", "ci-cd"]
 categories: ["devops", "Web Development"]
@@ -18,9 +18,10 @@ The objective is not just to get a green workflow again. It is to
 upgrade the templates, keep existing URLs working, verify the generated
 site, and make the next deployment predictable. This article uses a
 verified candidate from [the starter repository's upgrade PR](https://github.com/arran4/githubpages/pull/17)
-as a concrete example. At the time of writing the PR has passed its
-build checks but is **not merged or deployed**. The old published site
-and its rollback branch remain untouched.
+as a concrete example. This is a migration guide for existing sites, not
+content to copy into a new starter project. A new project can use the
+starter's README and workflow directly. The upgrade PR is not merged or
+deployed; the old published site and its rollback branch remain untouched.
 
 For larger applications, integrate these changes with the existing
 pipeline; see the [canonical CI/CD reference](https://arran4.github.io/blog/guidance/ci-cd/)
@@ -233,7 +234,7 @@ approach in [using custom workflows with Pages](https://docs.github.com/en/pages
 
 There is a simpler boundary in this model:
 
-1. Build the source into `public/` using a known Hugo version.
+1. Build the source into `public/` using the latest stable Hugo; log the resolved version.
 2. Upload the generated directory as the Pages artifact.
 3. Deploy that artifact, in a separate authorised job.
 
@@ -269,11 +270,18 @@ jobs:
       contents: read
       pages: read
     steps:
-      # Checkout, install the checked Hugo release, and build with
-      # --baseURL set to the configured or representative URL.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: 'latest'
+      - run: hugo version
+      # Build with --baseURL set to the configured or representative URL.
       # Configure Pages is conditional on a non-PR default-branch run.
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./public
 
@@ -290,19 +298,21 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        uses: actions/deploy-pages@v5
 ```
 
 This is an excerpt, not a complete standalone workflow; the actual
-[reviewed workflow](https://github.com/arran4/githubpages/blob/2a2a3aff4c8e1a6bf256dceeec885c3e1b95415f/.github/workflows/gh-pages.yml)
-includes triggers, checkout, concurrency, checksum-verified
-installation, real URL extraction and build validation. As of this
-review the official action releases used were
+[updated workflow](https://github.com/arran4/githubpages/blob/38d960d3e38c3ac04f81c23e23ac1bd229d17daf/.github/workflows/gh-pages.yml)
+includes triggers, checkout, concurrency, latest Hugo installation, real URL
+extraction and build validation. Its explicit action major references currently
+resolve to the following releases:
 [checkout 7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1),
 [configure-pages 6.0.0](https://github.com/actions/configure-pages/releases/tag/v6.0.0),
-[upload-pages-artifact 5.0.1](https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.1)
-and [deploy-pages 5.0.1](https://github.com/actions/deploy-pages/releases/tag/v5.0.1).
-Check their releases again when adapting the workflow.
+[upload-pages-artifact 5.0.1](https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.1),
+[deploy-pages 5.0.1](https://github.com/actions/deploy-pages/releases/tag/v5.0.1),
+and [actions-hugo 3.3.0](https://github.com/peaceiris/actions-hugo/releases/tag/v3.3.0).
+The action major tags allow minor and patch updates; check and review changes
+when adopting a new major.
 
 A Pages artifact from a PR can be useful when a reviewer needs to
 inspect real output. It must not deploy. For projects that need only a
@@ -312,20 +322,21 @@ artifact intended for public publishing.
 
 ### Reproducibility and upgrade detection are different goals
 
-The starter selects the latest stable Hugo **at the time of the
-upgrade**, records the version and official SHA-256, and downloads that
-same archive in each CI run. Action references are pinned to their
-release commits. Dependabot handles action update proposals; a Hugo
-upgrade changes its version and checksum together.
+The starter deliberately uses `hugo-version: 'latest'` and explicit
+action major versions such as `actions/checkout@v7`. The build log records
+the actual Hugo version, and strict checks expose new incompatibilities.
+Dependabot can propose major action upgrades for review. There is no
+pinned minor/patch number or separate Hugo checksum to maintain in every
+new starter copy.
 
-Some projects deliberately build with the newest Hugo release to catch
-compatibility problems. Barcode Cheatsheets is such a case. Both
-approaches are reasonable when their purpose is explicit: a
-reproducible release uses a fixed known-tested combination, while a
-compatibility check can test the newest upstream version. Separate the
-two when necessary so an upstream release does not silently change what
-a release build uses. Do not hide genuine errors by suppressing warnings
-or blindly lowering the Hugo version.
+This is a compatibility-first template, not a release reproducibility
+contract. A project that must rebuild an immutable historical release
+can record and pin its verified toolchain and checksums separately.
+The earlier migration investigation used the checksum-verified 0.174.0
+binary to reproduce and compare the old site; that is useful evidence
+of what was tested, not a reason to freeze the template's normal CI.
+Barcode Cheatsheets also deliberately tests the newest Hugo. Do not hide
+genuine errors by suppressing warnings or blindly lowering the version.
 
 ## 4. Verify the generated site, not only the exit code
 
@@ -367,11 +378,14 @@ were the same as those retrieved from the live 0.157.0 site's sitemap.
 This is evidence of URL compatibility in the built candidate, not a
 claim that it is already live.
 
-The [hosted PR workflow run](https://github.com/arran4/githubpages/actions/runs/53240875359)
-also succeeded: checkout, checksum-verified Hugo installation, strict
-Hugo build, and Pages artifact upload. Configure Pages and deployment
-were explicitly skipped. This matters: a green PR must never be
-interpreted as proof of a production deployment.
+The [initial hosted PR workflow run](https://github.com/arran4/githubpages/actions/runs/53240875359)
+succeeded with the checksum-verified Hugo 0.174.0 installation, strict
+build and Pages artifact upload. Configure Pages and deployment were
+explicitly skipped. The [revised hosted PR run](https://github.com/arran4/githubpages/actions/runs/53256538845)
+resolved `latest` to Hugo 0.174.0, passed the strict build and uploaded
+its artifact. Configuration and deployment were again skipped for the PR.
+The three native builds also passed. A green PR must never be interpreted
+as proof of production deployment.
 
 ## 5. Cut over an existing branch-published site carefully
 
