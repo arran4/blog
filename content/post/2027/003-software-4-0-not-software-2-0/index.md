@@ -5,6 +5,7 @@ draft: false
 tags: ["software-engineering", "ci-cd", "ai", "opinion"]
 categories: ["Software Development"]
 author: "Arran Ubels"
+discussion: "https://github.com/arran4/blog/discussions/358"
 ---
 <!-- cspell:words ADP Andrej Astra GitClear IaC Karpathy linenos miscompiles MVCC Octoverse SignalFire Stratton -->
 
