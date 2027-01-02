@@ -1,12 +1,12 @@
 ---
 title: 'Software 4.0: Why "Software 2.0" Skips the Delivery Stack'
-date: 2027-01-02T14:40:00+11:00
+date: 2027-01-02T14:41:00+11:00
 draft: false
 tags: ["software-engineering", "ci-cd", "ai", "opinion"]
 categories: ["Software Development"]
 author: "Arran Ubels"
 ---
-<!-- cspell:words ADP Andrej Astra GitClear IaC Karpathy miscompiles MVCC Octoverse SignalFire Stratton -->
+<!-- cspell:words ADP Andrej Astra GitClear IaC Karpathy linenos miscompiles MVCC Octoverse SignalFire Stratton -->
 
 I keep hearing people call the current wave of AI coding "Software 2.0." It came up again while I was watching [If You're a Software Engineer, Watch This Before 2027](https://youtu.be/w3VzxisVgy8) by The Coding Gopher.
 
