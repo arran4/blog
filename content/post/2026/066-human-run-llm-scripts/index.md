@@ -1,6 +1,6 @@
 ---
 title: "Instructions for LLMs Generating Scripts for Humans to Run"
-date: 2027-01-02T17:52:27+11:00
+date: 2027-01-02T19:20:02+11:00
 draft: false
 guidance: ["manual-scripts"]
 tags: ["ai-agents", "shell", "cli", "system-administration"]
@@ -19,10 +19,18 @@ A script is a handoff to a person. Its purpose, changes and results should be
 clear, with as little manual intervention as necessary. It should also make
 clear what to do if it stops partway through.
 
-Show the actual commands directly in the conversation or task card as a
-copyable block, so the person can inspect them before running them. Use a
-download when the script is genuinely too large to present inline, or a
-reusable script is itself the requested result.
+Put the complete runnable script directly in the conversation or task card
+as a copyable terminal block, so the person can inspect it and run it without
+downloading a file. Length is not a reason to replace the block with a
+download. An identical downloadable script is a useful additional option for
+long or reusable work; it is not a prerequisite or a substitute for the block
+unless the person explicitly asks for a file instead.
+
+A one-off handoff should run as pasted, without the person setting
+environment variables, editing the script, supplying command-line arguments
+or choosing a mode before running it. Detect the actual machine and state;
+then ask for the decisions that genuinely remain. The script can use its
+own variables and pass normal options to the commands it runs internally.
 
 The following instructions concern primarily Linux and Zsh. Substitute the
 actual shell and available tools for other environments.
@@ -39,14 +47,26 @@ Prepare commands for me to run in an existing terminal.
    verified result. If you have no access to the target, do not imply that
    you have checked or changed it.
 
-2. Use the shell I am already using (normally Zsh), preferably as one
-   copyable parenthesised subshell. Use normal shell commands for simple
-   operations rather than generating a Python program or forcing Bash.
-   Select another interpreter where it genuinely makes the task simpler or
-   safer; say why and check that it is available. Do not rely on the caller's
-   current directory or unquoted expansions. Do not turn a one-off handoff
-   into a general-purpose program with unnecessary command-line modes,
-   configuration variables, usage menus and helper layers.
+2. Put the complete runnable script in one copyable block in the
+   conversation or task card. An identical downloadable file can be offered
+   as an optional convenience, not instead of the block. Use the shell I am
+   already using (normally Zsh), preferably as a parenthesised subshell.
+   Use normal shell commands for simple operations rather than generating
+   a Python program or forcing Bash. Select another interpreter where it
+   genuinely makes the task simpler or safer; say why and check that it is
+   available. Do not rely on the caller's current directory or unquoted
+   expansions.
+
+   A one-off script must run as pasted. Do not require me to set environment
+   variables, pass command-line arguments, edit values in the block, choose
+   a mode in advance, or run a separate setup command. Detect the actual
+   host, repository, state and applicable preconditions. Use known task
+   details inside the block and safely resolve unambiguous choices. If a
+   genuine decision remains, show the detected choices and ask in the
+   terminal. If the target cannot be established safely, stop and explain.
+   Internal variables and the flags passed to tools by the script are fine;
+   they do not require any extra input from me. Avoid treating a one-time
+   handoff as a general-purpose program with its own command-line interface.
 
 3. Check the relevant assumptions before changing anything: host, account,
    path, permissions, dependencies, current version/state, intended target
@@ -99,12 +119,13 @@ Prepare commands for me to run in an existing terminal.
    useful, perform it first and show its result, then ask whether to rerun
    without the dry run. Default to no; an unanswered prompt or missing
    terminal must never apply changes. Keep the confirmation in the same
-   script rather than requiring an environment variable, argument change
+   script rather than requiring an environment variable, an argument change
    or another pasted command. Resolve incidental choices from the observed
    host and state where safe; otherwise prompt in the terminal, not through
    flags or environment variables. If the next step needs a different
-   machine, stop and identify that machine and step. If confirmed, rerun the same planned
-   operation in apply mode, rechecking the expected state and plan first.
+   machine, stop and identify that machine and step. If confirmed, rerun
+   the same planned operation in apply mode, rechecking the expected state
+   and plan first.
    A simulation that failed or a materially changed plan is not approval
    to proceed.
 
@@ -188,8 +209,10 @@ remove unrelated boilerplate and choices the script can resolve itself.
 
 A diagnostic should be very easy to review and run. Here is an example which
 checks a checkout on a particular machine, with no writes to the repository.
-The host, account and path are examples to replace with the actual known
-values. The dirty status is a finding, not an instruction to discard changes.
+The host, account and path below are illustrative. An LLM should fill in
+the actual known task details before delivering a real handoff and detect
+what it can on the machine; the person should not have to edit the block.
+The dirty status is a finding, not an instruction to discard changes.
 
 ~~~zsh
 (
@@ -261,13 +284,17 @@ data and avoid capturing secrets in the first place.
 
 ## Input prompts
 
-For example, a one-time package upgrade rarely needs a downloaded script
-with separate `--check`, `--prepare` and `--install` modes. Check the host
-and actual installed version, skip work that is already done, show the
-package preview and ask in the same block whether to install. If the next
-step requires a server rather than the current workstation, identify the
-server and stop. A proportionate inline block is easier to inspect; this
-is not a reason to omit the relevant target checks or the separate
+For example, a one-time package upgrade should not require the person to
+download a script and discover separate `--check`, `--prepare` and
+`--install` modes, set a release-version environment variable or supply
+an installation argument. Give one runnable block. Detect the machine,
+installed version and candidate package, skip work that is already done,
+show the preview and ask in the same block whether to install. If the
+script cannot safely determine the intended package, display the valid
+choices and ask which one; do not guess. If the next step requires a server
+rather than the current workstation, identify the server and stop. Offer
+the same block as a file if useful. A proportionate script is easier to
+inspect; this is not a reason to omit the target checks or the separate
 confirmation before a consequential change.
 
 A prompt such as `Space-separated IDs to stage:` does not say whether the
@@ -390,7 +417,10 @@ For release operations, check that the intended tag, workflow dispatch,
 release and artifacts are associated with the expected revision. Print the
 actual CI run URL as soon as it is identified. If the script is running on
 an appropriate machine with the required access and tools, monitor that run
-through its result. For example, with the exact run ID and verified repository:
+through its result. For example, this command belongs *inside* the larger
+script, after it has discovered the exact run ID and verified repository.
+The person does not have to set these variables or pass any arguments to
+the handoff script:
 
 ~~~sh
 GH_PAGER=cat gh run watch "$run_id" --repo "$repo" --exit-status
