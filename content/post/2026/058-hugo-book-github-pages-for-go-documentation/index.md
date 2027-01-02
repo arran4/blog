@@ -88,7 +88,7 @@ theme = "book"
 
 Replace `OWNER` and `REPOSITORY` with the real GitHub account and project. A project Pages site normally lives at `/REPOSITORY/`, **not** at the account's URL root. Getting that `baseURL` wrong can break assets and navigation after deployment even when the local preview looks fine. For a custom domain, use the actual intended site URL instead.
 
-The locale example uses the current Hugo language configuration name, introduced in 0.158.0. The legacy `languageCode` name is rejected by Hugo 0.174.0; see the [Hugo upgrade and Pages cutover guide](../../2027/002-modernising-hugo-github-pages/) for template migrations, URL checks and safe deployment.
+Use `locale` rather than the deprecated `languageCode` setting with current Hugo releases (see the [Hugo language configuration](https://gohugo.io/configuration/languages/)). The old key fails with Hugo 0.174.0.
 
 The initial tree will look like this once the next steps are complete:
 
