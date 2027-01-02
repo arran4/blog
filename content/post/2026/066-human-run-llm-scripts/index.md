@@ -1,6 +1,6 @@
 ---
 title: "Instructions for LLMs Generating Scripts for Humans to Run"
-date: 2027-01-01T15:15:00+11:00
+date: 2027-01-02T16:51:00+11:00
 draft: false
 guidance: ["manual-scripts"]
 tags: ["ai-agents", "shell", "cli", "system-administration"]
@@ -129,6 +129,12 @@ Prepare commands for me to run in an existing terminal.
    phase before continuing; stop on a mismatch, failure or changed plan and
    report what has already happened. Do not offer unnecessary release or
    deployment work merely because it is possible.
+   When running on the correct machine with the required access, monitor the
+   exact CI run and verify its outcome, then continue to the next explicitly
+   confirmed phase. If this machine is unsuitable for the next phase or
+   cannot monitor CI, stop and print the direct workflow run URL, revision,
+   current status and next step for the requesting LLM to monitor. Do not
+   make the person manually look up the workflow.
 
 8. State whether this exact command is safe to rerun after success AND
    after interruption/failure. If not, give the recovery or resume method.
@@ -340,6 +346,10 @@ Enter: stop without merging.
 Release the displayed revision using the displayed release procedure?
 Release or finish [default: finish]
 
+[Release CI started: display the exact workflow run URL and revision.]
+[Correct machine with access: monitor CI to completion and verify artifacts.]
+[Otherwise: stop and return the run URL/status to the requesting LLM.]
+
 [After independently verifying a successful release]
 Deploy the verified release to the displayed target, using the displayed
 deployment and recovery plan?
@@ -356,8 +366,21 @@ another one; a deployment is a distinct state to verify. Declining an
 optional stage stops dependent stages, but need not undo verified work.
 
 For release operations, check that the intended tag, workflow dispatch,
-release and artifacts are associated with the expected revision. Wait for
-actual success and verify the resulting artifact before offering deployment.
+release and artifacts are associated with the expected revision. Print the
+actual CI run URL as soon as it is identified. If the script is running on
+an appropriate machine with the required access and tools, monitor that run
+through its result. For example, with the exact run ID and verified repository:
+
+~~~sh
+GH_PAGER=cat gh run watch "$run_id" --repo "$repo" --exit-status
+~~~
+
+Verify successful artifacts, then ask whether to
+deploy and continue in the same script only if explicitly authorised. If the
+machine cannot safely monitor or perform the next stage, stop with the exact
+run URL, revision, last known status and next required step. The requesting
+LLM can monitor CI and prepare the next action without asking the person to
+find the run manually. Do not treat a running workflow as success.
 For deployment, check the exact target, current version, prerequisites,
 backup or recovery plan where necessary, and the resulting version and
 health. If a phase fails or is interrupted, report the last verified phase
