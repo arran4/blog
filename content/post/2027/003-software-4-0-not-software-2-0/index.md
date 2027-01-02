@@ -1,6 +1,6 @@
 ---
 title: 'Software 4.0: Why "Software 2.0" Skips the Delivery Stack'
-date: 2027-01-02T14:38:00+11:00
+date: 2027-01-02T14:41:00+11:00
 draft: false
 tags: ["software-engineering", "ci-cd", "ai", "opinion"]
 categories: ["Software Development"]
@@ -64,7 +64,7 @@ The old layers are not optional. The agent uses a shell, libraries, compilers an
 
 My version of this stack looks like this (top to bottom):
 
-~~~text
+~~~text {linenos=false}
 +------------------+
 | 4.0 AI authoring |
 +------------------+
