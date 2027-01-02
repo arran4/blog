@@ -93,13 +93,19 @@ Prepare commands for me to run in an existing terminal.
    an entirely elevated script. Check whether elevated privileges are actually
    required before asking for sudo. Use sudo only for the individual operations
    which need it. Group necessary privileged work so authentication is normally
-   only needed once, but keep the rest unprivileged. If a later phase
-   first needs sudo, or authentication has expired while the script was
-   unattended, describe the phase and why privilege is required, then stop
-   and explicitly wait for the person to confirm they are present before
-   invoking sudo. Use the controlling terminal for the prompt and normal
-   sudo authentication; if none is available, stop safely. Never collect
-   a password. Revalidate the expected state after resuming. For protected
+   only needed once, but keep the rest unprivileged. Before each privileged
+   phase explain exactly which operation needs sudo and why. If the phase
+   first needs sudo, sufficient time has elapsed since the previous
+   privileged operation, or cached authentication is no longer valid, ask
+   the person to confirm they are present and want to proceed before
+   prompting for authentication. Do not assume a universal sudo timeout.
+   A noninteractive credential check, such as `sudo -n -v`, can detect an
+   expired session without producing a password prompt; use `sudo -v`
+   after confirmation when authentication needs renewal. Do not silently
+   keep credentials alive during a long unprivileged wait. Use the
+   controlling terminal for the prompt and normal sudo authentication;
+   if none is available, stop safely. Never collect a password. Revalidate
+   the expected state after resuming. For protected
    files use an appropriate narrow command such as sudo tee, not an
    unprivileged redirection that happens to follow sudo. Do not elevate
    the whole script just because one command requires it.
@@ -160,12 +166,21 @@ Prepare commands for me to run in an existing terminal.
    phase before continuing; stop on a mismatch, failure or changed plan and
    report what has already happened. Do not offer unnecessary release or
    deployment work merely because it is possible.
-   When running on the correct machine with the required access, monitor the
-   exact CI run and verify its outcome, then continue to the next explicitly
-   confirmed phase. If this machine is unsuitable for the next phase or
-   cannot monitor CI, stop and print the direct workflow run URL, revision,
-   current status and next step for the requesting LLM to monitor. Do not
-   make the person manually look up the workflow.
+   For a genuinely connected review, merge, release and deployment, prefer
+   one resumable, pasteable script and one task card. Detect the current
+   host, available tools and credentials, and actual remote and local state
+   at the beginning of each invocation. A workstation can review and merge,
+   monitor and verify the release, then stop before server-only installation.
+   Paste the same script on the correct server: verify the already-merged
+   revision and existing release, skip completed writes, and ask before
+   deploying. If the server has all required access, run the same script
+   there once and offer every appropriate stage in order. Do not require
+   a flag, environment variable, or separately selected mode to resume.
+   When running on a suitable machine, monitor the exact CI run and verify
+   its outcome before the next explicitly confirmed phase. If the machine
+   is unsuitable or cannot monitor CI, stop and print the direct workflow
+   run URL, revision, current status, required host and next step. Do not
+   make the person manually look up the workflow or paste a different script.
 
 8. State whether this exact command is safe to rerun after success AND
    after interruption/failure. If not, give the recovery or resume method.
@@ -380,7 +395,17 @@ another pasted command for each stage. This is a judgement call, not a rule
 that every merge needs a release or deployment. Discuss whether the change
 is ready for delivery, whether it makes sense to batch more work in one
 release, and whether a deployment is wanted. Include only appropriate
-stages and make each optional beyond the requested task.
+stages and make each optional beyond the requested task. Where a change
+spans a workstation and server, make the same script runnable on either.
+It should detect which stages are already verified, which are possible on
+this host, and which need the other host. Do not depend on a temporary file
+or remembered variables from the previous machine; verify the real PR,
+release, artifact identity and deployed state instead. A previously
+verified merge or release is reported and skipped, not offered again.
+On the intended server, complete the entire sequence in one invocation if
+it has the required access and the person confirms each remaining stage.
+On the workstation, complete the eligible stages and give the server name,
+exact status and same-script resume instructions.
 
 For example, an interactive script could offer the following decisions
 at their appropriate checkpoints (illustrative prompts, not commands):
